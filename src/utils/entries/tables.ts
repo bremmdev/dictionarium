@@ -15,6 +15,7 @@ import { IRREGULAR_VERBS } from "#/components/irregular-verbs/IrregularVerbs.uti
 import {
 	DECLENSION_ID as NUMBER_DECLENSION_ID,
 	DECLENSIONS as NUMBER_DECLENSIONS,
+	MILLE_ID,
 } from "#/components/numbers/NumberTheory.utils";
 import {
 	DECLINED_LIKE,
@@ -251,6 +252,9 @@ export function fullTableFor(
 		COUNTED.has(entry.lemma)
 	) {
 		return { to: "/numbers", hash: NUMBER_DECLENSION_ID };
+	}
+	if (entry.partOfSpeech === "numeral" && entry.lemma === "mīlle") {
+		return { to: "/numbers", hash: MILLE_ID };
 	}
 	if (entry.partOfSpeech === "adjective" || entry.partOfSpeech === "numeral") {
 		return DECLINED.get(entry.lemma) ?? adjectiveFor(entry);

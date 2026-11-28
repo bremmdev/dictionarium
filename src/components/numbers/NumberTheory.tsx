@@ -35,8 +35,13 @@ const SUBTRACTIVE_WORD_ROWS = SUBTRACTIVE_WORDS.map(
 
 export function NumberTheory() {
 	return (
-		<section className="mx-auto max-w-page-width space-y-8 px-4 sm:px-8">
+		<section
+			id="numerals"
+			aria-labelledby="numerals-heading"
+			className="scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8"
+		>
 			<Heading
+				id="numerals-heading"
 				variant="h2"
 				className="mx-auto text-center uppercase tracking-wide"
 				lang="la"

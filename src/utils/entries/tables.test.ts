@@ -32,6 +32,13 @@ test("ūnus filed as an adjective still links to the numbers page", () => {
 	});
 });
 
+test("mīlle links to its own table on the numbers page", () => {
+	assert.deepEqual(fullTableFor(numeral("mīlle")), {
+		to: "/numbers",
+		hash: "declining-mille",
+	});
+});
+
 test("the other pronominal adjectives still point at tōtus", () => {
 	assert.equal(fullTableFor(numeral("nūllus", "adjective"))?.like, "tōtus");
 });

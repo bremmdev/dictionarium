@@ -13,6 +13,8 @@ import { Heading } from "#/components/Heading";
 import { Abacus } from "#/components/numbers/Abacus";
 import { Counting } from "#/components/numbers/Counting";
 import { NumberTheory } from "#/components/numbers/NumberTheory";
+import { Ordinals } from "#/components/numbers/Ordinals";
+import { type Section, SectionNav } from "#/components/SectionNav";
 
 // Three to a row at a third of the column each, so the seven letters keep their
 // columns at every width instead of being pinned to a pixel size — M ends up
@@ -38,6 +40,13 @@ const NUMERALS = [
 	src,
 	className: `max-h-16 md:max-h-20 basis-1/3 ${TILTS[i % TILTS.length]}`,
 }));
+
+const SECTIONS: Section[] = [
+	{ id: "numerals", label: "Numerī", gloss: "numerals" },
+	{ id: "counting", label: "Counting" },
+	{ id: "ordinals", label: "Ordinals" },
+	{ id: "abacus", label: "Abacus", gloss: "counting board" },
+];
 
 export const Route = createFileRoute("/numbers")({
 	component: RouteComponent,
@@ -102,9 +111,11 @@ function RouteComponent() {
 	return (
 		<>
 			<NumbersBanner />
+			<SectionNav sections={SECTIONS} />
 			<div className="mx-auto max-w-page-width space-y-8 md:space-y-16 py-16 md:py-24">
 				<NumberTheory />
 				<Counting />
+				<Ordinals />
 				<Abacus />
 			</div>
 		</>

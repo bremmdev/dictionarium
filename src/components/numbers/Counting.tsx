@@ -9,8 +9,9 @@ import {
 	DECLENSION_ID,
 	DECLENSIONS,
 	HUNDREDS,
-	ORDINAL_COLUMNS,
-	ORDINALS,
+	MILLE,
+	MILLE_COLUMNS,
+	MILLE_ID,
 	TENS,
 } from "./NumberTheory.utils";
 
@@ -25,11 +26,6 @@ const CARDINAL_ROWS_11_20 = toCardinalRows(CARDINALS_11_20);
 const TENS_ROWS = toCardinalRows(TENS);
 const HUNDREDS_ROWS = toCardinalRows(HUNDREDS);
 
-const ORDINAL_ROWS = ORDINALS.map(({ number, word, english }) => ({
-	id: number,
-	cells: { number, word: <LatinWord>{word}</LatinWord>, english },
-}));
-
 const DECLENSION_ROWS = DECLENSIONS.map(
 	({ grammaticalCase, one, two, three }) => ({
 		id: grammaticalCase,
@@ -42,10 +38,24 @@ const DECLENSION_ROWS = DECLENSIONS.map(
 	}),
 );
 
+const MILLE_ROWS = MILLE.map(({ grammaticalCase, singular, plural }) => ({
+	id: grammaticalCase,
+	cells: {
+		grammaticalCase,
+		singular: <LatinWord>{singular}</LatinWord>,
+		plural: <LatinWord>{plural}</LatinWord>,
+	},
+}));
+
 export function Counting() {
 	return (
-		<section className="mx-auto max-w-page-width space-y-8 px-4 sm:px-8">
+		<section
+			id="counting"
+			aria-labelledby="counting-heading"
+			className="scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8"
+		>
 			<Heading
+				id="counting-heading"
 				variant="h2"
 				className="mx-auto text-center uppercase tracking-wide"
 			>
@@ -97,7 +107,6 @@ export function Counting() {
 				/>
 			</div>
 			<p>
-				Past twenty the counting goes by tens, and past a hundred by hundreds.
 				The tens are fixed words, but the hundreds are plural adjectives that
 				agree with what they count — that is what the{" "}
 				<LatinWord>-ae, -a</LatinWord> endings below stand for.
@@ -119,29 +128,32 @@ export function Counting() {
 				We can then combine these numbers to make{" "}
 				<LatinWord>vīgintī ūnus</LatinWord> or{" "}
 				<LatinWord>ūnus et vīgintī</LatinWord> for 21,{" "}
+				<LatinWord>centum ūnus</LatinWord> or{" "}
+				<LatinWord>centum et ūnus</LatinWord> for 101,{" "}
 				<LatinWord>ducentī quadrāgintā septem</LatinWord> for 247, and so on.
 			</p>
-
-			<Heading
-				variant="h3"
-				as="h3"
-				className="mx-auto text-center uppercase tracking-wide"
-			>
-				Ordinals
-			</Heading>
 			<p>
-				Unlike most of the cardinals, the ordinals are perfectly ordinary
-				adjectives of the <LatinWord>bonus</LatinWord> type: three endings,
-				agreeing with their noun. Only the masculine is listed below. The first
-				two are words in their own right; the rest are built straight off the
-				number they rank.
+				<LatinWord>Mīlle</LatinWord> is only half declinable. A single thousand
+				is a fixed adjective, <LatinWord>mīlle mīlitēs</LatinWord>, a thousand
+				soldiers, but the thousands are a neuter noun that declines and takes
+				what it counts in the genitive: <LatinWord>duo mīlia mīlitum</LatinWord>
+				, two thousand soldiers.
 			</p>
-			<Table
-				caption="The ordinals, first to tenth."
-				columns={ORDINAL_COLUMNS}
-				rows={ORDINAL_ROWS}
-				className="mx-auto max-w-2xl"
-			/>
+			<div id={MILLE_ID} className="scroll-mt-8">
+				<Table
+					caption="How mīlle declines: fixed in the singular, a noun in the plural."
+					columns={MILLE_COLUMNS}
+					rows={MILLE_ROWS}
+					className="mx-auto max-w-2xl"
+				/>
+			</div>
+			<p>
+				The cardinals live on in the calendar: September to December are named
+				for <LatinWord>septem</LatinWord>, <LatinWord>octō</LatinWord>,{" "}
+				<LatinWord>novem</LatinWord> and <LatinWord>decem</LatinWord>, because
+				the oldest Roman year began in March. Moving the start to January pushed
+				them two places along.
+			</p>
 		</section>
 	);
 }

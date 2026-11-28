@@ -126,6 +126,24 @@ export const DECLENSIONS = [
 	},
 ];
 
+export const MILLE_COLUMNS = [
+	{ key: "grammaticalCase", label: "Case" },
+	{ key: "singular", label: "Singular" },
+	{ key: "plural", label: "Plural" },
+];
+
+/** Anchor for the mīlle table; /verbum links land on it. */
+export const MILLE_ID = "declining-mille";
+
+// One thousand never changes; the thousands are a third-declension neuter noun.
+export const MILLE = [
+	{ grammaticalCase: "Nominative", singular: "mīlle", plural: "mīlia" },
+	{ grammaticalCase: "Genitive", singular: "mīlle", plural: "mīlium" },
+	{ grammaticalCase: "Dative", singular: "mīlle", plural: "mīlibus" },
+	{ grammaticalCase: "Accusative", singular: "mīlle", plural: "mīlia" },
+	{ grammaticalCase: "Ablative", singular: "mīlle", plural: "mīlibus" },
+];
+
 export const TENS = [
 	{ number: "10", numeral: "X", word: "decem" },
 	{ number: "20", numeral: "XX", word: "vīgintī" },
@@ -162,7 +180,7 @@ export const ORDINAL_COLUMNS = [
 
 // Every ordinal is a plain -us, -a, -um adjective, so only the masculine is
 // listed — the prose beside the table carries the other two endings.
-export const ORDINALS = [
+export const ORDINALS_1_10 = [
 	{ number: "1st", word: "prīmus", english: "first" },
 	{ number: "2nd", word: "secundus", english: "second" },
 	{ number: "3rd", word: "tertius", english: "third" },
@@ -173,4 +191,43 @@ export const ORDINALS = [
 	{ number: "8th", word: "octāvus", english: "eighth" },
 	{ number: "9th", word: "nōnus", english: "ninth" },
 	{ number: "10th", word: "decimus", english: "tenth" },
+];
+
+export const ORDINALS_11_20 = [
+	{ number: "11th", word: "ūndecimus", english: "eleventh" },
+	{ number: "12th", word: "duodecimus", english: "twelfth" },
+	{ number: "13th", word: "tertius decimus", english: "thirteenth" },
+	{ number: "14th", word: "quārtus decimus", english: "fourteenth" },
+	{ number: "15th", word: "quīntus decimus", english: "fifteenth" },
+	{ number: "16th", word: "sextus decimus", english: "sixteenth" },
+	{ number: "17th", word: "septimus decimus", english: "seventeenth" },
+	{ number: "18th", word: "duodēvīcēsimus", english: "eighteenth" },
+	{ number: "19th", word: "ūndēvīcēsimus", english: "nineteenth" },
+	{ number: "20th", word: "vīcēsimus", english: "twentieth" },
+];
+
+export const ORDINAL_TENS = [
+	{ number: "10th", word: "decimus", english: "tenth" },
+	{ number: "20th", word: "vīcēsimus", english: "twentieth" },
+	{ number: "30th", word: "trīcēsimus", english: "thirtieth" },
+	{ number: "40th", word: "quadrāgēsimus", english: "fortieth" },
+	{ number: "50th", word: "quīnquāgēsimus", english: "fiftieth" },
+	{ number: "60th", word: "sexāgēsimus", english: "sixtieth" },
+	{ number: "70th", word: "septuāgēsimus", english: "seventieth" },
+	{ number: "80th", word: "octōgēsimus", english: "eightieth" },
+	{ number: "90th", word: "nōnāgēsimus", english: "ninetieth" },
+	{ number: "100th", word: "centēsimus", english: "hundredth" },
+];
+
+export const ORDINAL_HUNDREDS = [
+	{ number: "100th", word: "centēsimus", english: "hundredth" },
+	{ number: "200th", word: "ducentēsimus", english: "two hundredth" },
+	{ number: "300th", word: "trecentēsimus", english: "three hundredth" },
+	{ number: "400th", word: "quadringentēsimus", english: "four hundredth" },
+	{ number: "500th", word: "quīngentēsimus", english: "five hundredth" },
+	{ number: "600th", word: "sescentēsimus", english: "six hundredth" },
+	{ number: "700th", word: "septingentēsimus", english: "seven hundredth" },
+	{ number: "800th", word: "octingentēsimus", english: "eight hundredth" },
+	{ number: "900th", word: "nōngentēsimus", english: "nine hundredth" },
+	{ number: "1000th", word: "mīllēsimus", english: "thousandth" },
 ];

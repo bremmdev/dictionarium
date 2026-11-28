@@ -6,8 +6,13 @@ import { LatinWord } from "#/components/LatinWord";
 
 export function Abacus() {
 	return (
-		<section className="mx-auto max-w-page-width px-4 sm:px-8 space-y-8">
+		<section
+			id="abacus"
+			aria-labelledby="abacus-heading"
+			className="scroll-mt-8 mx-auto max-w-page-width px-4 sm:px-8 space-y-8"
+		>
 			<Heading
+				id="abacus-heading"
 				variant="h2"
 				className="mx-auto text-center uppercase tracking-wide"
 				lang="la"
