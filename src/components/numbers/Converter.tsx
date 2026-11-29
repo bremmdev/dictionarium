@@ -1,0 +1,144 @@
+import { cancelAnnouncement, useAnnounce } from "@bremmdev/m7kit";
+import { ArrowLeftRight } from "lucide-react";
+import { useId, useState } from "react";
+import { Heading } from "#/components/Heading";
+import { LatinWord } from "#/components/LatinWord";
+import {
+	type Conversion,
+	numberToRoman,
+	romanToNumber,
+} from "#/utils/numerals/convert";
+
+type Field = "number" | "numeral";
+
+// Long enough that a number typed digit by digit is announced once.
+const ANNOUNCE_DELAY = 700;
+
+export function Converter() {
+	const [number, setNumber] = useState("");
+	const [numeral, setNumeral] = useState("");
+	const [error, setError] = useState<{ field: Field; message: string } | null>(
+		null,
+	);
+	const announce = useAnnounce();
+	const announcementId = useId();
+	const ids = { number: useId(), numeral: useId() };
+	const hintId = useId();
+
+	const convert = (field: Field, raw: string) => {
+		const setOwn = field === "number" ? setNumber : setNumeral;
+		const setOther = field === "number" ? setNumeral : setNumber;
+		setOwn(field === "numeral" ? raw.toUpperCase() : raw);
+
+		if (raw.trim() === "") {
+			setOther("");
+			setError(null);
+			cancelAnnouncement(announcementId);
+			return;
+		}
+
+		const result: Conversion =
+			field === "number" ? numberToRoman(raw) : romanToNumber(raw);
+		if (result.ok) {
+			setOther(result.value);
+			setError(null);
+			// Spaced out so a screen reader spells MCMXCIX rather than guessing at a word.
+			announce(
+				field === "number"
+					? `Roman numeral: ${result.value.split("").join(" ")}.`
+					: `Number: ${result.value}.`,
+				{ id: announcementId, delay: ANNOUNCE_DELAY },
+			);
+		} else {
+			setOther("");
+			setError({ field, message: result.error });
+			announce(result.error, { id: announcementId, delay: ANNOUNCE_DELAY });
+		}
+	};
+
+	const fieldProps = (field: Field) => {
+		const hasError = error?.field === field;
+		return {
+			id: ids[field],
+			autoComplete: "off",
+			spellCheck: false,
+			"aria-invalid": hasError,
+			// The error first, so it is heard before the hint.
+			"aria-describedby": hasError ? `${ids[field]}-error ${hintId}` : hintId,
+			className:
+				"h-12 w-full bg-transparent font-bold text-ink-900 text-xl tracking-wide caret-accent outline-hidden",
+			onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+				convert(field, e.target.value),
+		};
+	};
+
+	const errorFor = (field: Field) =>
+		error?.field === field && (
+			<p id={`${ids[field]}-error`} className="font-semibold text-accent">
+				{error.message}
+			</p>
+		);
+
+	return (
+		<section
+			id="convert"
+			aria-labelledby="convert-heading"
+			className="scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8"
+		>
+			<Heading
+				id="convert-heading"
+				variant="h2"
+				className="mx-auto text-center uppercase tracking-wide"
+			>
+				Convert
+			</Heading>
+			<p id={hintId} className="mx-auto max-w-2xl text-center">
+				Type a number from 1 to 3999 or a Roman numeral, and the other one fills
+				in. Older spellings such as <LatinWord>IIII</LatinWord> and{" "}
+				<LatinWord>XIIX</LatinWord> are read too.
+			</p>
+			<div className="mx-auto grid max-w-3xl items-start gap-6 md:grid-cols-[1fr_auto_1fr]">
+				<div className="space-y-2">
+					<label htmlFor={ids.number} className={LABEL}>
+						Number
+					</label>
+					<div className={UNDERLINE}>
+						<input
+							{...fieldProps("number")}
+							type="text"
+							inputMode="numeric"
+							value={number}
+						/>
+					</div>
+					{errorFor("number")}
+				</div>
+				<ArrowLeftRight
+					aria-hidden="true"
+					className="mx-auto h-6 w-6 text-gold-600 max-md:rotate-90 md:mt-12"
+				/>
+				<div className="space-y-2">
+					<label htmlFor={ids.numeral} className={LABEL}>
+						Roman numeral
+					</label>
+					<div className={UNDERLINE}>
+						<input
+							{...fieldProps("numeral")}
+							type="text"
+							lang="la"
+							autoCapitalize="characters"
+							autoCorrect="off"
+							value={numeral}
+						/>
+					</div>
+					{errorFor("numeral")}
+				</div>
+			</div>
+		</section>
+	);
+}
+
+const LABEL =
+	"block font-semibold text-gold-600 text-sm uppercase tracking-[0.18em]";
+
+// The login field's rule: one accent underline that thickens on focus.
+const UNDERLINE = "border-accent border-b p-2 focus-within:border-b-2";

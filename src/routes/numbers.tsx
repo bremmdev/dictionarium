@@ -11,6 +11,7 @@ import numeralX from "#/assets/X.svg";
 import { Banner } from "#/components/Banner";
 import { Heading } from "#/components/Heading";
 import { Abacus } from "#/components/numbers/Abacus";
+import { Converter } from "#/components/numbers/Converter";
 import { Counting } from "#/components/numbers/Counting";
 import { NumberTheory } from "#/components/numbers/NumberTheory";
 import { Ordinals } from "#/components/numbers/Ordinals";
@@ -113,6 +114,7 @@ function RouteComponent() {
 			<NumbersBanner />
 			<SectionNav sections={SECTIONS} />
 			<div className="mx-auto max-w-page-width space-y-8 md:space-y-16 py-16 md:py-24">
+				<Converter />
 				<NumberTheory />
 				<Counting />
 				<Ordinals />
