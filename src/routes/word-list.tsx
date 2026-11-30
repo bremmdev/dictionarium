@@ -20,19 +20,9 @@ export const Route = createFileRoute("/word-list")({
 			throw redirect({ to: "/login" });
 		}
 
-		const list = deps.difficult
-			? await listDifficultEntries({ data: deps })
-			: await listEntries({ data: deps });
-
-		// A server function whose response carries no result resolves to
-		// undefined instead of throwing — see the home route.
-		if (!Array.isArray(list?.entries)) {
-			throw new Error(
-				"The server did not answer with a word list. It may be restarting — try again in a moment.",
-			);
-		}
-
-		return list;
+		return deps.difficult
+			? listDifficultEntries({ data: deps })
+			: listEntries({ data: deps });
 	},
 	staleTime: 60_000,
 	component: RouteComponent,

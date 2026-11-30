@@ -23,17 +23,6 @@ export const Route = createFileRoute("/")({
 	loader: async ({ deps: { q }, preload }) => {
 		// Not `cause === "enter"`: a new q on this page arrives as "stay".
 		const outcome = await searchEntries({ data: { q, record: !preload } });
-
-		// searchEntries always returns a state — as long as it actually ran. A
-		// server function whose response carries no result resolves to undefined
-		// instead of throwing, so a server that dies mid-response lands here as
-		// undefined and takes the render down.
-		if (typeof outcome?.state !== "string") {
-			throw new Error(
-				`The server did not answer the search for "${q}". It may be restarting — try again in a moment.`,
-			);
-		}
-
 		return { outcome };
 	},
 	// Covers back/forward, refreshes, and the idle word count on bare "/".

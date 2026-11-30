@@ -10,19 +10,7 @@ import { listProverbs } from "#/server/proverbs";
 import { ANONYMOUS } from "#/utils/proverbs/rules";
 
 export const Route = createFileRoute("/proverbs")({
-	loader: async () => {
-		const proverbs = await listProverbs();
-
-		// A server function whose response carries no result resolves to
-		// undefined instead of throwing — see the home route.
-		if (!Array.isArray(proverbs)) {
-			throw new Error(
-				"The server did not answer with the proverbs. It may be restarting — try again in a moment.",
-			);
-		}
-
-		return { proverbs };
-	},
+	loader: async () => ({ proverbs: await listProverbs() }),
 	staleTime: 60_000,
 	component: RouteComponent,
 	head: () => ({
