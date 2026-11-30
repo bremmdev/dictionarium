@@ -3,71 +3,67 @@ import { Fragment, useEffect, useId, useRef } from "react";
 import { Heading } from "#/components/Heading";
 import { LatinWord } from "#/components/LatinWord";
 import { TextLink } from "#/components/TextLink";
-import type { SearchResult } from "#/server/search";
+import type { SearchOutcome, SearchResult } from "#/server/search";
 import type { Suggestion } from "#/utils/search/suggestions";
-import { searchKey } from "#/utils/search/key";
 import { MIN_QUERY_LENGTH } from "#/utils/search/rules";
 import { EntryCard } from "./EntryCard";
 
 type ResultsProps = {
-	results: Array<SearchResult>;
-	/** Lemmas and forms close to the query, offered when it found nothing. */
-	suggestions: Array<Suggestion>;
+	outcome: SearchOutcome;
 	/** Following a suggestion unmounts its link, so the caller gets focus back. */
 	onSuggestion: () => void;
 	/** Every lemma in the dictionary is one word, so this is the word count. */
 	total: number;
-	/** Every entry the query matches; above results.length when the list was cut short. */
-	matchCount: number;
 	isFetching: boolean;
 	query: string;
 };
 
 const orList = new Intl.ListFormat("en", { type: "disjunction" });
 
+/** What a screen reader hears once a search lands. */
+function announcementFor(outcome: SearchOutcome, query: string) {
+	switch (outcome.state) {
+		case "idle":
+			return "";
+		case "tooShort":
+			return `Type at least ${MIN_QUERY_LENGTH} letters to search.`;
+		case "miss": {
+			const said = `0 results for ${query}.`;
+			if (outcome.suggestions.length === 0) return said;
+			const spoken = outcome.suggestions.map(({ text, of }) =>
+				of ? `${text}, a form of ${of}` : text,
+			);
+			return `${said} Did you mean ${orList.format(spoken)}?`;
+		}
+		case "found": {
+			const shown = outcome.results.length + outcome.others.length;
+			let said = outcome.cut
+				? `${shown} of ${outcome.matchCount.toLocaleString()} results for ${query}. Keep typing to narrow the list.`
+				: `${shown} ${shown === 1 ? "result" : "results"} for ${query}.`;
+			const formCount = outcome.results.filter(
+				(r) => r.match === "form",
+			).length;
+			if (formCount > 0) {
+				said += ` ${formCount} ${formCount === 1 ? "matches" : "match"} it as a form.`;
+			}
+			return said;
+		}
+	}
+}
+
 export function Results({
-	results,
-	suggestions,
+	outcome,
 	onSuggestion,
 	total,
-	matchCount,
 	isFetching,
 	query,
 }: ResultsProps) {
 	const trimmed = query.trim();
-	// The server's own test, so "a." is too short here exactly when it was skipped there.
-	const isTooShort = trimmed.length > 0 && searchKey(trimmed) === null;
-	const isCut = matchCount > results.length;
-	const formCount = results.filter((r) => r.match === "form").length;
-	// Contains-matches get their own heading only when something matched the word itself.
-	const direct = results.filter((r) => r.match !== "other");
-	const others =
-		direct.length > 0 ? results.filter((r) => r.match === "other") : [];
 	const othersId = useId();
 
 	// Announce the outcome, never the in-between. Firing on every keystroke of a
 	// pending search would just talk over the user.
-	let announcement = "";
-	if (!isFetching && trimmed !== "") {
-		if (isTooShort) {
-			announcement = `Type at least ${MIN_QUERY_LENGTH} letters to search.`;
-		} else {
-			announcement = isCut
-				? `${results.length} of ${matchCount.toLocaleString()} results for ${trimmed}. Keep typing to narrow the list.`
-				: `${results.length} ${
-						results.length === 1 ? "result" : "results"
-					} for ${trimmed}.`;
-			if (formCount > 0) {
-				announcement += ` ${formCount} ${formCount === 1 ? "matches" : "match"} it as a form.`;
-			}
-			if (results.length === 0 && suggestions.length > 0) {
-				const spoken = suggestions.map(({ text, of }) =>
-					of ? `${text}, a form of ${of}` : text,
-				);
-				announcement += ` Did you mean ${orList.format(spoken)}?`;
-			}
-		}
-	}
+	const announcement = isFetching ? "" : announcementFor(outcome, trimmed);
 
 	// Through M7KIT's shared announcer, so it cannot talk over another message
 	// on the page. Only a change is news: the outcome the page loaded with is
@@ -84,7 +80,7 @@ export function Results({
 
 	return (
 		<div className={`${isFetching ? "animate-pulse" : ""}`}>
-			{trimmed === "" && (
+			{outcome.state === "idle" && (
 				<p className="text-center text-ink-600 text-lg">
 					Search{" "}
 					<span className="font-semibold text-ink-900">
@@ -95,87 +91,103 @@ export function Results({
 				</p>
 			)}
 
-			{isTooShort && (
+			{outcome.state === "tooShort" && (
 				<p className="text-center text-ink-600 text-lg">
 					Keep going — at least {MIN_QUERY_LENGTH} letters are needed to search.
 				</p>
 			)}
 
-			{!isTooShort && trimmed !== "" && results.length === 0 && !isFetching && (
-				<p className="text-center text-lg">
-					<span className="font-bold text-accent" lang="la">
-						Nihil inventum.
-					</span>{" "}
-					<span className="text-ink-600">
-						No entries match &ldquo;{trimmed}&rdquo;.
-					</span>
-				</p>
-			)}
-
-			{!isTooShort &&
-				trimmed !== "" &&
-				results.length === 0 &&
-				suggestions.length > 0 &&
-				!isFetching && (
-					<p className="mt-3 text-center text-ink-600 text-lg">
-						Did you mean{" "}
-						{suggestions.map(({ text, of }, i) => (
-							<Fragment key={`${text}|${of ?? ""}`}>
-								{i > 0 && (i === suggestions.length - 1 ? " or " : ", ")}
-								<TextLink
-									to="/"
-									search={{ q: text }}
-									resetScroll={false}
-									onClick={onSuggestion}
-									lang="la"
-								>
-									{text}
-								</TextLink>
-								{of && (
-									<>
-										{" "}
-										(<span className="sr-only">a form of </span>
-										<span lang="la">{of}</span>)
-									</>
-								)}
-							</Fragment>
-						))}
-						?
-					</p>
-				)}
-
-			{isCut && (
-				<p className="mb-3 text-center text-ink-600 text-lg">
-					Showing{" "}
-					<span className="font-semibold text-ink-900">
-						{results.length} of {matchCount.toLocaleString()}
-					</span>{" "}
-					results. Keep typing to narrow the list.
-				</p>
-			)}
-
-			{results.length > 0 && (
-				<ResultList
-					results={others.length > 0 ? direct : results}
-					query={trimmed}
-				/>
-			)}
-
-			{others.length > 0 && (
+			{outcome.state === "miss" && !isFetching && (
 				<>
-					<Heading
-						variant="h4"
-						as="h3"
-						weight="normal"
-						id={othersId}
-						className="mt-6 mb-3 text-ink-700"
-					>
-						Other words containing <LatinWord>{trimmed}</LatinWord>
-					</Heading>
-					<ResultList results={others} query={trimmed} labelledBy={othersId} />
+					<p className="text-center text-lg">
+						<span className="font-bold text-accent" lang="la">
+							Nihil inventum.
+						</span>{" "}
+						<span className="text-ink-600">
+							No entries match &ldquo;{trimmed}&rdquo;.
+						</span>
+					</p>
+					{outcome.suggestions.length > 0 && (
+						<Suggestions
+							suggestions={outcome.suggestions}
+							onSuggestion={onSuggestion}
+						/>
+					)}
+				</>
+			)}
+
+			{outcome.state === "found" && (
+				<>
+					{outcome.cut && (
+						<p className="mb-3 text-center text-ink-600 text-lg">
+							Showing{" "}
+							<span className="font-semibold text-ink-900">
+								{outcome.results.length + outcome.others.length} of{" "}
+								{outcome.matchCount.toLocaleString()}
+							</span>{" "}
+							results. Keep typing to narrow the list.
+						</p>
+					)}
+
+					<ResultList results={outcome.results} query={trimmed} />
+
+					{outcome.others.length > 0 && (
+						<>
+							<Heading
+								variant="h4"
+								as="h3"
+								weight="normal"
+								id={othersId}
+								className="mt-6 mb-3 text-ink-700"
+							>
+								Other words containing <LatinWord>{trimmed}</LatinWord>
+							</Heading>
+							<ResultList
+								results={outcome.others}
+								query={trimmed}
+								labelledBy={othersId}
+							/>
+						</>
+					)}
 				</>
 			)}
 		</div>
+	);
+}
+
+function Suggestions({
+	suggestions,
+	onSuggestion,
+}: {
+	suggestions: Array<Suggestion>;
+	onSuggestion: () => void;
+}) {
+	return (
+		<p className="mt-3 text-center text-ink-600 text-lg">
+			Did you mean{" "}
+			{suggestions.map(({ text, of }, i) => (
+				<Fragment key={`${text}|${of ?? ""}`}>
+					{i > 0 && (i === suggestions.length - 1 ? " or " : ", ")}
+					<TextLink
+						to="/"
+						search={{ q: text }}
+						resetScroll={false}
+						onClick={onSuggestion}
+						lang="la"
+					>
+						{text}
+					</TextLink>
+					{of && (
+						<>
+							{" "}
+							(<span className="sr-only">a form of </span>
+							<span lang="la">{of}</span>)
+						</>
+					)}
+				</Fragment>
+			))}
+			?
+		</p>
 	);
 }
 

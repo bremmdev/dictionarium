@@ -24,17 +24,30 @@ export type SearchResult = ShownEntry & {
 	forms: Array<FormLine>;
 };
 
-export type SearchOutcome = {
-	results: Array<SearchResult>;
-	/** Lemmas and forms close to the query. Only filled when results is empty. */
-	suggestions: Array<Suggestion>;
-	/** Every entry the query matches, of which results holds the first MAX_RESULTS. */
-	matchCount: number;
-};
+/** Where a search ended up; the page renders it as is. */
+export type SearchOutcome =
+	| { state: "idle" }
+	| { state: "tooShort" }
+	| {
+			state: "miss";
+			/** Lemmas and forms close to the query, when there are any. */
+			suggestions: Array<Suggestion>;
+	  }
+	| {
+			state: "found";
+			/** The word itself and the words it is a form of; every match when there are none. */
+			results: Array<SearchResult>;
+			/** Words that only contain the query, listed apart when something in results matched it. */
+			others: Array<SearchResult>;
+			/** Every entry the query matches, listed or not. */
+			matchCount: number;
+			/** More matched than fit in MAX_RESULTS. */
+			cut: boolean;
+	  };
 
 export type Search = {
-	/** The key the query ran on; null when it was too short to run. */
-	key: SearchKey | null;
+	/** What ran, for recording; null when the query was blank or too short. */
+	ran: { key: SearchKey; matchCount: number } | null;
 	outcome: SearchOutcome;
 };
 
@@ -46,24 +59,18 @@ const foldedPlain = sql`replace(replace(${entries.lemmaPlain}, 'v', 'u'), 'j', '
 
 /** One search of the dictionary, as vault/search.md describes it. Reads only. */
 export async function search(db: Db, q: string): Promise<Search> {
+	if (q.trim() === "") return { ran: null, outcome: { state: "idle" } };
 	const key = searchKey(q);
-	if (key === null) {
-		return {
-			key: null,
-			outcome: { results: [], suggestions: [], matchCount: 0 },
-		};
-	}
+	if (key === null) return { ran: null, outcome: { state: "tooShort" } };
 
 	// Forms are looked up in memory and come back as ids, so the cap and the count still hold.
-	const found = findForms(db, key);
-	const lemmaIds = [...found.lemmaIds];
-	const { formIds } = found;
+	const forms = findForms(db, key);
+	const lemmaIds = [...forms.lemmaIds];
+	const { formIds } = forms;
 	const contains = like(foldedPlain, `%${key.folded}%`);
-	const listed = [...lemmaIds, ...formIds];
+	const ids = [...lemmaIds, ...formIds];
 	const matches =
-		listed.length > 0
-			? (or(contains, inArray(entries.id, listed)) as SQL)
-			: contains;
+		ids.length > 0 ? (or(contains, inArray(entries.id, ids)) as SQL) : contains;
 	const isLemma =
 		lemmaIds.length > 0
 			? or(eq(foldedPlain, key.folded), inArray(entries.id, lemmaIds))
@@ -102,21 +109,33 @@ export async function search(db: Db, q: string): Promise<Search> {
 		},
 		limit: MAX_RESULTS,
 	});
+	if (rows.length === 0) {
+		return {
+			ran: { key, matchCount: 0 },
+			outcome: { state: "miss", suggestions: findSuggestions(db, key) },
+		};
+	}
 	const matchCount =
 		rows.length < MAX_RESULTS ? rows.length : countMatches(db, matches);
 
+	const listed = rows.map(
+		({ tier, ...entry }): SearchResult => ({
+			...withFrequency(entry),
+			match: MATCH_BY_TIER[tier] ?? "other",
+			forms: forms.lines.get(entry.id) ?? [],
+		}),
+	);
+	const direct = listed.filter((r) => r.match !== "other");
+
 	return {
-		key,
+		ran: { key, matchCount },
 		outcome: {
-			results: rows.map(
-				({ tier, ...entry }): SearchResult => ({
-					...withFrequency(entry),
-					match: MATCH_BY_TIER[tier] ?? "other",
-					forms: found.lines.get(entry.id) ?? [],
-				}),
-			),
-			suggestions: findSuggestions(db, key, rows.length),
+			state: "found",
+			results: direct.length > 0 ? direct : listed,
+			others:
+				direct.length > 0 ? listed.filter((r) => r.match === "other") : [],
 			matchCount,
+			cut: matchCount > rows.length,
 		},
 	};
 }
@@ -127,12 +146,10 @@ function countMatches(db: Db, where: SQL) {
 	return row?.n ?? 0;
 }
 
-/** Read only on a miss; every lemma is compared in JS — see vault/search.md. */
-function findSuggestions(db: Db, key: SearchKey, resultCount: number) {
+/** Only on a miss; every lemma is compared in JS — see vault/search.md. */
+function findSuggestions(db: Db, key: SearchKey) {
 	const max = maxEditsFor(key);
-	if (resultCount > 0 || max === 0) {
-		return [];
-	}
+	if (max === 0) return [];
 	const candidates = db
 		.selectDistinct({ lemma: entries.lemma })
 		.from(entries)

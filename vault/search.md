@@ -20,7 +20,7 @@ Every entry point is the same path. Typing and pressing Enter, landing on a shar
 
 `src/server/search.ts` holds the server functions. They are `method: "GET"` because they read: semantically correct, and cacheable at the HTTP layer.
 
-The search itself is `search(db, q)` in `src/server/searching.ts`, which is handed its database and never imports `#/db`. `searchEntries` is the adapter around it: it validates, calls `search`, then calls `recordSearch` with the plain spelling of the `key` it returns (`null` when the query was too short to run). `searching.test.ts` runs it against an in-memory SQLite built from `drizzle/`, filing its rows through `parseEntryDraft`, so `npm test` needs no database file.
+The search itself is `search(db, q)` in `src/server/searching.ts`, which is handed its database and never imports `#/db`. `searchEntries` is the adapter around it: it validates, calls `search`, then calls `recordSearch` with what `ran`: the key's plain spelling and every match counted (`null` when the query was blank or too short to run). `searching.test.ts` runs it against an in-memory SQLite built from `drizzle/`, filing its rows through `parseEntryDraft`, so `npm test` needs no database file.
 
 What it no longer holds is the rules. How a query becomes a search key, how short is too short, how many rows come back — those moved one level down, to `src/utils/search/rules.ts` and `src/utils/search/key.ts`, because the request handler was never their only caller.
 
@@ -58,6 +58,19 @@ Note what the check proves — that the stored key agrees with the current rule,
 
 Before this, the query was keyed three ways (`normalizeLemma`, `formKey`, `laslaKey`) and the search chose one per step by hand. The choices disagreed: _uen_ never reached _veniō_ in the prefix tier, _cælm_ got no suggestions because æ was already deleted (`clm`), and _vidis_ ranked _fīdīs_ above _vidēs_ because lemmas and forms were measured in different key spaces. Each is a test in `searching.test.ts`.
 
+### The outcome is a state
+
+`search` returns the state it ended in, and `Results.tsx` renders that state rather than working it out from counts:
+
+| `state`    | When                       | Carries                                  |
+| ---------- | -------------------------- | ---------------------------------------- |
+| `idle`     | the query is blank         | nothing                                  |
+| `tooShort` | the key is under 2 letters | nothing                                  |
+| `miss`     | nothing matched            | `suggestions`, maybe empty               |
+| `found`    | something matched          | `results`, `others`, `matchCount`, `cut` |
+
+`results` holds the word itself and the words the query is a form of; `others` holds the contains-matches, listed apart under "Other words containing …". When nothing matched the word itself, `others` is empty and every match is in `results`. Each state is a test in `searching.test.ts`.
+
 `Entry` moved too, from the server module to `#/db/schema`, beside the table it is inferred from. A card that renders a row takes its type from the schema now instead of reaching through the module that queries it.
 
 ### `searchEntries({ q, record })`
@@ -66,8 +79,8 @@ Before this, the query was keyed three ways (`normalizeLemma`, `formKey`, `lasla
 export const searchEntries = createServerFn({ method: "GET" })
   .validator((input: unknown) => ({ q: /* trimmed string */, record: /* === true */ }))
   .handler(async ({ data: { q, record } }) => {
-    const { key, outcome } = await search(db, q);
-    if (record && key !== null) await recordSearch(key.plain, outcome.matchCount);
+    const { ran, outcome } = await search(db, q);
+    if (record && ran !== null) await recordSearch(ran.key.plain, ran.matchCount);
     return outcome;
   });
 ```
@@ -96,15 +109,14 @@ This is the same function that wrote `lemma_plain` — see [above](#rulests-one-
 **Guards on length — on the key, not on the input.**
 
 ```ts
+if (q.trim() === "") return { ran: null, outcome: { state: "idle" } };
 const key = searchKey(q); // null below MIN_QUERY_LENGTH
-if (key === null) {
-  return { key: null, outcome: { results: [], suggestions: [], matchCount: 0 } };
-}
+if (key === null) return { ran: null, outcome: { state: "tooShort" } };
 ```
 
-Below `MIN_QUERY_LENGTH` (2) it returns no results and no suggestions without touching the database, because a single letter matches a large fraction of the dictionary. Measuring the raw query measures how much arrived, never what is in it: `a%` is two characters and one letter, and guarding it first let it through to run a full scan for `a`. Normalising first makes the guard measure the thing that actually reaches SQL.
+Below `MIN_QUERY_LENGTH` (2) it returns `tooShort` without touching the database, because a single letter matches a large fraction of the dictionary. Measuring the raw query measures how much arrived, never what is in it: `a%` is two characters and one letter, and guarding it first let it through to run a full scan for `a`. Normalising first makes the guard measure the thing that actually reaches SQL.
 
-The guard lives in `searchKey`, so a query too short to run has no key, and no step can be handed one. `Results.tsx` calls `searchKey` too, so "at least 2 letters" shows exactly when the server skipped the search — that is a message, not an enforcement.
+The guard lives in `searchKey`, so a query too short to run has no key, and no step can be handed one. The outcome says `tooShort`, so "at least 2 letters" shows exactly when the server skipped the search; the page no longer re-runs the rule to guess.
 
 **Ranks exact, then forms, then prefix, then the rest.** The `WHERE` is a `%key%` contains-match on `lemma_plain` folded at query time (`replace(replace(lemma_plain, 'v', 'u'), 'j', 'i')`, so _uen_ finds _veniō_), so `amo` also finds `clamo`, plus `id IN (…)` for the words the query is a form of: _bonae_ finds _bonus_ (see [forms.md](./forms.md)). The form lookup runs in memory and hands back ids, so the cap and `matchCount` still hold. The word itself, then a word the query is a form of (commonest first by LASLA rank), then a word _starting_ with the query, is nearly always what the user meant. Inside each tier the shorter key comes first, because it is closer to what was typed: `am` lists _amō_ before _ambulō_, which plain alphabetical order got backwards.
 
@@ -118,7 +130,7 @@ case id when … end,  -- formIds in LASLA order; only when there are any
 length(lemma_plain), lemma_plain
 ```
 
-**Capped at `MAX_RESULTS`, and says so.** When the list comes back full, a second `count()` over the same `WHERE` gives `matchCount`, and `Results.tsx` shows and announces "10 of 23 results for am. Keep typing to narrow the list." A list that comes back short already is the count, so the second scan only runs when the cut actually happened. `recordSearch` stores `matchCount` too, so `search_events.result_count` is the real number of matches rather than the capped one.
+**Capped at `MAX_RESULTS`, and says so.** When the list comes back full, a second `count()` over the same `WHERE` gives `matchCount`, `cut` says more matched than are listed, and `Results.tsx` shows and announces "10 of 23 results for am. Keep typing to narrow the list." A list that comes back short already is the count, so the second scan only runs when the cut actually happened. `recordSearch` stores `matchCount` too, so `search_events.result_count` is the real number of matches rather than the capped one.
 
 ### Why the full table scan is fine
 
@@ -323,7 +335,7 @@ The count sits inside the meaning's own `<p>`, so a screen reader reads it as pa
 
 ## "Did you mean …?"
 
-When a search finds nothing, `searchEntries` also returns `suggestions`: up to `MAX_SUGGESTIONS` macronned lemmas close to the key, in the same response. Everything is measured on `key.folded` against `fold(lemma)` and folded forms, so lemmas and forms share one key space. The rules are in `src/utils/search/suggestions.ts`:
+When a search finds nothing, the outcome is a `miss` carrying `suggestions`: up to `MAX_SUGGESTIONS` macronned lemmas close to the key, in the same response. Everything is measured on `key.folded` against `fold(lemma)` and folded forms, so lemmas and forms share one key space. The rules are in `src/utils/search/suggestions.ts`:
 
 - **Distance is OSA** (Levenshtein plus a swap of two neighbouring letters as one edit), so _amcius_ is one edit from _amīcus_, not two. How it works: [concepts/levenshtein.md](./concepts/levenshtein.md).
 - **The limit scales with the key**: under 4 letters no suggestions (a short key is one edit from too many words), 4–7 letters one edit, 8 or more two.

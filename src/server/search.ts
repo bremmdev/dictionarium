@@ -24,13 +24,13 @@ export const searchEntries = createServerFn({ method: "GET" })
 		};
 	})
 	.handler(async ({ data: { q, record } }): Promise<SearchOutcome> => {
-		const { key, outcome } = await search(db, q);
+		const { ran, outcome } = await search(db, q);
 
 		// Only searches that actually ran are counted, and by the plain key rather
 		// than q: "Vīlla " and "villa" are one search, "uilla" another. Awaited, since recording decrypts
 		// the session cookie and a floating promise could reject unhandled.
-		if (record && key !== null) {
-			await recordSearch(key.plain, outcome.matchCount);
+		if (record && ran !== null) {
+			await recordSearch(ran.key.plain, ran.matchCount);
 		}
 		return outcome;
 	});
