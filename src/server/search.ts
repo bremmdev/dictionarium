@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and, count, eq, ne, type SQL } from "drizzle-orm";
+import { and, eq, ne, type SQL } from "drizzle-orm";
 
 import { db } from "#/db";
 import { homographCount } from "#/db/homographs";
@@ -126,14 +126,3 @@ export const getEntryById = createServerFn({ method: "GET" })
 		async ({ data: id }): Promise<ShownEntry | null> =>
 			id === 0 ? null : findEntry(eq(entries.id, id)),
 	);
-
-/**
- * Total number of lemmas, for the "search N words" hint on the home page. Every
- * row is one word, so a plain COUNT(*) is the whole story.
- */
-export const getEntryCount = createServerFn({ method: "GET" }).handler(
-	async (): Promise<number> => {
-		const [row] = await db.select({ total: count() }).from(entries);
-		return row?.total ?? 0;
-	},
-);

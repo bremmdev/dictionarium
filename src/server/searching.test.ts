@@ -218,15 +218,23 @@ test("a short list is its own count, and not cut", async () => {
 	assert.equal(outcome.cut, false);
 });
 
-test("a blank query is idle and runs nothing", async () => {
+test("a blank query is idle, records nothing, and counts the words", async () => {
 	const db = dictionary();
 	file(db, verb("amō, amāre, amāvī, amātum"));
+	file(db, { lemma: "cum", partOfSpeech: "conjunction" });
+	file(db, { lemma: "cum", partOfSpeech: "conjunction" });
 
 	for (const q of ["", "   "]) {
 		const { ran, outcome } = await search(db, q);
 		assert.equal(ran, null, JSON.stringify(q));
-		assert.deepEqual(outcome, { state: "idle" });
+		// Homographs are words of their own: cum¹ and cum² make three, not two.
+		assert.deepEqual(outcome, { state: "idle", words: 3 });
 	}
+});
+
+test("an empty dictionary is idle with no words", async () => {
+	const { outcome } = await search(dictionary(), "");
+	assert.deepEqual(outcome, { state: "idle", words: 0 });
 });
 
 test("too short to run is measured on the key, so a% is one letter", async () => {

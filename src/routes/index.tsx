@@ -6,36 +6,7 @@ import templum from "#/assets/temple-sketch.svg";
 import { Banner } from "#/components/Banner";
 import { Heading } from "#/components/Heading";
 import { SEARCH_TITLE_ID, Search } from "#/components/search/Search";
-import { getEntryCount, searchEntries } from "#/server/search";
-
-// The total does not change often, so give it its own TTL instead of
-// refetching per query. The router can't do this itself — staleTime covers the
-// whole loader result keyed on q, so a new query always re-runs everything.
-const TOTAL_TTL = 1 * 60_000;
-let cachedTotal: { promise: Promise<number>; at: number } | undefined;
-
-function getTotal() {
-	if (!cachedTotal || Date.now() - cachedTotal.at > TOTAL_TTL) {
-		const promise = getEntryCount()
-			.then((count) => {
-				// A server function resolves to undefined rather than throwing when
-				// its response carries no result so a server that dies
-				// mid-response arrives here as undefined, and caching that would
-				// poison the hint for the rest of the TTL.
-				if (typeof count !== "number") {
-					throw new Error("The word count came back without a value.");
-				}
-				return count;
-			})
-			.catch((error) => {
-				// Don't let a failed fetch occupy the cache for the whole TTL.
-				cachedTotal = undefined;
-				throw error;
-			});
-		cachedTotal = { promise, at: Date.now() };
-	}
-	return cachedTotal.promise;
-}
+import { searchEntries } from "#/server/search";
 
 export const Route = createFileRoute("/")({
 	// q is optional so that a bare "/" stays a bare "/". If this always returned
@@ -50,11 +21,8 @@ export const Route = createFileRoute("/")({
 		};
 	},
 	loader: async ({ deps: { q }, preload }) => {
-		const [outcome, total] = await Promise.all([
-			// Not `cause === "enter"`: a new q on this page arrives as "stay".
-			searchEntries({ data: { q, record: !preload } }),
-			getTotal(),
-		]);
+		// Not `cause === "enter"`: a new q on this page arrives as "stay".
+		const outcome = await searchEntries({ data: { q, record: !preload } });
 
 		// searchEntries always returns a state — as long as it actually ran. A
 		// server function whose response carries no result resolves to undefined
@@ -66,9 +34,9 @@ export const Route = createFileRoute("/")({
 			);
 		}
 
-		return { outcome, total };
+		return { outcome };
 	},
-	// Cache helps when users click back/forward in their browser or refresh the page.
+	// Covers back/forward, refreshes, and the idle word count on bare "/".
 	staleTime: 60_000,
 	// A bare "/" keeps the root's title; a search names what was searched for.
 	head: ({ match }) =>

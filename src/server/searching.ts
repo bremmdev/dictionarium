@@ -26,7 +26,11 @@ export type SearchResult = ShownEntry & {
 
 /** Where a search ended up; the page renders it as is. */
 export type SearchOutcome =
-	| { state: "idle" }
+	| {
+			state: "idle";
+			/** Every entry in the dictionary; cum¹ and cum² are two. */
+			words: number;
+	  }
 	| { state: "tooShort" }
 	| {
 			state: "miss";
@@ -59,7 +63,9 @@ const foldedPlain = sql`replace(replace(${entries.lemmaPlain}, 'v', 'u'), 'j', '
 
 /** One search of the dictionary, as vault/search.md describes it. Reads only. */
 export async function search(db: Db, q: string): Promise<Search> {
-	if (q.trim() === "") return { ran: null, outcome: { state: "idle" } };
+	if (q.trim() === "") {
+		return { ran: null, outcome: { state: "idle", words: countWords(db) } };
+	}
 	const key = searchKey(q);
 	if (key === null) return { ran: null, outcome: { state: "tooShort" } };
 
@@ -138,6 +144,12 @@ export async function search(db: Db, q: string): Promise<Search> {
 			cut: matchCount > rows.length,
 		},
 	};
+}
+
+/** For the idle page's "Search N words". */
+function countWords(db: Db) {
+	const [row] = db.select({ n: count() }).from(entries).all();
+	return row?.n ?? 0;
 }
 
 /** Only run when the list came back full, since a short list already is the count. */

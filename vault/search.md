@@ -64,12 +64,14 @@ Before this, the query was keyed three ways (`normalizeLemma`, `formKey`, `lasla
 
 | `state`    | When                       | Carries                                  |
 | ---------- | -------------------------- | ---------------------------------------- |
-| `idle`     | the query is blank         | nothing                                  |
+| `idle`     | the query is blank         | `words`, every entry in the dictionary   |
 | `tooShort` | the key is under 2 letters | nothing                                  |
 | `miss`     | nothing matched            | `suggestions`, maybe empty               |
 | `found`    | something matched          | `results`, `others`, `matchCount`, `cut` |
 
 `results` holds the word itself and the words the query is a form of; `others` holds the contains-matches, listed apart under "Other words containing …". When nothing matched the word itself, `others` is empty and every match is in `results`. Each state is a test in `searching.test.ts`.
+
+The idle state carries the "Search N words" count, so bare `/` is one call like any other `q` and the route's `staleTime` caches it. It used to be a second server function behind its own TTL cache in the route file, fetched alongside every search and shown only when `q` was blank.
 
 `Entry` moved too, from the server module to `#/db/schema`, beside the table it is inferred from. A card that renders a row takes its type from the schema now instead of reaching through the module that queries it.
 
@@ -109,7 +111,9 @@ This is the same function that wrote `lemma_plain` — see [above](#rulests-one-
 **Guards on length — on the key, not on the input.**
 
 ```ts
-if (q.trim() === "") return { ran: null, outcome: { state: "idle" } };
+if (q.trim() === "") {
+  return { ran: null, outcome: { state: "idle", words: countWords(db) } };
+}
 const key = searchKey(q); // null below MIN_QUERY_LENGTH
 if (key === null) return { ran: null, outcome: { state: "tooShort" } };
 ```

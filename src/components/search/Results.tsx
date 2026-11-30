@@ -12,8 +12,6 @@ type ResultsProps = {
 	outcome: SearchOutcome;
 	/** Following a suggestion unmounts its link, so the caller gets focus back. */
 	onSuggestion: () => void;
-	/** Every lemma in the dictionary is one word, so this is the word count. */
-	total: number;
 	isFetching: boolean;
 	query: string;
 };
@@ -54,7 +52,6 @@ function announcementFor(outcome: SearchOutcome, query: string) {
 export function Results({
 	outcome,
 	onSuggestion,
-	total,
 	isFetching,
 	query,
 }: ResultsProps) {
@@ -84,7 +81,8 @@ export function Results({
 				<p className="text-center text-ink-600 text-lg">
 					Search{" "}
 					<span className="font-semibold text-ink-900">
-						{total.toLocaleString()} {total === 1 ? "word" : "words"}
+						{outcome.words.toLocaleString()}{" "}
+						{outcome.words === 1 ? "word" : "words"}
 					</span>
 					. Macrons are optional — <span lang="la">villa</span> finds{" "}
 					<span lang="la">vīlla</span>.
