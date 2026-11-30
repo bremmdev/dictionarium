@@ -12,9 +12,9 @@ On the client, a server function is a `fetch`. TanStack Start's `serverFnFetcher
 | 200, neither JSON nor TanStack's     | the bare `Response`       |
 | not ok, and not JSON                 | throws, with the body as its message |
 
-The first two used to reach the loader as data. Each loader that noticed carried its own guard: the home search, the word count, the proverbs and the word list, four copies of one check. The loaders that didn't notice were wrong in a quieter way. `/verbum/…` read `undefined` as "no such word" and showed a 404 for a word that exists, and `/admin` read it from `getIsAdmin` as "not signed in" and sent the admin to log in.
+The first two used to reach the loader as data. Each loader that noticed carried its own guard: the home search, the proverbs and the word list, three copies of one check, with a fourth for the word count until the idle search took it over. The loaders that didn't notice were wrong in a quieter way. `/verbum/…` read `undefined` as "no such word" and showed a 404 for a word that exists, and `/admin` read it from `getIsAdmin` as "not signed in" and sent the admin to log in. The root loader's `getIsAdmin` now shows `ErrorPage` too, where it used to quietly drop the admin links.
 
-On the server, during SSR, a loader calls the handler directly, with no `fetch` in between, so this only happens in the browser.
+During SSR a loader calls the handler directly, with no `fetch` in between, so a missing answer only happens in the browser. The check still runs on the server too, which is why a GET that returned `undefined` would fail there as well.
 
 ## The rule
 

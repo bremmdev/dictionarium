@@ -3,11 +3,8 @@ import { createMiddleware } from "@tanstack/react-start";
 export const NO_ANSWER =
 	"The server did not answer. It may be restarting — try again in a moment.";
 
-/**
- * A GET always answers, with null for nothing. One the server function didn't
- * produce resolves to undefined or a bare Response; see vault/server-functions.md.
- */
-export function requireAnswer(method: string, result: unknown) {
+/** A GET always answers, with null for nothing; see vault/server-functions.md. */
+export function requireAnswer(method: "GET" | "POST", result: unknown) {
 	if (method !== "GET") return;
 	if (result === undefined || result instanceof Response) {
 		throw new Error(NO_ANSWER);
