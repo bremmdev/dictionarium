@@ -17,7 +17,7 @@ export const SEARCH_TITLE_ID = "search-title";
 export function Search() {
 	const q = route.useSearch({ select: (search) => search.q ?? "" });
 	const navigate = useNavigate({ from: "/" });
-	const { results, suggestions, total, matchCount } = route.useLoaderData();
+	const { outcome, total } = route.useLoaderData();
 	// Not `useMatch().isFetching`: loaderDeps puts q in the match id, so each
 	// query is a *new* match rather than a refetch of the presented one, and the
 	// router only ever writes isFetching onto the match already on screen.
@@ -136,11 +136,9 @@ export function Search() {
 					Search results
 				</Heading>
 				<Results
-					results={results}
-					suggestions={suggestions}
+					outcome={outcome}
 					onSuggestion={() => inputRef.current?.focus()}
 					total={total}
-					matchCount={matchCount}
 					isFetching={isFetching}
 					query={q}
 				/>

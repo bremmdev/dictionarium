@@ -10,7 +10,7 @@ import type { Db } from "#/db";
 import * as schema from "#/db/schema";
 import { entries, senses } from "#/db/schema";
 import { invalidateForms } from "#/server/forms";
-import { search } from "#/server/searching";
+import { type SearchOutcome, search } from "#/server/searching";
 import { parseEntryDraft } from "#/utils/entries/rules";
 import { MAX_RESULTS } from "#/utils/search/rules";
 
@@ -71,8 +71,24 @@ async function find(db: Db, q: string) {
 	return (await search(db, q)).outcome;
 }
 
-const lemmas = (outcome: { results: Array<{ lemma: string }> }) =>
-	outcome.results.map((r) => r.lemma);
+/** Every listed lemma, in the order the page shows them. */
+const lemmas = (outcome: SearchOutcome) => listed(outcome).map((r) => r.lemma);
+
+function listed(outcome: SearchOutcome) {
+	return outcome.state === "found"
+		? [...outcome.results, ...outcome.others]
+		: [];
+}
+
+function found(outcome: SearchOutcome) {
+	assert.equal(outcome.state, "found", JSON.stringify(outcome));
+	return outcome as Extract<SearchOutcome, { state: "found" }>;
+}
+
+function missed(outcome: SearchOutcome) {
+	assert.equal(outcome.state, "miss", JSON.stringify(outcome));
+	return outcome as Extract<SearchOutcome, { state: "miss" }>;
+}
 
 test("lists the word, then words starting with the query, then words containing it", async () => {
 	const db = dictionary();
@@ -80,12 +96,28 @@ test("lists the word, then words starting with the query, then words containing 
 	file(db, verb("ambulō, ambulāre, ambulāvī, ambulātum"));
 	file(db, verb("amō, amāre, amāvī, amātum"));
 
-	const outcome = await find(db, "amo");
-	assert.deepEqual(lemmas(outcome), ["amō", "clāmō"]);
+	const outcome = found(await find(db, "amo"));
 	assert.deepEqual(
-		outcome.results.map((r) => r.match),
-		["lemma", "other"],
+		outcome.results.map((r) => [r.lemma, r.match]),
+		[["amō", "lemma"]],
 	);
+	assert.deepEqual(
+		outcome.others.map((r) => [r.lemma, r.match]),
+		[["clāmō", "other"]],
+	);
+});
+
+test("with nothing matching the word itself, every match is listed together", async () => {
+	const db = dictionary();
+	file(db, verb("clāmō, clāmāre, clāmāvī, clāmātum"));
+	file(db, verb("amō, amāre, amāvī, amātum"));
+
+	const outcome = found(await find(db, "am"));
+	assert.deepEqual(
+		outcome.results.map((r) => r.lemma),
+		["amō", "clāmō"],
+	);
+	assert.deepEqual(outcome.others, []);
 });
 
 test("shortest first inside a tier, so am lists amō before ambulō", async () => {
@@ -114,7 +146,7 @@ test("finds a word from one of its forms, and says which form it is", async () =
 		declension: "1-2",
 	});
 
-	const [result] = (await find(db, "bonae")).results;
+	const [result] = found(await find(db, "bonae")).results;
 	assert.equal(result?.lemma, "bonus");
 	assert.equal(result?.match, "form");
 	assert.equal(result?.forms[0]?.form, "bonae");
@@ -124,7 +156,7 @@ test("u for v finds the word, as texts print uilla", async () => {
 	const db = dictionary();
 	file(db, noun("vīlla", "vīllae", "f", "1"));
 
-	const [result] = (await find(db, "uilla")).results;
+	const [result] = found(await find(db, "uilla")).results;
 	assert.equal(result?.lemma, "vīlla");
 	assert.equal(result?.match, "lemma");
 });
@@ -133,7 +165,7 @@ test("strips -que when the whole word finds nothing", async () => {
 	const db = dictionary();
 	file(db, noun("vir", "virī", "m", "2"));
 
-	const [result] = (await find(db, "virumque")).results;
+	const [result] = found(await find(db, "virumque")).results;
 	assert.equal(result?.lemma, "vir");
 	assert.equal(result?.match, "form");
 	assert.equal(result?.forms[0]?.enclitic, "que");
@@ -144,7 +176,7 @@ test("homographs are listed in homonym order and know of each other", async () =
 	file(db, { lemma: "cum", partOfSpeech: "conjunction" });
 	file(db, { lemma: "cum", partOfSpeech: "conjunction" });
 
-	const { results } = await find(db, "cum");
+	const { results } = found(await find(db, "cum"));
 	assert.deepEqual(
 		results.map((r) => [r.homonym, r.homographs]),
 		[
@@ -160,32 +192,62 @@ test("caps the list and counts every match", async () => {
 		file(db, noun(`ar${letter}a`, `ar${letter}ae`, "f", "1"));
 	}
 
-	const outcome = await find(db, "ar");
+	const outcome = found(await find(db, "ar"));
 	assert.equal(outcome.results.length, MAX_RESULTS);
 	assert.equal(outcome.matchCount, 13);
+	assert.equal(outcome.cut, true);
 });
 
-test("a short list is its own count", async () => {
+test("exactly a full list is not cut", async () => {
+	const db = dictionary();
+	for (const letter of "bcdfghlmnp") {
+		file(db, noun(`ar${letter}a`, `ar${letter}ae`, "f", "1"));
+	}
+
+	const outcome = found(await find(db, "ar"));
+	assert.equal(outcome.matchCount, MAX_RESULTS);
+	assert.equal(outcome.cut, false);
+});
+
+test("a short list is its own count, and not cut", async () => {
 	const db = dictionary();
 	file(db, verb("amō, amāre, amāvī, amātum"));
 
-	assert.equal((await find(db, "amo")).matchCount, 1);
+	const outcome = found(await find(db, "amo"));
+	assert.equal(outcome.matchCount, 1);
+	assert.equal(outcome.cut, false);
+});
+
+test("a blank query is idle and runs nothing", async () => {
+	const db = dictionary();
+	file(db, verb("amō, amāre, amāvī, amātum"));
+
+	for (const q of ["", "   "]) {
+		const { ran, outcome } = await search(db, q);
+		assert.equal(ran, null, JSON.stringify(q));
+		assert.deepEqual(outcome, { state: "idle" });
+	}
 });
 
 test("too short to run is measured on the key, so a% is one letter", async () => {
 	const db = dictionary();
 	file(db, verb("amō, amāre, amāvī, amātum"));
 
-	for (const q of ["", "a", "a%", "ā!", "  a  "]) {
-		const { key, outcome } = await search(db, q);
-		assert.equal(key, null, q);
-		assert.deepEqual(outcome, { results: [], suggestions: [], matchCount: 0 });
+	for (const q of ["a", "a%", "ā!", "  a  ", "%"]) {
+		const { ran, outcome } = await search(db, q);
+		assert.equal(ran, null, q);
+		assert.deepEqual(outcome, { state: "tooShort" });
 	}
 });
 
-test("the key is what ran, for recording", async () => {
+test("the key is what ran, for recording, with every match counted", async () => {
 	const db = dictionary();
-	assert.equal((await search(db, " Vīlla ")).key?.plain, "villa");
+	assert.deepEqual((await search(db, " Vīlla ")).ran, {
+		key: { plain: "villa", folded: "uilla" },
+		matchCount: 0,
+	});
+	file(db, noun("vīlla", "vīllae", "f", "1"));
+	assert.equal((await search(db, "villa")).ran?.matchCount, 1);
 });
 
 test("wildcards never reach the pattern", async () => {
@@ -201,25 +263,25 @@ test("suggests a lemma one edit away when nothing matches", async () => {
 	const db = dictionary();
 	file(db, noun("amīcus", "amīcī", "m", "2"));
 
-	const outcome = await find(db, "amcius");
-	assert.deepEqual(outcome.results, []);
-	assert.deepEqual(outcome.suggestions, [{ text: "amīcus" }]);
+	assert.deepEqual(await find(db, "amcius"), {
+		state: "miss",
+		suggestions: [{ text: "amīcus" }],
+	});
 });
 
 test("suggests a form, with the word it belongs to", async () => {
 	const db = dictionary();
 	file(db, verb("salūtō, salūtāre, salūtāvī, salūtātum"));
 
-	const { suggestions } = await find(db, "salutavisent");
+	const { suggestions } = missed(await find(db, "salutavisent"));
 	assert.deepEqual(suggestions, [{ text: "salūtāvissent", of: "salūtō" }]);
 });
 
-test("no suggestions once something matched, or for a short key", async () => {
+test("no suggestions for a short key", async () => {
 	const db = dictionary();
 	file(db, noun("amīcus", "amīcī", "m", "2"));
 
-	assert.deepEqual((await find(db, "amic")).suggestions, []);
-	assert.deepEqual((await find(db, "amx")).suggestions, []);
+	assert.deepEqual(await find(db, "amx"), { state: "miss", suggestions: [] });
 });
 
 test("a word filed after the first search is found", async () => {
@@ -242,7 +304,7 @@ test("cælm suggests caelum: æ is spelled out, not deleted", async () => {
 	const db = dictionary();
 	file(db, noun("caelum", "caelī", "n", "2"));
 
-	const { suggestions } = await find(db, "cælm");
+	const { suggestions } = missed(await find(db, "cælm"));
 	assert.ok(
 		suggestions.some((s) => s.text === "caelum" && s.of === undefined),
 		JSON.stringify(suggestions),
@@ -259,7 +321,7 @@ test("lemmas and forms open like the query in one key space, so vidis offers vid
 		declension: "1-2",
 	});
 
-	const { suggestions } = await find(db, "vidis");
+	const { suggestions } = missed(await find(db, "vidis"));
 	const owners = suggestions.map((s) => s.of);
 	assert.equal(owners[0], "videō", JSON.stringify(suggestions));
 	assert.equal(owners.at(-1), "fīdus", JSON.stringify(suggestions));
