@@ -200,7 +200,7 @@ So they file as `adjective`, `1-2`, with the irregularity in `notes` — the sam
 | _ūllus_ | _ūllus, ūlla, ūllum_ | pronominal genitive _ūllīus_, dative _ūllī_                    |
 | _alius_ | _alius, alia, aliud_ | neuter _aliud_; _alterīus_ is used for the genitive (A&G §113) |
 
-**What is parked.** When paradigm generation ships it will have to emit _-īus_ / _-ī_ for these words, and `notes` is prose the generator cannot read. The fact belongs in `declension` then — a pronominal value beside `1-2`, the way `indeclinable` is a value rather than a boolean — or in a flag. It does not belong in `part_of_speech`, for reason 3: a generator keyed on the part of speech would miss _ūnus_.
+**What was parked.** Paradigm generation has to emit _-īus_ / _-ī_ for these words, and `notes` is prose the generator cannot read. It reads them by lemma from `PRONOMINAL_ADJECTIVES` instead, a closed list, so `declension` gained no value ([forms.md](./forms.md#decisions)). It does not belong in `part_of_speech`, for reason 3: a generator keyed on the part of speech would miss _ūnus_.
 
 ### The invariant this creates
 

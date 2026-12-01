@@ -8,7 +8,7 @@ The answer is sealed into a cookie and reduced to one boolean, `isAdmin`. Everyt
 
 | File                       | Responsibility                                                        |
 | -------------------------- | --------------------------------------------------------------------- |
-| `src/server/session.ts`    | Opens the sealed cookie. The only module that touches `useSession`.    |
+| `src/server/session.ts`    | Opens the sealed cookie. The only module that touches `getIronSession`. |
 | `src/server/auth.ts`       | `login`, `logout`, `getIsAdmin`, `authMiddleware`.                    |
 | `src/routes/login.tsx`     | The form. One password field, no username.                            |
 | `src/routes/__root.tsx`    | Reads the session once per page load, for the header.                 |
@@ -20,17 +20,17 @@ The answer is sealed into a cookie and reduced to one boolean, `isAdmin`. Everyt
 | Variable               | What it is                                    | If it is missing                                          |
 | ---------------------- | --------------------------------------------- | --------------------------------------------------------- |
 | `ADMIN_PASSWORD`       | Compared against what the form submits.       | Every login fails — an empty expected value is rejected before the compare. |
-| `ADMIN_SESSION_SECRET` | The key the cookie is sealed with. ≥ 32 chars. | `useAppSession()` throws on first use, loudly, by design.  |
+| `ADMIN_SESSION_SECRET` | The key the cookie is sealed with. ≥ 32 chars. | `getAppSession()` throws on first use, loudly, by design.  |
 
 Both are read through `process.env` in server-only modules. Neither is `VITE_`-prefixed, so neither can reach the browser bundle. **Rotating `ADMIN_SESSION_SECRET` invalidates every existing cookie** — that is the only "log out everywhere" this design has, and it is enough for one user.
 
 ## The cookie is the session
 
 ```ts
-useSession<AdminSession>({
-	name: "dictionarium-session",
+getIronSession<AdminSession>({ read: getCookie, write: setCookie }, {
+	cookieName: "dictionarium-session",
 	password: process.env.ADMIN_SESSION_SECRET,
-	cookie: { secure: NODE_ENV === "production", sameSite: "lax", httpOnly: true },
+	cookieOptions: { secure: NODE_ENV === "production", sameSite: "lax", httpOnly: true },
 });
 ```
 
@@ -40,7 +40,7 @@ The cookie is not an ID pointing at server state; it *is* the state, sealed so t
 - `sameSite: "lax"` — the cookie is not sent on cross-site POSTs, which is what stops another origin driving the mutating server functions on the admin's behalf. This is the CSRF story; there is no token.
 - `secure` only in production, because dev is plain `http://localhost`.
 
-`AdminSession` is typed `{ isAdmin: true }` — only the true case exists. There is no `isAdmin: false` to store; not being an admin is the absence of the fact. That is why every read is written `session.data.isAdmin === true` rather than trusting a possibly-undefined field.
+`AdminSession` is typed `{ isAdmin?: true }` — only the true case exists. There is no `isAdmin: false` to store; not being an admin is the absence of the fact. That is why every read is written `session.isAdmin === true` rather than trusting a possibly-undefined field.
 
 ## Comparing the password
 
@@ -100,7 +100,7 @@ Logging in:
 ```
 /login form submit
   ↓  login({ data: password })     POST — throws on a bad password
-  ↓  session.update({ isAdmin })   Set-Cookie, sealed
+  ↓  session.save()                Set-Cookie, sealed
   ↓  router.invalidate()           root loader re-runs; header gains exī
   ↓  navigate({ to: "/admin" })
 ```
@@ -109,7 +109,7 @@ Logging out, from anywhere:
 
 ```
 exī click
-  ↓  logout()                      POST — session.clear()
+  ↓  logout()                      POST — session.destroy()
   ↓  navigate({ to: "/" })         leave /admin before its guard notices
   ↓  router.invalidate()           root loader re-runs; header loses exī
 ```
@@ -136,5 +136,5 @@ Note the double check. The guard is for the human; the middleware is for the end
 - **A new admin server function needs `authMiddleware` explicitly.** Nothing infers it from the route it happens to be called from.
 - **Never import `#/server/session` from a route or component.** The build fails with the import-protection error above. Go through a server function.
 - **`staleTime: Infinity` means the header trusts its answer for the life of the page.** If the cookie is cleared in another tab, `exī` keeps showing until a reload or the next `invalidate()`. Harmless — the middleware still refuses the data — but it is why the header is not a security surface.
-- **`useAppSession()` throws when `ADMIN_SESSION_SECRET` is short or unset.** In dev that surfaces as a failing request, not a boot error, because it is checked on use.
+- **`getAppSession()` throws when `ADMIN_SESSION_SECRET` is short or unset.** In dev that surfaces as a failing request, not a boot error, because it is checked on use.
 - **The dev and production cookies differ.** `secure` is off in dev, so a cookie set on `localhost` will not be sent to an HTTPS deployment, and vice versa.

@@ -198,8 +198,9 @@ When `homographs > 1`, `getEntry` also returns `siblings`: each other entry with
 
 ```ts
 loaderDeps: ({ search: { q } }) => ({ q: q ?? "" }),
-loader: ({ deps: { q }, preload }) =>
-  searchEntries({ data: { q, record: !preload } }),
+loader: async ({ deps: { q }, preload }) => ({
+  outcome: await searchEntries({ data: { q, record: !preload } }),
+}),
 staleTime: 60_000,
 ```
 

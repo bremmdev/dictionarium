@@ -43,8 +43,8 @@ Sense keys are keyed by **position**, because position is the rank. That is the 
 | `EntryForm`, on submit     | For the messages. It is a courtesy, not a control.                        |
 | `createEntry`, as `.validator` | **The gate.** It runs on every call, whatever the caller.              |
 | `updateEntry`, as `.validator` | **The same gate.** An edit is a filing, held to the filing rules.      |
-| `check-inflection.ts`      | For the vocabulary only — `INFLECTS`, `DECLENSIONS`, `CONJUGATIONS`.      |
-| `check-governs.ts`         | For `GOVERNED_CASES`, the one spelling, and who is asked (`senseGoverns`). |
+| `checkInflection`          | For the vocabulary only — `INFLECTS`, `DECLENSIONS`, `CONJUGATIONS`.      |
+| `checkGoverns`             | For `GOVERNED_CASES`, the one spelling, and who is asked (`senseGoverns`). |
 
 This is [auth.md](./auth.md#the-boundary-guards-are-ux-middleware-is-the-gate)'s boundary rule again in a different costume. The form is reachable only through a browser; `createEntry` and `updateEntry` are RPCs reachable by their own URL by anyone the session lets in. So the validator on the server function is the real check, and the form's copy exists so a person sees five problems at once instead of one per round trip.
 

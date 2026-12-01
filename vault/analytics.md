@@ -82,7 +82,7 @@ Five modules, and the seam between them is a build constraint rather than taste:
 | `src/db/analytics.ts`     | `summarize` — queries, no request awareness      | no                                     |
 | `src/server/progress.ts`  | `currentV1Progress` — entries matched to LASLA   | no                                     |
 
-A module that exports a server function is bundled for the browser, so **anything else living in it drags its imports along** — `#/db`, and through `visitor.ts` the server-only request helpers from `@tanstack/react-start/server`. TanStack's import-protection plugin refuses that outright, and it refuses it at `vite build`, not in dev: the dev server happily served every one of these paths before the build rejected them. The fix is the same shape as `auth.ts` keeping `useAppSession` over in `session.ts` — everything reached only from inside a handler is stripped from the client graph along with the handler.
+A module that exports a server function is bundled for the browser, so **anything else living in it drags its imports along** — `#/db`, and through `visitor.ts` the server-only request helpers from `@tanstack/react-start/server`. TanStack's import-protection plugin refuses that outright, and it refuses it at `vite build`, not in dev: the dev server happily served every one of these paths before the build rejected them. The fix is the same shape as `auth.ts` keeping `getAppSession` over in `session.ts` — everything reached only from inside a handler is stripped from the client graph along with the handler.
 
 So `analytics.ts` is kept deliberately bare. Adding one plain helper to it will break the build, and the error will point at whichever module it imported rather than at the helper.
 
