@@ -367,7 +367,7 @@ Choosing what to suggest is `scoreLemmas(key, candidates)`, then `nearestSuggest
 3. `nearestSuggestions` keeps only the **smallest distance found**, with form suggestions in the same list. That's how "only the closest distance counts" is implemented.
 4. The list is sorted by first letter, then alphabetically, homographs are collapsed into one lemma, and the first 5 are returned.
 
-The distances are always measured between **keys**, never display forms. `searchEntries` only calls this when a search found nothing: `findSuggestions` in `src/server/search.ts` reads every distinct `lemma` with its `lemma_plain` and passes them in.
+The distances are always measured between **keys**, never display forms. `search` only calls this when a search found nothing: `findSuggestions` in `src/server/searching.ts` reads every distinct `lemma` and passes them in, and `scoreLemmas` folds each one.
 
 ---
 
@@ -437,5 +437,5 @@ At this dictionary's size, comparing every lemma ([section 6](#6-how-fast-is-it)
 
 **In the code**
 - `src/utils/search/suggestions.ts`: `editDistance`, `maxEditsFor`, `scoreLemmas`, `nearestSuggestions`
-- `src/server/search.ts`: `findSuggestions`, called by `searchEntries` when nothing matched
+- `src/server/searching.ts`: `findSuggestions`, called by `search` when nothing matched
 - `src/components/search/Results.tsx`: the "Did you mean …?" line and its announcement

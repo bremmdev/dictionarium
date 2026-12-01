@@ -22,6 +22,8 @@
   - Verbs carry a single `base` (salūt-, mon-, dūc-, aud-, cap-). `perfect` and `supine` stems get added when those tenses do.
   - Person and tense labels live in `Labels.tsx`.
   - `Table`'s scroll box is now `relative`, so an `sr-only` span in a far column can no longer widen the page on a phone.
+  - `ENDINGS`, `PERFECT_ENDINGS` and the other sheets live in `src/utils/inflection/endings.ts`, shared with search ([forms.md](./forms.md#the-engine)).
+  - The pages sit under `/grammar` and are listed in `GRAMMAR_TOPICS` (`src/components/grammar/topics.ts`), which the resources menu reads.
 
 ## Context
 

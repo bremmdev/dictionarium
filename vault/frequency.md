@@ -33,7 +33,7 @@ The same clone measures the forms search: `npm run report:forms -- path/to/LASLA
 
 ## Matching an entry to a LASLA word
 
-`matchLexeme` takes the entry's `lemma_plain` with v→u and j→i (LASLA writes _nouus_, _iacio_), then narrows the candidates:
+`laslaCandidates` looks the lemma up under `fold`, which also turns v→u and j→i (LASLA writes _nouus_, _iacio_), then `matchLexeme` narrows the candidates:
 
 1. **Part of speech** must agree. LASLA uses Universal Dependencies tags, so an adjective may be `ADJ` or `DET` (_omnis_, _meus_), and _nam_ is `PART`.
 2. **Vowel length** must agree where LiLa marks it. Our lemmas mark every long vowel, so _mālum_ cannot match _mălum_.
