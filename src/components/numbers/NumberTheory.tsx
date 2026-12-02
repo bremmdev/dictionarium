@@ -12,15 +12,24 @@ import {
 
 const NUMERAL_ROWS = NUMERALS.map(({ symbol, value, word }) => ({
 	id: symbol,
-	cells: { symbol, value, word: <LatinWord>{word}</LatinWord> },
+	cells: {
+		symbol: <span lang="la">{symbol}</span>,
+		value,
+		word: <LatinWord>{word}</LatinWord>,
+	},
 }));
 
 // The form itself is the row header, so it takes the table's own ink styling;
-// the spelling it replaces is set as Latin like any other numeral in the prose.
+// the spelling it replaces takes the gold like any other numeral in the prose.
 const SUBTRACTIVE_ROWS = SUBTRACTIVE_FORMS.map(
 	({ form, reads, value, instead }) => ({
 		id: form,
-		cells: { form, reads, value, instead: <LatinWord>{instead}</LatinWord> },
+		cells: {
+			form: <span lang="la">{form}</span>,
+			reads,
+			value,
+			instead: <LatinWord>{instead}</LatinWord>,
+		},
 	}),
 );
 
@@ -68,7 +77,7 @@ export function NumberTheory() {
 				doubled-up symbols in for bigger ones. As an example, adding{" "}
 				<LatinWord>MMDCCXXVII</LatinWord> (2727) and{" "}
 				<LatinWord>MDCCXXVIII</LatinWord> (1728) looks like this:
-				<code className="block text-center mx-auto my-4">
+				<code lang="la" className="block text-center mx-auto my-4">
 					MMDCCXXVII
 					<br /> MDCCXXVIII <br /> ------- <br /> MMMDDCCCCXXXXVVIIIII <br />{" "}
 					MMMMCCCCLV = 4455

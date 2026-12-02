@@ -15,10 +15,15 @@ import {
 	TENS,
 } from "./NumberTheory.utils";
 
+// The numeral is Latin too, but the word keeps the gold.
 const toCardinalRows = (cardinals: typeof CARDINALS_1_10) =>
 	cardinals.map(({ number, numeral, word }) => ({
 		id: number,
-		cells: { number, numeral, word: <LatinWord>{word}</LatinWord> },
+		cells: {
+			number,
+			numeral: <span lang="la">{numeral}</span>,
+			word: <LatinWord>{word}</LatinWord>,
+		},
 	}));
 
 const CARDINAL_ROWS_1_10 = toCardinalRows(CARDINALS_1_10);
@@ -141,7 +146,12 @@ export function Counting() {
 			</p>
 			<div id={MILLE_ID} className="scroll-mt-8">
 				<Table
-					caption="How mīlle declines: fixed in the singular, a noun in the plural."
+					caption={
+						<>
+							How <span lang="la">mīlle</span> declines: fixed in the singular,
+							a noun in the plural.
+						</>
+					}
 					columns={MILLE_COLUMNS}
 					rows={MILLE_ROWS}
 					className="mx-auto max-w-2xl"

@@ -1,9 +1,12 @@
 export const MIN = 1;
 export const MAX = 3999;
 
+/** Runs of English and Roman numerals, so the page can mark the numerals Latin. */
+export type Message = (string | { numeral: string })[];
+
 export type Conversion =
 	| { ok: true; value: string }
-	| { ok: false; error: string };
+	| { ok: false; error: Message };
 
 const STANDARD: [number, string][] = [
 	[1000, "M"],
@@ -37,11 +40,11 @@ export function toRoman(n: number): string {
 export function numberToRoman(input: string): Conversion {
 	const trimmed = input.trim();
 	if (!/^\d+$/.test(trimmed)) {
-		return { ok: false, error: "Enter a whole number, using only digits." };
+		return { ok: false, error: ["Enter a whole number, using only digits."] };
 	}
 	const n = Number(trimmed);
 	if (n < MIN || n > MAX) {
-		return { ok: false, error: `Enter a number from ${MIN} to ${MAX}.` };
+		return { ok: false, error: [`Enter a number from ${MIN} to ${MAX}.`] };
 	}
 	return { ok: true, value: toRoman(n) };
 }
@@ -85,12 +88,31 @@ export function romanToNumber(input: string): Conversion {
 	if (!/^[IVXLCDM]+$/.test(numeral)) {
 		return {
 			ok: false,
-			error: "Use only the letters I, V, X, L, C, D and M.",
+			error: [
+				"Use only the letters ",
+				{ numeral: "I" },
+				", ",
+				{ numeral: "V" },
+				", ",
+				{ numeral: "X" },
+				", ",
+				{ numeral: "L" },
+				", ",
+				{ numeral: "C" },
+				", ",
+				{ numeral: "D" },
+				" and ",
+				{ numeral: "M" },
+				".",
+			],
 		};
 	}
 	const match = NUMERAL.exec(numeral);
 	if (!match) {
-		return { ok: false, error: `${numeral} is not a valid Roman numeral.` };
+		return {
+			ok: false,
+			error: [{ numeral }, " is not a valid Roman numeral."],
+		};
 	}
 	const [, thousands, ...places] = match;
 	const n = PLACES.reduce(
@@ -100,7 +122,11 @@ export function romanToNumber(input: string): Conversion {
 	if (n > MAX) {
 		return {
 			ok: false,
-			error: `Enter a numeral up to ${toRoman(MAX)} (${MAX}).`,
+			error: [
+				"Enter a numeral up to ",
+				{ numeral: toRoman(MAX) },
+				` (${MAX}).`,
+			],
 		};
 	}
 	return { ok: true, value: String(n) };

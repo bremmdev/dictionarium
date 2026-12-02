@@ -5,6 +5,7 @@ import { Heading } from "#/components/Heading";
 import { LatinWord } from "#/components/LatinWord";
 import {
 	type Conversion,
+	type Message,
 	numberToRoman,
 	romanToNumber,
 } from "#/utils/numerals/convert";
@@ -14,12 +15,21 @@ type Field = "number" | "numeral";
 // Long enough that a number typed digit by digit is announced once.
 const ANNOUNCE_DELAY = 700;
 
+// Spaced out so a screen reader spells MCMXCIX rather than guessing at a word.
+const spell = (numeral: string) => numeral.split("").join(" ");
+
+const spoken = (message: Message) =>
+	message
+		.map((run) => (typeof run === "string" ? run : spell(run.numeral)))
+		.join("");
+
 export function Converter() {
 	const [number, setNumber] = useState("");
 	const [numeral, setNumeral] = useState("");
-	const [error, setError] = useState<{ field: Field; message: string } | null>(
-		null,
-	);
+	const [error, setError] = useState<{
+		field: Field;
+		message: Message;
+	} | null>(null);
 	const announce = useAnnounce();
 	const announcementId = useId();
 	const ids = { number: useId(), numeral: useId() };
@@ -42,17 +52,19 @@ export function Converter() {
 		if (result.ok) {
 			setOther(result.value);
 			setError(null);
-			// Spaced out so a screen reader spells MCMXCIX rather than guessing at a word.
 			announce(
 				field === "number"
-					? `Roman numeral: ${result.value.split("").join(" ")}.`
+					? `Roman numeral: ${spell(result.value)}.`
 					: `Number: ${result.value}.`,
 				{ id: announcementId, delay: ANNOUNCE_DELAY },
 			);
 		} else {
 			setOther("");
 			setError({ field, message: result.error });
-			announce(result.error, { id: announcementId, delay: ANNOUNCE_DELAY });
+			announce(spoken(result.error), {
+				id: announcementId,
+				delay: ANNOUNCE_DELAY,
+			});
 		}
 	};
 
@@ -75,7 +87,17 @@ export function Converter() {
 	const errorFor = (field: Field) =>
 		error?.field === field && (
 			<p id={`${ids[field]}-error`} className="font-semibold text-accent">
-				{error.message}
+				{error.message.map((run, i) =>
+					typeof run === "string" ? (
+						run
+					) : (
+						// A message is built whole and never reordered.
+						// biome-ignore lint/suspicious/noArrayIndexKey: see above
+						<span key={i} lang="la">
+							{run.numeral}
+						</span>
+					),
+				)}
 			</p>
 		);
 
