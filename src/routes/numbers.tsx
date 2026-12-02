@@ -91,8 +91,10 @@ function NumbersBanner() {
 										&ldquo;Roman numbers.&rdquo;
 									</span>{" "}
 									The Romans counted with seven letters —{" "}
-									<span className="text-accent">I V X L C D M</span> — and had
-									no symbol at all for zero.
+									<span lang="la" className="text-accent">
+										I V X L C D M
+									</span>{" "}
+									— and had no symbol at all for zero.
 								</p>
 							</TooltipContent>
 						</Tooltip>

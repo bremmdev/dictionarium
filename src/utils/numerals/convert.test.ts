@@ -53,6 +53,17 @@ test("romanToNumber stops at 3999", () => {
 	assert.equal(romanToNumber("MMMMCCCCLV").ok, false);
 });
 
+test("an error keeps its numerals apart from the English", () => {
+	assert.deepEqual(romanToNumber("iiiii"), {
+		ok: false,
+		error: [{ numeral: "IIIII" }, " is not a valid Roman numeral."],
+	});
+	assert.deepEqual(romanToNumber("MMMM"), {
+		ok: false,
+		error: ["Enter a numeral up to ", { numeral: "MMMCMXCIX" }, " (3999)."],
+	});
+});
+
 test("romanToNumber ignores case and surrounding space", () => {
 	assert.deepEqual(romanToNumber(" mcmxcix "), { ok: true, value: "1999" });
 });

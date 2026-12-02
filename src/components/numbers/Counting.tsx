@@ -15,10 +15,15 @@ import {
 	TENS,
 } from "./NumberTheory.utils";
 
+// The numeral is Latin too, but the word keeps the gold.
 const toCardinalRows = (cardinals: typeof CARDINALS_1_10) =>
 	cardinals.map(({ number, numeral, word }) => ({
 		id: number,
-		cells: { number, numeral, word: <LatinWord>{word}</LatinWord> },
+		cells: {
+			number,
+			numeral: <span lang="la">{numeral}</span>,
+			word: <LatinWord>{word}</LatinWord>,
+		},
 	}));
 
 const CARDINAL_ROWS_1_10 = toCardinalRows(CARDINALS_1_10);
