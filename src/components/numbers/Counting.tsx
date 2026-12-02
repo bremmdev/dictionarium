@@ -141,7 +141,12 @@ export function Counting() {
 			</p>
 			<div id={MILLE_ID} className="scroll-mt-8">
 				<Table
-					caption="How mīlle declines: fixed in the singular, a noun in the plural."
+					caption={
+						<>
+							How <span lang="la">mīlle</span> declines: fixed in the singular,
+							a noun in the plural.
+						</>
+					}
 					columns={MILLE_COLUMNS}
 					rows={MILLE_ROWS}
 					className="mx-auto max-w-2xl"
