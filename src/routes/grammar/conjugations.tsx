@@ -11,6 +11,7 @@ import { Subjunctive } from "#/components/conjugations/Subjunctive";
 import { Translating } from "#/components/conjugations/Translating";
 import { Heading } from "#/components/Heading";
 import { type Section, SectionNav } from "#/components/SectionNav";
+import { TextLink } from "#/components/TextLink";
 
 const SECTIONS: Section[] = [
 	{ id: "persons", label: "Persōnae", gloss: "persons" },
@@ -71,6 +72,11 @@ function ConjugationsBanner() {
 						A Latin verb changes its ending for who is acting and when. Learn
 						the five patterns those endings fall into, and read any regular verb
 						in the dictionary.
+					</p>
+					<p className="mt-4 text-lg">
+						<TextLink to="/grammar/conjugations/practice">
+							Test yourself in the conjugation practice
+						</TextLink>
 					</p>
 				</>
 			}
