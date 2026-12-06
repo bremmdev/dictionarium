@@ -22,6 +22,7 @@ import { Route as GrammarConjugationsRouteImport } from './routes/grammar/conjug
 import { Route as GrammarDeclensionsRouteImport } from './routes/grammar/declensions'
 import { Route as GrammarIrregularVerbsRouteImport } from './routes/grammar/irregular-verbs'
 import { Route as GrammarPronounsRouteImport } from './routes/grammar/pronouns'
+import { Route as GrammarConjugationsPracticeRouteImport } from './routes/grammar/conjugations_.practice'
 import { Route as VerbumLemmaChar123HomonymChar125RouteImport } from './routes/verbum.$lemma.{-$homonym}'
 
 const IndexRoute = IndexRouteImport.update({
@@ -89,6 +90,12 @@ const GrammarPronounsRoute = GrammarPronounsRouteImport.update({
   path: '/grammar/pronouns',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GrammarConjugationsPracticeRoute =
+  GrammarConjugationsPracticeRouteImport.update({
+    id: '/grammar/conjugations_/practice',
+    path: '/grammar/conjugations/practice',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const VerbumLemmaChar123HomonymChar125Route =
   VerbumLemmaChar123HomonymChar125RouteImport.update({
     id: '/verbum/$lemma/{-$homonym}',
@@ -110,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/grammar/irregular-verbs': typeof GrammarIrregularVerbsRoute
   '/grammar/pronouns': typeof GrammarPronounsRoute
   '/grammar/': typeof GrammarIndexRoute
+  '/grammar/conjugations/practice': typeof GrammarConjugationsPracticeRoute
   '/verbum/$lemma/{-$homonym}': typeof VerbumLemmaChar123HomonymChar125Route
 }
 export interface FileRoutesByTo {
@@ -126,6 +134,7 @@ export interface FileRoutesByTo {
   '/grammar/irregular-verbs': typeof GrammarIrregularVerbsRoute
   '/grammar/pronouns': typeof GrammarPronounsRoute
   '/grammar': typeof GrammarIndexRoute
+  '/grammar/conjugations/practice': typeof GrammarConjugationsPracticeRoute
   '/verbum/$lemma/{-$homonym}': typeof VerbumLemmaChar123HomonymChar125Route
 }
 export interface FileRoutesById {
@@ -143,6 +152,7 @@ export interface FileRoutesById {
   '/grammar/irregular-verbs': typeof GrammarIrregularVerbsRoute
   '/grammar/pronouns': typeof GrammarPronounsRoute
   '/grammar/': typeof GrammarIndexRoute
+  '/grammar/conjugations_/practice': typeof GrammarConjugationsPracticeRoute
   '/verbum/$lemma/{-$homonym}': typeof VerbumLemmaChar123HomonymChar125Route
 }
 export interface FileRouteTypes {
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/grammar/irregular-verbs'
     | '/grammar/pronouns'
     | '/grammar/'
+    | '/grammar/conjugations/practice'
     | '/verbum/$lemma/{-$homonym}'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -177,6 +188,7 @@ export interface FileRouteTypes {
     | '/grammar/irregular-verbs'
     | '/grammar/pronouns'
     | '/grammar'
+    | '/grammar/conjugations/practice'
     | '/verbum/$lemma/{-$homonym}'
   id:
     | '__root__'
@@ -193,6 +205,7 @@ export interface FileRouteTypes {
     | '/grammar/irregular-verbs'
     | '/grammar/pronouns'
     | '/grammar/'
+    | '/grammar/conjugations_/practice'
     | '/verbum/$lemma/{-$homonym}'
   fileRoutesById: FileRoutesById
 }
@@ -210,6 +223,7 @@ export interface RootRouteChildren {
   GrammarIrregularVerbsRoute: typeof GrammarIrregularVerbsRoute
   GrammarPronounsRoute: typeof GrammarPronounsRoute
   GrammarIndexRoute: typeof GrammarIndexRoute
+  GrammarConjugationsPracticeRoute: typeof GrammarConjugationsPracticeRoute
   VerbumLemmaChar123HomonymChar125Route: typeof VerbumLemmaChar123HomonymChar125Route
 }
 
@@ -306,6 +320,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GrammarPronounsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/grammar/conjugations_/practice': {
+      id: '/grammar/conjugations_/practice'
+      path: '/grammar/conjugations/practice'
+      fullPath: '/grammar/conjugations/practice'
+      preLoaderRoute: typeof GrammarConjugationsPracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verbum/$lemma/{-$homonym}': {
       id: '/verbum/$lemma/{-$homonym}'
       path: '/verbum/$lemma/{-$homonym}'
@@ -330,6 +351,7 @@ const rootRouteChildren: RootRouteChildren = {
   GrammarIrregularVerbsRoute: GrammarIrregularVerbsRoute,
   GrammarPronounsRoute: GrammarPronounsRoute,
   GrammarIndexRoute: GrammarIndexRoute,
+  GrammarConjugationsPracticeRoute: GrammarConjugationsPracticeRoute,
   VerbumLemmaChar123HomonymChar125Route: VerbumLemmaChar123HomonymChar125Route,
 }
 export const routeTree = rootRouteImport

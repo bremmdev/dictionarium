@@ -1,4 +1,10 @@
-import { Pointer, Shuffle, Table2, TableProperties } from "lucide-react";
+import {
+	Pointer,
+	Shuffle,
+	Table2,
+	TableProperties,
+	Target,
+} from "lucide-react";
 
 // Shared by the resources menu and the /grammar index.
 export const GRAMMAR_TOPICS = [
@@ -7,6 +13,12 @@ export const GRAMMAR_TOPICS = [
 		label: "Conjugations",
 		description: "Verbs by person and tense",
 		Icon: TableProperties,
+	},
+	{
+		to: "/grammar/conjugations/practice",
+		label: "Conjugation practice",
+		description: "Name the mood, tense and person",
+		Icon: Target,
 	},
 	{
 		to: "/grammar/declensions",
