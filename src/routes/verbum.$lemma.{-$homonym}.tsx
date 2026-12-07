@@ -64,7 +64,7 @@ export const Route = createFileRoute("/verbum/$lemma/{-$homonym}")({
 			});
 		}
 	},
-	loader: async ({ params, cause, parentMatchPromise }) => {
+	loader: async ({ params, preload, parentMatchPromise }) => {
 		const homonym = parseHomonym(params.homonym);
 		if (homonym === null) {
 			throw notFound();
@@ -72,8 +72,8 @@ export const Route = createFileRoute("/verbum/$lemma/{-$homonym}")({
 
 		const key = { lemma: params.lemma, homonym };
 		const [entry, difficult] = await Promise.all([
-			// cause === "enter" is the entire visitor filter: preloads are not visits.
-			getEntry({ data: { ...key, record: cause === "enter" } }),
+			// Not `cause === "enter"`: cum¹ to cum² is the same route, so it arrives as "stay".
+			getEntry({ data: { ...key, record: !preload } }),
 			// null for everyone but the admin, who is the only one it is asked for.
 			parentMatchPromise.then(({ loaderData: root }) =>
 				root?.isAdmin ? getIsDifficult({ data: key }) : null,
