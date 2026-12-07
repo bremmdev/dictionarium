@@ -85,12 +85,11 @@ const PRESENT_NOTES: Record<string, React.ReactNode> = {
 	),
 	capiō: (
 		<>
-			Put it beside <LatinWord>audiō</LatinWord>: <LatinWord>capis</LatinWord>,{" "}
-			<LatinWord>capimus</LatinWord>, <LatinWord>capitis</LatinWord> are short
-			where <LatinWord>audīs</LatinWord>, <LatinWord>audīmus</LatinWord>,{" "}
-			<LatinWord>audītis</LatinWord> are long. In those three forms the vowel
-			length is all that separates the two groups. The imperfect and the future
-			are the same as the fourth conjugation.
+			<LatinWord>capis</LatinWord>, <LatinWord>capimus</LatinWord>,{" "}
+			<LatinWord>capitis</LatinWord> are short where{" "}
+			<LatinWord>audīs</LatinWord>, <LatinWord>audīmus</LatinWord>,{" "}
+			<LatinWord>audītis</LatinWord> are long. The imperfect and the future are
+			the same as the fourth conjugation.
 		</>
 	),
 };
@@ -103,12 +102,7 @@ const PERFECT_NOTES: Record<string, React.ReactNode> = {
 			. Speech often dropped the <LatinWord>v</LatinWord> and writers kept the
 			short forms: <LatinWord>salūtāstī</LatinWord>,{" "}
 			<LatinWord>salūtārunt</LatinWord>, <LatinWord>salūtāram</LatinWord>,{" "}
-			<LatinWord>salūtārō</LatinWord>. The pluperfect endings look like the
-			imperfect of <LatinWord>sum</LatinWord> (<LatinWord>eram</LatinWord>,{" "}
-			<LatinWord>erās</LatinWord>…) and the future perfect ones like its future
-			(<LatinWord>erō</LatinWord>, <LatinWord>eris</LatinWord>…), except in the
-			third person plural: <LatinWord>salūtāverint</LatinWord>, not{" "}
-			<LatinWord>-erunt</LatinWord>.
+			<LatinWord>salūtārō</LatinWord>.
 		</>
 	),
 	moneō: (
@@ -124,27 +118,22 @@ const PERFECT_NOTES: Record<string, React.ReactNode> = {
 		<>
 			An s-perfect: <LatinWord>dūc-</LatinWord> + <LatinWord>s</LatinWord>,
 			which Latin writes <LatinWord>x</LatinWord>. The third conjugation has no
-			one way of making a perfect, so the third principal part is the only safe
-			guide.
+			one way of making a perfect.
 		</>
 	),
 	audiō: (
 		<>
-			Made like the first conjugation, with a <LatinWord>v</LatinWord> after the
-			long <LatinWord>ī</LatinWord>. Forms without the <LatinWord>v</LatinWord>{" "}
-			are common as well: <LatinWord>audiī</LatinWord>,{" "}
-			<LatinWord>audiistī</LatinWord>, <LatinWord>audiit</LatinWord>, and in the
-			pluperfect and future perfect <LatinWord>audieram</LatinWord>,{" "}
-			<LatinWord>audierō</LatinWord>.
+			Forms without the <LatinWord>v</LatinWord> are common as well:{" "}
+			<LatinWord>audiī</LatinWord>, <LatinWord>audiistī</LatinWord>,{" "}
+			<LatinWord>audiit</LatinWord>, and in the pluperfect and future perfect{" "}
+			<LatinWord>audieram</LatinWord>, <LatinWord>audierō</LatinWord>.
 		</>
 	),
 	capiō: (
 		<>
 			The perfect changes the root itself: <LatinWord>cap-</LatinWord> becomes{" "}
 			<LatinWord>cēp-</LatinWord>, and the <LatinWord>i</LatinWord> of the
-			present is gone. So <LatinWord>capiēs</LatinWord>, <em>you will take</em>,
-			and <LatinWord>cēperis</LatinWord>, <em>you will have taken</em>, share no
-			stem at all.
+			present is gone.
 		</>
 	),
 };
@@ -152,55 +141,37 @@ const PERFECT_NOTES: Record<string, React.ReactNode> = {
 const SUBJUNCTIVE_PRESENT_NOTES: Record<string, React.ReactNode> = {
 	salūtō: (
 		<>
-			The present subjunctive is made by changing the vowel. In the first
-			conjugation the <LatinWord>ā</LatinWord> of the stem becomes{" "}
-			<LatinWord>ē</LatinWord>: <LatinWord>salūtēs</LatinWord>,{" "}
-			<LatinWord>salūtēmus</LatinWord>, short before <LatinWord>-m</LatinWord>,{" "}
-			<LatinWord>-t</LatinWord> and <LatinWord>-nt</LatinWord>. So{" "}
+			In the first conjugation the present subjunctive is made by changing the
+			vowel from <LatinWord>ā</LatinWord> to <LatinWord>ē</LatinWord>. So{" "}
 			<LatinWord>salūtēs</LatinWord> ends like the indicative{" "}
 			<LatinWord>monēs</LatinWord>, and only the conjugation tells you which
-			mood it is. The imperfect is the infinitive with the endings on it,{" "}
-			<LatinWord>salūtāre</LatinWord> + <LatinWord>-m</LatinWord>, and its{" "}
-			<LatinWord>ē</LatinWord> is short in the same three places.
+			mood it is. The imperfect is the infinitive with the endings on it.
 		</>
 	),
 	moneō: (
 		<>
-			Every other conjugation takes an <LatinWord>ā</LatinWord> instead:{" "}
-			<LatinWord>moneam</LatinWord>, <LatinWord>moneās</LatinWord>. The{" "}
-			<LatinWord>e</LatinWord> of the stem stays, short because a vowel in front
-			of another vowel is short in Latin. In the imperfect it is long again, as
-			in the infinitive: <LatinWord>monērem</LatinWord>.
+			The second conjugation takes an <LatinWord>ā</LatinWord> for the
+			conjuctive. The <LatinWord>e</LatinWord> of the stem stays, short because
+			a vowel in front of another vowel is short in Latin. In the imperfect it
+			is long again, as in the infinitive: <LatinWord>monērem</LatinWord>.
 		</>
 	),
 	dūcō: (
 		<>
 			<LatinWord>dūcam</LatinWord> is both the future and the present
-			subjunctive. From the second person on, the vowel tells them apart: future{" "}
-			<LatinWord>dūcēs</LatinWord>, <LatinWord>dūcet</LatinWord>, subjunctive{" "}
-			<LatinWord>dūcās</LatinWord>, <LatinWord>dūcat</LatinWord>. The imperfect
-			keeps the short <LatinWord>e</LatinWord> of <LatinWord>dūcere</LatinWord>:{" "}
-			<LatinWord>dūcerem</LatinWord> against <LatinWord>monērem</LatinWord>.
+			subjunctive.
 		</>
 	),
 	audiō: (
 		<>
-			The <LatinWord>i</LatinWord> comes in front of the{" "}
-			<LatinWord>ā</LatinWord>, as it does in the future. Again{" "}
-			<LatinWord>audiam</LatinWord> is shared with the future, and{" "}
-			<LatinWord>audiēs</LatinWord> against <LatinWord>audiās</LatinWord>{" "}
-			separates the rest. The imperfect comes from <LatinWord>audīre</LatinWord>{" "}
-			and has no extra <LatinWord>i</LatinWord>: <LatinWord>audīrem</LatinWord>.
+			<LatinWord>audiam</LatinWord> is shared with the future indicative.
 		</>
 	),
 	capiō: (
 		<>
 			The present is ending for ending the same as <LatinWord>audiō</LatinWord>:{" "}
 			<LatinWord>capiam</LatinWord>, <LatinWord>capiās</LatinWord>,{" "}
-			<LatinWord>capiat</LatinWord>. The imperfect parts company with it,
-			because the infinitive does: <LatinWord>capere</LatinWord> gives{" "}
-			<LatinWord>caperem</LatinWord>, like <LatinWord>dūcerem</LatinWord>, not{" "}
-			<LatinWord>audīrem</LatinWord>.
+			<LatinWord>capiat</LatinWord>.
 		</>
 	),
 };
