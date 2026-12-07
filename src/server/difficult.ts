@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "#/db";
-import { difficultWords } from "#/db/schema";
+import { difficultWords, entries } from "#/db/schema";
 import { authMiddleware } from "#/server/auth";
 
 function entryId(id: unknown) {
@@ -12,15 +12,30 @@ function entryId(id: unknown) {
 	return id;
 }
 
-/** Whether the admin has marked this word hard to remember. */
+/**
+ * Whether the admin has marked this word hard to remember. Keyed by the URL,
+ * not the id, so the detail page can ask alongside getEntry rather than after it.
+ */
 export const getIsDifficult = createServerFn({ method: "GET" })
 	.middleware([authMiddleware])
-	.validator(entryId)
-	.handler(async ({ data: id }) => {
+	.validator((input: unknown) => {
+		const raw = (
+			typeof input === "object" && input !== null ? input : {}
+		) as Record<string, unknown>;
+		return {
+			lemma: typeof raw.lemma === "string" ? raw.lemma.normalize("NFC") : "",
+			homonym:
+				typeof raw.homonym === "number" && Number.isInteger(raw.homonym)
+					? raw.homonym
+					: 0,
+		};
+	})
+	.handler(async ({ data: { lemma, homonym } }) => {
 		const row = await db
 			.select({ entryId: difficultWords.entryId })
 			.from(difficultWords)
-			.where(eq(difficultWords.entryId, id))
+			.innerJoin(entries, eq(entries.id, difficultWords.entryId))
+			.where(and(eq(entries.lemma, lemma), eq(entries.homonym, homonym)))
 			.get();
 		return row !== undefined;
 	});

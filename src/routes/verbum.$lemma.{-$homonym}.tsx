@@ -43,7 +43,6 @@ import { grammarFacts } from "#/components/search/EntryCard";
 import { SenseList } from "#/components/SenseList";
 import { TextLink } from "#/components/TextLink";
 import type { EntryWithSenses, ShownEntry } from "#/db/schema";
-import { recordEntryView } from "#/server/analytics";
 import { getIsDifficult, setDifficult } from "#/server/difficult";
 import { type EntryPage, getEntry } from "#/server/search";
 import { bandLabel } from "#/utils/entries/frequency";
@@ -71,25 +70,19 @@ export const Route = createFileRoute("/verbum/$lemma/{-$homonym}")({
 			throw notFound();
 		}
 
-		const entry = await getEntry({ data: { lemma: params.lemma, homonym } });
+		const key = { lemma: params.lemma, homonym };
+		const [entry, difficult] = await Promise.all([
+			// cause === "enter" is the entire visitor filter: preloads are not visits.
+			getEntry({ data: { ...key, record: cause === "enter" } }),
+			// null for everyone but the admin, who is the only one it is asked for.
+			parentMatchPromise.then(({ loaderData: root }) =>
+				root?.isAdmin ? getIsDifficult({ data: key }) : null,
+			),
+		]);
 
 		if (!entry) {
 			throw notFound();
 		}
-
-		// cause === "enter" is the entire visitor filter, we do not want to track preloads
-		// Recording lives here rather than inside getEntry, so a read is never a visit
-		if (cause === "enter") {
-			recordEntryView({
-				data: { lemma: entry.lemma, homonym: entry.homonym },
-			}).catch(() => {});
-		}
-
-		// null for everyone but the admin, who is the only one it is asked for.
-		const { loaderData: root } = await parentMatchPromise;
-		const difficult = root?.isAdmin
-			? await getIsDifficult({ data: entry.id })
-			: null;
 
 		return { ...entry, difficult };
 	},

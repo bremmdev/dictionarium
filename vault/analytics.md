@@ -36,7 +36,7 @@ A foreign key with `onDelete: "cascade"` would erase a word's entire readership 
 
 ## What counts as a visit
 
-Counting happens on the server, in the `/verbum/$lemma/{-$homonym}` loader, gated on `cause === "enter"`.
+Counting happens on the server, inside `getEntry`, when the `/verbum/$lemma/{-$homonym}` loader passes `record: cause === "enter"`.
 
 Server-side is what makes an SSR first paint, a shared link and a reader without JavaScript all count. The gate is what keeps that from over-counting, and it does two jobs that are easy to miss:
 
@@ -48,7 +48,7 @@ Server-side is what makes an SSR first paint, a shared link and a reader without
 
 Without the gate, reading a page of search results with a mouse would count every card the pointer crossed.
 
-**Recording lives in the route, not in `getEntry`.** That function also runs for every preload, so making the read write would count a hover as a visit; the `/admin` editor reads through `getEntryById`, which must not count either. The cost of keeping them apart is one extra RPC on a client-side navigation, which is not awaited.
+**`getEntry` records only when asked.** It also runs for every preload, so a read that always wrote would count a hover as a visit. The flag is opt-in, the same as on `searchEntries`, and the `/admin` editor reads through `getEntryById`, which never counts. Recording used to be a separate `recordEntryView` POST from the loader. That was a second request on every client-side visit, and a public endpoint that had to look the lemma up again to keep junk out of the most-read list. Now the view is recorded against the entry `getEntry` has just read.
 
 **Searches take the same gate.** Several links point at `/?q=`: the detail page's "Back to results", its not-found "Search for", and the "Did you mean" suggestions. Under `defaultPreloadStaleTime: 0`, every hover over one of them re-ran the home loader, and every run recorded a search. So the home loader passes `record: !preload` to `searchEntries`, which only records when asked. The flag is opt-in, so any other caller reads without counting.
 
@@ -76,7 +76,7 @@ Five modules, and the seam between them is a build constraint rather than taste:
 
 | Module                    | Holds                                            | Client-visible                         |
 | ------------------------- | ------------------------------------------------ | -------------------------------------- |
-| `src/server/analytics.ts` | the two server functions, nothing else           | yes — the client keeps their RPC stubs |
+| `src/server/analytics.ts` | `getAnalyticsSummary`, nothing else              | yes — the client keeps its RPC stub    |
 | `src/server/recording.ts` | `record`, `recordSearch`, `recordView`           | no                                     |
 | `src/server/visitor.ts`   | `isUncounted` — the session and user-agent reads | no                                     |
 | `src/db/analytics.ts`     | `summarize` — queries, no request awareness      | no                                     |

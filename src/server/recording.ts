@@ -1,7 +1,5 @@
-import { and, eq } from "drizzle-orm";
-
 import { db } from "#/db";
-import { entries, searchEvents, viewEvents } from "#/db/schema";
+import { type Entry, searchEvents, viewEvents } from "#/db/schema";
 import { isUncounted } from "#/server/visitor";
 
 /**
@@ -54,32 +52,18 @@ export async function recordSearch(
 }
 
 /**
- * One visit to a word's detail page.
- *
- * Checks that the lemma is a word we actually have: the loader only ever calls
- * this with an entry it just read, so the check costs one indexed lookup on the
- * happy path, and it is the only thing standing between the most-read list and
- * anyone who feels like POSTing nonsense at the public endpoint.
+ * One visit to a word's detail page. Called from `getEntry` with the entry it
+ * has just read, so the word is known to exist without a lookup of its own.
  */
-export async function recordView(
-	lemma: string,
-	homonym: number,
-): Promise<void> {
-	if (lemma === "" || (await isUncounted())) {
+export async function recordView({
+	lemma,
+	homonym,
+}: Pick<Entry, "lemma" | "homonym">): Promise<void> {
+	if (await isUncounted()) {
 		return;
 	}
 
 	record("a page view", () => {
-		const known = db
-			.select({ id: entries.id })
-			.from(entries)
-			.where(and(eq(entries.lemma, lemma), eq(entries.homonym, homonym)))
-			.get();
-
-		if (!known) {
-			return;
-		}
-
 		db.insert(viewEvents).values({ lemma, homonym }).run();
 	});
 }
