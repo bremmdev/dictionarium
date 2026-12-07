@@ -21,7 +21,7 @@ During SSR a loader calls the handler directly, with no `fetch` in between, so a
 `requireAnswer(method, result)` throws "The server did not answer" when a **GET** resolves to `undefined` or a `Response`. The router shows `ErrorPage`, which never prints the message, so one message serves every route.
 
 - **`null` is an answer.** A GET with nothing to give returns `null`, as `getEntry` does for a word that doesn't exist. Never `undefined`: the middleware can't tell a GET that returned nothing from a GET that was never answered.
-- **POSTs are left alone.** `keepAsFiled`, `reopen` and `recordEntryView` answer with nothing on purpose, so `undefined` from a POST says nothing about the server.
+- **POSTs are left alone.** `keepAsFiled` and `reopen` answer with nothing on purpose, so `undefined` from a POST says nothing about the server.
 - **No GET returns a `Response`.** One that did would need a different rule.
 
 `answer.test.ts` holds those cases.

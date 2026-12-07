@@ -36,19 +36,22 @@ A foreign key with `onDelete: "cascade"` would erase a word's entire readership 
 
 ## What counts as a visit
 
-Counting happens on the server, in the `/verbum/$lemma/{-$homonym}` loader, gated on `cause === "enter"`.
+Counting happens on the server, inside `getEntry`, when the `/verbum/$lemma/{-$homonym}` loader passes `record: !preload`.
 
-Server-side is what makes an SSR first paint, a shared link and a reader without JavaScript all count. The gate is what keeps that from over-counting, and it does two jobs that are easy to miss:
+Server-side is what makes an SSR first paint, a shared link and a reader without JavaScript all count. The gate is what keeps that from over-counting:
 
-| `cause`   | What it is                                                                                          | Counted |
-| --------- | --------------------------------------------------------------------------------------------------- | ------- |
-| `enter`   | arriving at the route                                                                               | yes     |
-| `preload` | a hover, under `defaultPreload: "intent"`                                                           | no      |
-| `stay`    | a loader re-run on the match already on screen, e.g. from `router.invalidate()` after an admin save | no      |
+| Loader run                                                         | `preload` | Counted |
+| ------------------------------------------------------------------ | --------- | ------- |
+| arriving at a word, from search, a link, or the address bar        | `false`   | yes     |
+| one word to another, e.g. cum¹ to cum² through "Also spelled"     | `false`   | yes     |
+| a hover, under `defaultPreload: "intent"`                          | `true`    | no      |
+| `router.invalidate()` after the admin marks a word *Difficile*     | `false`   | no, the admin is never counted |
 
 Without the gate, reading a page of search results with a mouse would count every card the pointer crossed.
 
-**Recording lives in the route, not in `getEntry`.** That function also runs for every preload, so making the read write would count a hover as a visit; the `/admin` editor reads through `getEntryById`, which must not count either. The cost of keeping them apart is one extra RPC on a client-side navigation, which is not awaited.
+The gate was `cause === "enter"` until December 2026, and that silently dropped every word-to-word visit: the router sets `cause` by route, not by match, so a second word on the same route arrives as `"stay"`. The only other `router.invalidate()` a reader could trigger is logout, and it navigates to `/` first, so no re-run on a word page is counted twice.
+
+**`getEntry` records only when asked.** It also runs for every preload, so a read that always wrote would count a hover as a visit. The flag is opt-in, the same as on `searchEntries`, and the `/admin` editor reads through `getEntryById`, which never counts. Recording used to be a separate `recordEntryView` POST from the loader. That was a second request on every client-side visit, and a public endpoint that had to look the lemma up again to keep junk out of the most-read list. Now the view is recorded against the entry `getEntry` has just read.
 
 **Searches take the same gate.** Several links point at `/?q=`: the detail page's "Back to results", its not-found "Search for", and the "Did you mean" suggestions. Under `defaultPreloadStaleTime: 0`, every hover over one of them re-ran the home loader, and every run recorded a search. So the home loader passes `record: !preload` to `searchEntries`, which only records when asked. The flag is opt-in, so any other caller reads without counting.
 
@@ -76,7 +79,7 @@ Five modules, and the seam between them is a build constraint rather than taste:
 
 | Module                    | Holds                                            | Client-visible                         |
 | ------------------------- | ------------------------------------------------ | -------------------------------------- |
-| `src/server/analytics.ts` | the two server functions, nothing else           | yes — the client keeps their RPC stubs |
+| `src/server/analytics.ts` | `getAnalyticsSummary`, nothing else              | yes — the client keeps its RPC stub    |
 | `src/server/recording.ts` | `record`, `recordSearch`, `recordView`           | no                                     |
 | `src/server/visitor.ts`   | `isUncounted` — the session and user-agent reads | no                                     |
 | `src/db/analytics.ts`     | `summarize` — queries, no request awareness      | no                                     |

@@ -5,7 +5,7 @@ import { db } from "#/db";
 import { homographCount } from "#/db/homographs";
 import { type Entry, entries, type ShownEntry } from "#/db/schema";
 import { withFrequency } from "#/server/frequency";
-import { recordSearch } from "#/server/recording";
+import { recordSearch, recordView } from "#/server/recording";
 import { type SearchOutcome, search } from "#/server/searching";
 import { type FullTable, fullTableFor } from "#/utils/entries/tables";
 
@@ -82,7 +82,8 @@ async function findSiblings(entry: Entry): Promise<Array<Homograph>> {
  * Looks an entry up by its URL key: the exact macron form and which homograph
  * it is. lemma_plain would not do here, since malum and mālum share it, and
  * lemma alone would not either, since cum¹ and cum² share that. Brings the
- * other cums along, for the page's "Also spelled" line.
+ * other cums along, for the page's "Also spelled" line, and counts the visit
+ * when asked to.
  */
 export const getEntry = createServerFn({ method: "GET" })
 	.validator((input: unknown) => {
@@ -94,28 +95,36 @@ export const getEntry = createServerFn({ method: "GET" })
 			lemma: typeof raw.lemma === "string" ? raw.lemma.normalize("NFC") : "",
 			homonym:
 				typeof raw.homonym === "number" &&
-					Number.isInteger(raw.homonym) &&
-					raw.homonym > 0
+				Number.isInteger(raw.homonym) &&
+				raw.homonym > 0
 					? raw.homonym
 					: 0,
+			// Opt-in, as on searchEntries, so a preload or any other read is never a visit.
+			record: raw.record === true,
 		};
 	})
-	.handler(async ({ data: { lemma, homonym } }): Promise<EntryPage | null> => {
-		if (lemma === "" || homonym === 0) {
-			return null;
-		}
+	.handler(
+		async ({ data: { lemma, homonym, record } }): Promise<EntryPage | null> => {
+			if (lemma === "" || homonym === 0) {
+				return null;
+			}
 
-		const entry = await findEntry(
-			and(eq(entries.lemma, lemma), eq(entries.homonym, homonym)),
-		);
-		if (!entry) {
-			return null;
-		}
+			const entry = await findEntry(
+				and(eq(entries.lemma, lemma), eq(entries.homonym, homonym)),
+			);
+			if (!entry) {
+				return null;
+			}
 
-		// Only asked when there is someone to find, which is almost never.
-		const siblings = entry.homographs > 1 ? await findSiblings(entry) : [];
-		return { ...entry, siblings, fullTable: fullTableFor(entry) };
-	});
+			if (record) {
+				await recordView(entry);
+			}
+
+			// Only asked when there is someone to find, which is almost never.
+			const siblings = entry.homographs > 1 ? await findSiblings(entry) : [];
+			return { ...entry, siblings, fullTable: fullTableFor(entry) };
+		},
+	);
 
 /** The admin desk's lookup: the id survives a rename, the URL key does not. */
 export const getEntryById = createServerFn({ method: "GET" })

@@ -3,39 +3,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { type AnalyticsSummary, summarize } from "#/db/analytics";
 import { authMiddleware } from "#/server/auth";
 import { currentV1Progress } from "#/server/progress";
-import { recordView } from "#/server/recording";
 import { parsePeriod } from "#/utils/analytics/rules";
 import type { V1Progress } from "#/utils/progress/rules";
 
 /**
- * The two analytics RPCs, and nothing else.
+ * The analytics RPC, and nothing else. Views and searches are recorded by the
+ * reads that serve them, getEntry and searchEntries.
  *
  * Kept bare deliberately: the client bundles this module for its stubs, so
  * anything living here that is not a server function would carry its imports
- * into the browser. The write path is in `recording.ts`, the queries in
- * `#/db/analytics` and v1 progress in `progress.ts` — all reached only from
- * the handlers below, and all stripped from the client build with them.
+ * into the browser. The queries are in `#/db/analytics` and v1 progress in
+ * `progress.ts`, reached only from the handler below and stripped from the
+ * client build with it.
  */
-
-/**
- * One visit to a word's detail page.
- */
-export const recordEntryView = createServerFn({ method: "POST" })
-	.validator((input: unknown) => {
-		const raw = (
-			typeof input === "object" && input !== null ? input : {}
-		) as Record<string, unknown>;
-
-		return {
-			lemma:
-				typeof raw.lemma === "string" ? raw.lemma.trim().normalize("NFC") : "",
-			homonym:
-				typeof raw.homonym === "number" && Number.isInteger(raw.homonym)
-					? raw.homonym
-					: 0,
-		};
-	})
-	.handler(({ data: { lemma, homonym } }) => recordView(lemma, homonym));
 
 /**
  * The dashboard's one round trip, v1 progress included.
