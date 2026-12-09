@@ -1,4 +1,4 @@
-import { Heading } from "../Heading";
+import { GrammarSection } from "../GrammarSection";
 import { LatinWord } from "../LatinWord";
 import { Table } from "../Table";
 import {
@@ -54,18 +54,7 @@ const MILLE_ROWS = MILLE.map(({ grammaticalCase, singular, plural }) => ({
 
 export function Counting() {
 	return (
-		<section
-			id="counting"
-			aria-labelledby="counting-heading"
-			className="scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8"
-		>
-			<Heading
-				id="counting-heading"
-				variant="h2"
-				className="mx-auto text-center uppercase tracking-wide"
-			>
-				Counting
-			</Heading>
+		<GrammarSection id="counting" title="Counting">
 			<p>
 				You do not learn a thousand numbers. Instead, you learn a few dozen, and
 				then you build up from there.
@@ -82,7 +71,7 @@ export function Counting() {
 			{/* Two tens side by side on a wide screen, stacked on a phone — each
 			    stays its own table so a screen reader still reads a row as one
 			    number rather than two. */}
-			<div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
+			<div className="grid max-w-wide gap-8 md:grid-cols-2">
 				<Table
 					caption="The numbers 1 to 10, and the numeral each is written as."
 					columns={CARDINAL_COLUMNS}
@@ -108,7 +97,6 @@ export function Counting() {
 					caption="How one, two and three decline. Below a hundred, every other number is fixed."
 					columns={DECLENSION_COLUMNS}
 					rows={DECLENSION_ROWS}
-					className="mx-auto max-w-3xl"
 				/>
 			</div>
 			<p>
@@ -116,7 +104,7 @@ export function Counting() {
 				agree with what they count — that is what the{" "}
 				<LatinWord>-ae, -a</LatinWord> endings below stand for.
 			</p>
-			<div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
+			<div className="grid max-w-wide gap-8 md:grid-cols-2">
 				<Table
 					caption="The tens, 10 to 100."
 					columns={CARDINAL_COLUMNS}
@@ -154,7 +142,6 @@ export function Counting() {
 					}
 					columns={MILLE_COLUMNS}
 					rows={MILLE_ROWS}
-					className="mx-auto max-w-2xl"
 				/>
 			</div>
 			<p>
@@ -164,6 +151,6 @@ export function Counting() {
 				the oldest Roman year began in March. Moving the start to January pushed
 				them two places along.
 			</p>
-		</section>
+		</GrammarSection>
 	);
 }

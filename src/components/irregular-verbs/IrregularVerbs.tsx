@@ -1,5 +1,6 @@
 import { Verb } from "#/components/conjugations/Verb";
 import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import { IRREGULAR_VERBS, type IrregularVerb } from "./IrregularVerbs.utils";
@@ -305,7 +306,7 @@ function Compounds({ verb }: { verb: IrregularVerb }) {
 	}));
 
 	return (
-		<div className="mx-auto max-w-4xl space-y-4">
+		<div className="space-y-4">
 			<Heading variant="h3" as="h3" className="text-center">
 				Compounds of <LatinWord>{lemma}</LatinWord>
 			</Heading>
@@ -325,27 +326,21 @@ function Compounds({ verb }: { verb: IrregularVerb }) {
 
 function IrregularVerbSection({ verb }: { verb: IrregularVerb }) {
 	const [lemma] = verb.principalParts;
-	const headingId = `${verb.id}-heading`;
 
 	return (
-		<section
+		<GrammarSection
 			id={verb.id}
-			aria-labelledby={headingId}
-			className="scroll-mt-8 mx-auto max-w-page-width space-y-12 px-4 sm:px-8"
-		>
-			<div className="space-y-6">
-				<Heading
-					id={headingId}
-					variant="h2"
-					className="mx-auto text-center uppercase tracking-wide"
-				>
+			title={
+				<>
 					<span lang="la">{lemma}</span>{" "}
 					<span className="font-normal text-ink-600 normal-case">
 						(to {verb.english})
 					</span>
-				</Heading>
-				<p className="mx-auto max-w-3xl text-center">{BLURBS[lemma]}</p>
-			</div>
+				</>
+			}
+			intro={BLURBS[lemma]}
+			spacing="loose"
+		>
 			<Verb
 				verb={verb}
 				headingAs="h3"
@@ -364,7 +359,7 @@ function IrregularVerbSection({ verb }: { verb: IrregularVerb }) {
 				}}
 			/>
 			<Compounds verb={verb} />
-		</section>
+		</GrammarSection>
 	);
 }
 

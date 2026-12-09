@@ -1,4 +1,4 @@
-import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import {
@@ -22,18 +22,7 @@ const HUNDREDS_ROWS = toOrdinalRows(ORDINAL_HUNDREDS);
 
 export function Ordinals() {
 	return (
-		<section
-			id="ordinals"
-			aria-labelledby="ordinals-heading"
-			className="scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8"
-		>
-			<Heading
-				id="ordinals-heading"
-				variant="h2"
-				className="mx-auto text-center uppercase tracking-wide"
-			>
-				Ordinals
-			</Heading>
+		<GrammarSection id="ordinals" title="Ordinals">
 			<p>
 				The cardinals count; the ordinals rank: <em>first</em>, <em>second</em>,{" "}
 				<em>third</em>. Unlike most of the cardinals, every ordinal is a
@@ -48,7 +37,7 @@ export function Ordinals() {
 				straight off the cardinal they rank, and 18th and 19th count down from
 				twentieth, just as the cardinals count down from twenty.
 			</p>
-			<div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
+			<div className="grid max-w-wide gap-8 md:grid-cols-2">
 				<Table
 					caption="The ordinals, first to tenth."
 					columns={ORDINAL_COLUMNS}
@@ -64,7 +53,7 @@ export function Ordinals() {
 				From twentieth on, the tens and hundreds share one ending,{" "}
 				<LatinWord>-ēsimus</LatinWord>:
 			</p>
-			<div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
+			<div className="grid max-w-wide gap-8 md:grid-cols-2">
 				<Table
 					caption="The tens, tenth to hundredth."
 					columns={ORDINAL_COLUMNS}
@@ -82,6 +71,6 @@ export function Ordinals() {
 				<em>on the thirteenth day</em> is{" "}
 				<LatinWord>tertiō decimō diē</LatinWord>.
 			</p>
-		</section>
+		</GrammarSection>
 	);
 }

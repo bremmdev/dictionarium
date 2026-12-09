@@ -1,4 +1,6 @@
+import { Accordion, AccordionItem } from "#/components/Accordion";
 import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import {
@@ -165,23 +167,9 @@ const SEQUENCE_ROWS = [
 	},
 ];
 
-const LEAD = "font-semibold text-ink-900";
-
 export function Subjunctive() {
 	return (
-		<section
-			id="subjunctive"
-			aria-labelledby="subjunctive-heading"
-			className="scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8"
-		>
-			<Heading
-				id="subjunctive-heading"
-				variant="h2"
-				className="mx-auto text-center uppercase tracking-wide"
-				lang="la"
-			>
-				Coniūnctīvus
-			</Heading>
+		<GrammarSection id="subjunctive" title="Coniūnctīvus" lang="la">
 			<p>
 				A Latin verb has three moods that take personal endings. The indicative
 				states things and asks about them, the imperative gives orders, and the
@@ -195,7 +183,7 @@ export function Subjunctive() {
 				}
 				columns={MOOD_COLUMNS}
 				rows={MOOD_ROWS}
-				className="mx-auto max-w-4xl"
+				className="max-w-wide"
 			/>
 			<p>
 				The subjunctive is often called the mood of the unreal, but that is only
@@ -207,10 +195,10 @@ export function Subjunctive() {
 				into a handful of types, each with its own signal word or position.
 			</p>
 
-			<Heading variant="h3" as="h3" className="mx-auto max-w-3xl">
+			<Heading variant="h3" as="h3">
 				Spotting the subjunctive
 			</Heading>
-			<p className="mx-auto max-w-3xl">
+			<p>
 				The present subjunctive swaps the vowel before the ending. Read the new
 				vowels down the groups and they spell <em>we fear a liar</em>. The first
 				conjugation is the only one without an <LatinWord>a</LatinWord>.
@@ -220,131 +208,167 @@ export function Subjunctive() {
 				columns={VOWEL_COLUMNS}
 				rows={VOWEL_ROWS}
 				nowrap
-				className="mx-auto max-w-4xl"
 			/>
-			<p className="mx-auto max-w-3xl">
-				The other three tenses are made the same way in every conjugation, each
-				from a form you already have. The imperfect is the present infinitive
-				with the endings on it: <LatinWord>salūtāre</LatinWord>,{" "}
-				<LatinWord>salūtārem</LatinWord>. The perfect is the perfect stem with{" "}
-				<LatinWord>-erim</LatinWord>: <LatinWord>salūtāverim</LatinWord>. The
-				pluperfect is the perfect infinitive with the endings on it:{" "}
-				<LatinWord>salūtāvisse</LatinWord>, <LatinWord>salūtāvissem</LatinWord>.
+			<p>
+				The imperfect is the present infinitive with the endings on it:{" "}
+				<LatinWord>salūtāre</LatinWord>, <LatinWord>salūtārem</LatinWord>. The
+				perfect is the perfect stem with <LatinWord>-erim</LatinWord>:{" "}
+				<LatinWord>salūtāverim</LatinWord>. The pluperfect is the perfect
+				infinitive with the endings on it: <LatinWord>salūtāvisse</LatinWord>,{" "}
+				<LatinWord>salūtāvissem</LatinWord>.
 			</p>
 
-			<Heading variant="h3" as="h3" className="mx-auto max-w-3xl">
+			<Heading variant="h3" as="h3">
 				On its own
 			</Heading>
-			<div className="mx-auto max-w-3xl space-y-3">
-				<p>
-					<strong className={LEAD}>Let us, let them.</strong> The imperative
-					mostly speaks to <em>you</em>. For <em>let us</em> and{" "}
-					<em>let them</em> Latin uses the present subjunctive, called hortatory
-					or jussive: <LatinWord>eāmus</LatinWord>, <em>let us go</em>.
-				</p>
-				<p>
-					<strong className={LEAD}>Wishes.</strong> The present wishes for
-					something that may still happen:{" "}
-					<LatinWord>valeant cīvēs meī; sint incolumēs</LatinWord>,{" "}
-					<em>farewell to my fellow citizens; may they be safe from harm</em>.
-					With <LatinWord>utinam</LatinWord>, the imperfect wishes for what is
-					not so now and the pluperfect for what was not so:{" "}
-					<LatinWord>utinam Clōdius vīveret</LatinWord>,{" "}
-					<em>would that Clodius were alive</em>;{" "}
-					<LatinWord>utinam mē mortuum vīdissēs</LatinWord>,{" "}
-					<em>would you had seen me dead</em>.
-				</p>
-				<p>
-					<strong className={LEAD}>Questions to yourself.</strong> The
-					deliberative subjunctive asks what to do:{" "}
-					<LatinWord>quid agam, iūdicēs? quō mē vertam?</LatinWord>,{" "}
-					<em>what am I to do, judges? Which way shall I turn?</em> In the past
-					it becomes <LatinWord>quid facerem?</LatinWord>,{" "}
-					<em>what was I to do?</em>.
-				</p>
-				<p>
-					<strong className={LEAD}>Might, would, could.</strong> The potential
-					subjunctive puts something forward as only possible:{" "}
-					<LatinWord>aliquis dīcat</LatinWord>, <em>somebody may say</em>. It is
-					narrower than the English. It is mostly found in polite first persons
-					like <LatinWord>velim</LatinWord>, <em>I should like</em>, and in a
-					general <em>you</em>: <LatinWord>crēderēs victōs</LatinWord>,{" "}
-					<em>you would have thought them beaten</em>.
-				</p>
-			</div>
+			<Accordion>
+				<AccordionItem title="Let us, let them">
+					<p>
+						The imperative mostly speaks to <em>you</em>. For <em>let us</em>{" "}
+						and <em>let them</em> Latin uses the present subjunctive, called
+						hortatory or jussive: <LatinWord>eāmus</LatinWord>,{" "}
+						<em>let us go</em>.
+					</p>
+				</AccordionItem>
+				<AccordionItem
+					title={
+						<>
+							Wishes, often with <LatinWord>utinam</LatinWord>
+						</>
+					}
+				>
+					<p>
+						The present wishes for something that may still happen:{" "}
+						<LatinWord>valeant cīvēs meī; sint incolumēs</LatinWord>,{" "}
+						<em>farewell to my fellow citizens; may they be safe from harm</em>.
+						With <LatinWord>utinam</LatinWord>, the imperfect wishes for what is
+						not so now and the pluperfect for what was not so:{" "}
+						<LatinWord>utinam Clōdius vīveret</LatinWord>,{" "}
+						<em>would that Clodius were alive</em>;{" "}
+						<LatinWord>utinam mē mortuum vīdissēs</LatinWord>,{" "}
+						<em>would you had seen me dead</em>.
+					</p>
+				</AccordionItem>
+				<AccordionItem title="Questions to yourself">
+					<p>
+						The deliberative subjunctive asks what to do:{" "}
+						<LatinWord>quid agam, iūdicēs? quō mē vertam?</LatinWord>,{" "}
+						<em>what am I to do, judges? Which way shall I turn?</em> In the
+						past it becomes <LatinWord>quid facerem?</LatinWord>,{" "}
+						<em>what was I to do?</em>.
+					</p>
+				</AccordionItem>
+				<AccordionItem title="Might, would, could">
+					<p>
+						The potential subjunctive puts something forward as only possible:{" "}
+						<LatinWord>aliquis dīcat</LatinWord>, <em>somebody may say</em>. It
+						is narrower than the English. It is mostly found in polite first
+						persons like <LatinWord>velim</LatinWord>, <em>I should like</em>,
+						and in a general <em>you</em>:{" "}
+						<LatinWord>crēderēs victōs</LatinWord>,{" "}
+						<em>you would have thought them beaten</em>.
+					</p>
+				</AccordionItem>
+			</Accordion>
 
-			<Heading variant="h3" as="h3" className="mx-auto max-w-3xl">
+			<Heading variant="h3" as="h3">
 				In a joined clause
 			</Heading>
-			<div className="mx-auto max-w-3xl space-y-3">
-				<p>
-					<strong className={LEAD}>
-						Purpose, with <LatinWord>ut</LatinWord> or <LatinWord>nē</LatinWord>
-						.
-					</strong>{" "}
-					Latin prose never uses a plain infinitive for a purpose:{" "}
-					<LatinWord>veniō ut tē salūtem</LatinWord>,{" "}
-					<em>I come to greet you</em>, literally{" "}
-					<em>so that I may greet you</em>;{" "}
-					<LatinWord>fugiō nē mē capiant</LatinWord>,{" "}
-					<em>I run away so that they don't catch me</em>. The clause says what
-					was aimed at, not what came of it.
-				</p>
-				<p>
-					<strong className={LEAD}>
-						Result, with <LatinWord>ut</LatinWord> or{" "}
-						<LatinWord>ut nōn</LatinWord>,
-					</strong>{" "}
-					usually after <LatinWord>tam</LatinWord>, <LatinWord>ita</LatinWord>,{" "}
-					<LatinWord>tantus</LatinWord> or <LatinWord>adeō</LatinWord>:{" "}
-					<LatinWord>tam clārē clāmat ut omnēs eum audiant</LatinWord>,{" "}
-					<em>he shouts so loudly that everyone hears him</em>. Here the
-					subjunctive states a fact.
-				</p>
-				<p>
-					<strong className={LEAD}>Reported questions.</strong> A question that
-					is reported rather than asked always takes the subjunctive:{" "}
-					<LatinWord>rogat mē quid sentiam</LatinWord>,{" "}
-					<em>he asks me what I think</em>. Asked straight out, it is{" "}
-					<LatinWord>quid sentīs?</LatinWord>, in the indicative.
-				</p>
-				<p>
-					<strong className={LEAD}>
-						<LatinWord>cum</LatinWord>: when, since, although.
-					</strong>{" "}
-					In a story, <LatinWord>cum</LatinWord> with the imperfect or
-					pluperfect subjunctive sets the scene:{" "}
-					<LatinWord>cum in forō essem, amīcum salūtāvī</LatinWord>,{" "}
-					<em>when I was in the forum, I greeted a friend</em>. Meaning{" "}
-					<em>since</em> or <em>although</em>, it takes the subjunctive in any
-					tense: <LatinWord>cum fessus sīs, domī manē</LatinWord>,{" "}
-					<em>since you are tired, stay at home</em>;{" "}
-					<LatinWord>cum dīves sit, nōn est laetus</LatinWord>,{" "}
-					<em>although he is rich, he is not happy</em>. A plain <em>when</em>{" "}
-					in the present or future is indicative:{" "}
-					<LatinWord>cum Rōmae sum, amīcōs salūtō</LatinWord>,{" "}
-					<em>when I'm in Rome, I greet my friends</em>.
-				</p>
-				<p>
-					<strong className={LEAD}>Conditions.</strong> An <em>if</em> that the
-					speaker treats as real is indicative:{" "}
-					<LatinWord>sī tū exercitusque valētis, bene est</LatinWord>,{" "}
-					<em>if you and the army are well, it is well</em>. The subjunctive is
-					for the rest, and its tense says how far from real: the present for a
-					future only imagined, <LatinWord>sī moneam, audiat</LatinWord>,{" "}
-					<em>if I should warn, he would hear</em>; the imperfect for what is
-					not true now, <LatinWord>sī vīveret, verba eius audīrētis</LatinWord>,{" "}
-					<em>if he were alive, you would hear his words</em>; the pluperfect
-					for what did not happen,{" "}
-					<LatinWord>nisi tū āmīsissēs, numquam recēpissem</LatinWord>,{" "}
-					<em>if you had not lost it, I should never have recovered it</em>.
-				</p>
-			</div>
+			<Accordion>
+				<AccordionItem
+					title={
+						<>
+							Purpose, with <LatinWord>ut</LatinWord> or{" "}
+							<LatinWord>nē</LatinWord>
+						</>
+					}
+				>
+					<p>
+						Latin prose never uses a plain infinitive for a purpose:{" "}
+						<LatinWord>veniō ut tē salūtem</LatinWord>,{" "}
+						<em>I come to greet you</em>, literally{" "}
+						<em>so that I may greet you</em>;{" "}
+						<LatinWord>fugiō nē mē capiant</LatinWord>,{" "}
+						<em>I run away so that they don't catch me</em>. The clause says
+						what was aimed at, not what came of it.
+					</p>
+				</AccordionItem>
+				<AccordionItem
+					title={
+						<>
+							Result, with <LatinWord>ut</LatinWord> or{" "}
+							<LatinWord>ut nōn</LatinWord>
+						</>
+					}
+				>
+					<p>
+						It usually follows <LatinWord>tam</LatinWord>,{" "}
+						<LatinWord>ita</LatinWord>, <LatinWord>tantus</LatinWord> or{" "}
+						<LatinWord>adeō</LatinWord>:{" "}
+						<LatinWord>tam clārē clāmat ut omnēs eum audiant</LatinWord>,{" "}
+						<em>he shouts so loudly that everyone hears him</em>. Here the
+						subjunctive states a fact.
+					</p>
+				</AccordionItem>
+				<AccordionItem title="Reported questions">
+					<p>
+						A question that is reported rather than asked always takes the
+						subjunctive: <LatinWord>rogat mē quid sentiam</LatinWord>,{" "}
+						<em>he asks me what I think</em>. Asked straight out, it is{" "}
+						<LatinWord>quid sentīs?</LatinWord>, in the indicative.
+					</p>
+				</AccordionItem>
+				<AccordionItem
+					title={
+						<>
+							<LatinWord>cum</LatinWord>: when, since, although
+						</>
+					}
+				>
+					<p>
+						In a story, <LatinWord>cum</LatinWord> with the imperfect or
+						pluperfect subjunctive sets the scene:{" "}
+						<LatinWord>cum in forō essem, amīcum salūtāvī</LatinWord>,{" "}
+						<em>when I was in the forum, I greeted a friend</em>. Meaning{" "}
+						<em>since</em> or <em>although</em>, it takes the subjunctive in any
+						tense: <LatinWord>cum fessus sīs, domī manē</LatinWord>,{" "}
+						<em>since you are tired, stay at home</em>;{" "}
+						<LatinWord>cum dīves sit, nōn est laetus</LatinWord>,{" "}
+						<em>although he is rich, he is not happy</em>. A plain <em>when</em>{" "}
+						in the present or future is indicative:{" "}
+						<LatinWord>cum Rōmae sum, amīcōs salūtō</LatinWord>,{" "}
+						<em>when I'm in Rome, I greet my friends</em>.
+					</p>
+				</AccordionItem>
+				<AccordionItem
+					title={
+						<>
+							Conditions, with <LatinWord>sī</LatinWord> or{" "}
+							<LatinWord>nisi</LatinWord>
+						</>
+					}
+				>
+					<p>
+						An <em>if</em> that the speaker treats as real is indicative:{" "}
+						<LatinWord>sī tū exercitusque valētis, bene est</LatinWord>,{" "}
+						<em>if you and the army are well, it is well</em>. The subjunctive
+						is for the rest, and its tense says how far from real: the present
+						for a future only imagined, <LatinWord>sī moneam, audiat</LatinWord>
+						, <em>if I should warn, he would hear</em>; the imperfect for what
+						is not true now,{" "}
+						<LatinWord>sī vīveret, verba eius audīrētis</LatinWord>,{" "}
+						<em>if he were alive, you would hear his words</em>; the pluperfect
+						for what did not happen,{" "}
+						<LatinWord>nisi tū āmīsissēs, numquam recēpissem</LatinWord>,{" "}
+						<em>if you had not lost it, I should never have recovered it</em>.
+					</p>
+				</AccordionItem>
+			</Accordion>
 
-			<Heading variant="h3" as="h3" className="mx-auto max-w-3xl">
+			<Heading variant="h3" as="h3">
 				Which tense
 			</Heading>
-			<p className="mx-auto max-w-3xl">
+			<p>
 				In a joined clause the subjunctive's tense does not give the time by
 				itself. It follows the main verb: a present or future main verb takes
 				the present or perfect subjunctive, a past one the imperfect or
@@ -355,9 +379,8 @@ export function Subjunctive() {
 				caption="The sequence of tenses, in a reported question."
 				columns={SEQUENCE_COLUMNS}
 				rows={SEQUENCE_ROWS}
-				className="mx-auto max-w-4xl"
 			/>
-			<div className="mx-auto max-w-3xl space-y-3 text-base text-ink-600 leading-relaxed">
+			<div className="space-y-3 text-base text-ink-600 leading-relaxed">
 				<p>
 					<em>Same time</em> also covers what is still ahead when the clause
 					looks forward, as a purpose does:{" "}
@@ -374,6 +397,6 @@ export function Subjunctive() {
 					and 574.
 				</p>
 			</div>
-		</section>
+		</GrammarSection>
 	);
 }

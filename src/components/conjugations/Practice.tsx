@@ -186,7 +186,7 @@ export function Practice() {
 			<div className={lifted ? "min-h-[calc(100lvh-2rem)]" : undefined}>
 				<div
 					ref={cardRef}
-					className="mx-auto max-w-3xl scroll-mt-8 space-y-4 rounded-2xl border border-parchment-200 bg-parchment-50 p-4 sm:space-y-8 sm:p-8"
+					className="mx-auto max-w-reading scroll-mt-8 space-y-4 rounded-2xl border border-parchment-200 bg-parchment-50 p-4 sm:space-y-8 sm:p-8"
 				>
 					<div className="flex flex-wrap items-center justify-between gap-4">
 						<p className="font-bold text-gold-600">

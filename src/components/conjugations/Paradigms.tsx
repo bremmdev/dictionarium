@@ -1,4 +1,5 @@
 import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import {
 	CONJUGATION_GROUPS,
@@ -234,7 +235,7 @@ const PASSIVE_NOTES: Record<string, React.ReactNode> = {
 
 function Group({ id, title, stem, verbs }: ConjugationGroup) {
 	return (
-		<div id={id} className="scroll-mt-8 space-y-6">
+		<div id={id} className="max-w-wide scroll-mt-8 space-y-6">
 			<Heading
 				variant="h3"
 				as="h3"
@@ -243,7 +244,7 @@ function Group({ id, title, stem, verbs }: ConjugationGroup) {
 				{title}{" "}
 				<span className="font-normal text-ink-600 normal-case">({stem})</span>
 			</Heading>
-			<p className="mx-auto max-w-3xl text-center">{BLURBS[title]}</p>
+			<p className="mx-auto max-w-reading text-center">{BLURBS[title]}</p>
 			{verbs.map((verb) => {
 				const [lemma] = verb.principalParts;
 				return (
@@ -274,21 +275,10 @@ function Group({ id, title, stem, verbs }: ConjugationGroup) {
 
 export function Paradigms() {
 	return (
-		<section
-			id="conjugations"
-			aria-labelledby="conjugations-heading"
-			className="scroll-mt-8 mx-auto max-w-page-width space-y-12 px-4 sm:px-8"
-		>
-			<Heading
-				id="conjugations-heading"
-				variant="h2"
-				className="mx-auto text-center uppercase tracking-wide"
-			>
-				The conjugations
-			</Heading>
+		<GrammarSection id="conjugations" title="The conjugations" spacing="loose">
 			{CONJUGATION_GROUPS.map((group) => (
 				<Group key={group.title} {...group} />
 			))}
-		</section>
+		</GrammarSection>
 	);
 }

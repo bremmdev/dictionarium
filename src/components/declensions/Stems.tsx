@@ -1,4 +1,4 @@
-import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import {
@@ -83,18 +83,7 @@ const STEPS = [
 
 export function Stems() {
 	return (
-		<section
-			id="filing"
-			aria-labelledby="filing-heading"
-			className="scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8"
-		>
-			<Heading
-				id="filing-heading"
-				variant="h2"
-				className="mx-auto text-center uppercase tracking-wide"
-			>
-				Filing a noun
-			</Heading>
+		<GrammarSection id="filing" title="Filing a noun">
 			<p>
 				A declension is a group of nouns that share one set of endings. A noun
 				never moves between them. Whatever declension it belongs to, it belongs
@@ -110,7 +99,7 @@ export function Stems() {
 				caption="Gender by declension — the tendency, and the exceptions worth knowing early."
 				columns={GENDER_COLUMNS}
 				rows={GENDER_ROWS}
-				className="mx-auto max-w-5xl"
+				className="max-w-wide"
 			/>
 			<p>
 				You cannot decline a noun from its nominative. The nominative is the one
@@ -126,14 +115,13 @@ export function Stems() {
 				columns={GENITIVE_COLUMNS}
 				rows={GENITIVE_ROWS}
 				nowrap
-				className="mx-auto max-w-4xl"
 			/>
 			<p>So declining any noun is two steps:</p>
 			{/* The step number is content, not decoration — it is how the two
 			    halves of the process refer to each other, so it is set in the
 			    markup rather than left to a list marker. The pattern is the one
 			    the senses list on a word page uses. */}
-			<ol className="mx-auto max-w-3xl space-y-3">
+			<ol className="space-y-3">
 				{STEPS.map(({ id, body }, i) => (
 					<li
 						key={id}
@@ -146,6 +134,6 @@ export function Stems() {
 					</li>
 				))}
 			</ol>
-		</section>
+		</GrammarSection>
 	);
 }

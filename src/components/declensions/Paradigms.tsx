@@ -1,4 +1,5 @@
 import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { type DeclensionGroup, DECLENSION_GROUPS } from "./Declensions.utils";
 import { Paradigm } from "./Paradigm";
@@ -159,7 +160,7 @@ function Group({ id, title, stem, paradigms }: DeclensionGroup) {
 	const hasOrphan = paradigms.length > 1 && paradigms.length % 2 === 1;
 
 	return (
-		<div id={id} className="scroll-mt-8 space-y-6">
+		<div id={id} className="max-w-none scroll-mt-8 space-y-6">
 			<Heading
 				variant="h3"
 				as="h3"
@@ -168,7 +169,7 @@ function Group({ id, title, stem, paradigms }: DeclensionGroup) {
 				{title}{" "}
 				<span className="font-normal text-ink-600 normal-case">({stem})</span>
 			</Heading>
-			<p className="mx-auto max-w-3xl text-center">{BLURBS[title]}</p>
+			<p className="mx-auto max-w-reading text-center">{BLURBS[title]}</p>
 			{/* A lone paradigm is a column of its own width; a set of them sits in
 			    a grid. It splits late — a paradigm needs about 30rem before
 			    prīncipibus starts scrolling inside its own cell, so two columns
@@ -177,7 +178,7 @@ function Group({ id, title, stem, paradigms }: DeclensionGroup) {
 			<div
 				className={
 					paradigms.length === 1
-						? "mx-auto max-w-2xl"
+						? "mx-auto max-w-reading"
 						: "grid items-start gap-10 lg:grid-cols-2 2xl:grid-cols-3"
 				}
 			>
@@ -198,21 +199,14 @@ function Group({ id, title, stem, paradigms }: DeclensionGroup) {
 
 export function Paradigms() {
 	return (
-		<section
+		<GrammarSection
 			id="declensions"
-			aria-labelledby="declensions-heading"
-			className="scroll-mt-8 mx-auto max-w-page-width space-y-12 px-4 sm:px-8"
+			title="The five declensions"
+			spacing="loose"
 		>
-			<Heading
-				id="declensions-heading"
-				variant="h2"
-				className="mx-auto text-center uppercase tracking-wide"
-			>
-				The five declensions
-			</Heading>
 			{DECLENSION_GROUPS.map((group) => (
 				<Group key={group.title} {...group} />
 			))}
-		</section>
+		</GrammarSection>
 	);
 }

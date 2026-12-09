@@ -104,7 +104,7 @@ export function Cetera({
 	);
 
 	return (
-		<div className="mx-auto grid max-w-4xl items-start gap-8">
+		<div className="grid items-start gap-8">
 			{imperativeRows.length > 0 && (
 				<Table
 					caption={<>{name}, imperative</>}

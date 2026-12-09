@@ -1,4 +1,5 @@
 import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import { TextLink } from "#/components/TextLink";
@@ -149,7 +150,7 @@ const EXAMPLE_ROWS = EXAMPLES.map(({ phrase, english, agreeing }) => ({
 function Paradigm({ paradigm }: { paradigm: AdjectiveParadigm }) {
 	const { id, lemma, english, label, singular, plural } = paradigm;
 	return (
-		<div id={id} className="scroll-mt-8">
+		<div id={id} className="max-w-none scroll-mt-8">
 			<GenderedParadigm
 				title={
 					<>
@@ -170,19 +171,7 @@ function Paradigm({ paradigm }: { paradigm: AdjectiveParadigm }) {
 
 export function Adjectives() {
 	return (
-		<section
-			id="adjectives"
-			aria-labelledby="adjectives-heading"
-			className="scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8"
-		>
-			<Heading
-				id="adjectives-heading"
-				variant="h2"
-				className="mx-auto text-center uppercase tracking-wide"
-				lang="la"
-			>
-				Adiectīva
-			</Heading>
+		<GrammarSection id="adjectives" title="Adiectīva" lang="la">
 			<p>
 				An adjective agrees with its noun in case, number and gender, but not in
 				declension. It borrows nothing from the noun beside it except those
@@ -202,7 +191,7 @@ export function Adjectives() {
 				caption="Reading the dictionary line. fortis, forte and vetus, veteris both print two forms and are not the same class."
 				columns={FILING_COLUMNS}
 				rows={FILING_ROWS}
-				className="mx-auto max-w-5xl"
+				className="max-w-wide"
 			/>
 
 			<Heading
@@ -216,7 +205,7 @@ export function Adjectives() {
 					(the 1-2 adjectives)
 				</span>
 			</Heading>
-			<p className="mx-auto max-w-3xl text-center">
+			<p className="text-center">
 				A separate form for each gender, built out of endings already on this
 				page: second declension for the masculine and the neuter, first
 				declension for the feminine.
@@ -236,7 +225,7 @@ export function Adjectives() {
 					(one, two or three terminations)
 				</span>
 			</Heading>
-			<p className="mx-auto max-w-3xl text-center">
+			<p className="text-center">
 				These are i-stems, so they differ from the third-declension nouns above
 				in three cells: <LatinWord>-ī</LatinWord> in the ablative singular,{" "}
 				<LatinWord>-ium</LatinWord> in the genitive plural and{" "}
@@ -247,7 +236,7 @@ export function Adjectives() {
 				<Paradigm key={paradigm.lemma} paradigm={paradigm} />
 			))}
 
-			<p className="mx-auto max-w-4xl text-base text-ink-600 leading-relaxed">
+			<p className="text-base text-ink-600 leading-relaxed">
 				The vocative is not printed above because it is the nominative again in
 				every cell but one: the masculine singular of the{" "}
 				<LatinWord>bonus</LatinWord> type, which is <LatinWord>bone</LatinWord>{" "}
@@ -261,7 +250,7 @@ export function Adjectives() {
 			>
 				Agreement in practice
 			</Heading>
-			<p className="mx-auto max-w-3xl text-center">
+			<p className="text-center">
 				Case, number and gender are what the two words share. The ending almost
 				never is.
 			</p>
@@ -269,8 +258,8 @@ export function Adjectives() {
 				caption="Four phrases, and what the adjective is agreeing with."
 				columns={EXAMPLE_COLUMNS}
 				rows={EXAMPLE_ROWS}
-				className="mx-auto max-w-5xl"
+				className="max-w-wide"
 			/>
-		</section>
+		</GrammarSection>
 	);
 }

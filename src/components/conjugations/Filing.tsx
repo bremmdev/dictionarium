@@ -1,4 +1,4 @@
-import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import { CONJUGATION_KEYS, PRINCIPAL_PARTS } from "./Conjugations.utils";
@@ -141,18 +141,7 @@ const STEPS = [
 
 export function Filing() {
 	return (
-		<section
-			id="filing"
-			aria-labelledby="filing-heading"
-			className="scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8"
-		>
-			<Heading
-				id="filing-heading"
-				variant="h2"
-				className="mx-auto text-center uppercase tracking-wide"
-			>
-				Filing a verb
-			</Heading>
+		<GrammarSection id="filing" title="Filing a verb">
 			<p>
 				A dictionary files a verb under four principal parts. No one form shows
 				every stem the verb has, so between them the four hold all of them:
@@ -161,7 +150,7 @@ export function Filing() {
 				caption="The four principal parts of salūtō, and what each one is for."
 				columns={PART_COLUMNS}
 				rows={PART_ROWS}
-				className="mx-auto max-w-4xl"
+				className="max-w-wide"
 			/>
 			<p>
 				The first two parts are enough for the present, and they also say which
@@ -173,14 +162,13 @@ export function Filing() {
 				columns={KEY_COLUMNS}
 				rows={KEY_ROWS}
 				nowrap
-				className="mx-auto max-w-4xl"
 			/>
 			<p>
 				So conjugating any regular verb in the present, the imperfect, the
 				future, or the present or imperfect subjunctive is two steps:
 			</p>
 			{/* The same numbered steps as Filing a noun on /grammar/declensions. */}
-			<ol className="mx-auto max-w-3xl space-y-3">
+			<ol className="space-y-3">
 				{STEPS.map(({ id, body }, i) => (
 					<li
 						key={id}
@@ -208,8 +196,8 @@ export function Filing() {
 				caption="The perfect stem, read off the third principal part."
 				columns={STEM_COLUMNS}
 				rows={STEM_ROWS}
-				className="mx-auto max-w-4xl"
+				className="max-w-wide"
 			/>
-		</section>
+		</GrammarSection>
 	);
 }

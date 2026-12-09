@@ -99,6 +99,9 @@
   ui-serif,
   serif;
   --container-page-width: 90rem;
+  /* Grammar pages: prose in the reading column, tables that would wrap there in the wide one. */
+  --container-reading: 48rem;
+  --container-wide: 56rem;
   /* Uppercase labels and chips. 12px Garamond is too faint for them. */
   --text-label: 0.8125rem;
   --text-label--line-height: calc(1.125 / 0.8125);
@@ -113,6 +116,12 @@
 }
 
 @layer components {
+  /* <GrammarSection>. A max-w-* utility on a child wins, as utilities outrank this layer. */
+  .grammar-section > * {
+    max-width: var(--container-reading);
+    margin-inline: auto;
+  }
+
   .nav-link {
     @apply font-bold tracking-wide hover:text-gold-600;
   }

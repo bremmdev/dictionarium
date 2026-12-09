@@ -1,24 +1,12 @@
 import abacus7 from "#/assets/abacus-showing-seven.svg";
 import abacus79 from "#/assets/abacus-showing-seventynine.svg";
 import abacusSketch from "#/assets/abacus-sketch.svg";
-import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 
 export function Abacus() {
 	return (
-		<section
-			id="abacus"
-			aria-labelledby="abacus-heading"
-			className="scroll-mt-8 mx-auto max-w-page-width px-4 sm:px-8 space-y-8"
-		>
-			<Heading
-				id="abacus-heading"
-				variant="h2"
-				className="mx-auto text-center uppercase tracking-wide"
-				lang="la"
-			>
-				Abacus
-			</Heading>
+		<GrammarSection id="abacus" title="Abacus" lang="la">
 			<p>
 				The Roman hand <LatinWord>abacus</LatinWord> was one of the earliest
 				portable calculating devices, used in ancient Rome. It was a simple
@@ -41,7 +29,7 @@ export function Abacus() {
 				As an example, the following 2 illustrations show the numbers 7 and 79
 				on the abacus.
 			</p>
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+			<div className="grid max-w-wide grid-cols-1 gap-4 md:grid-cols-2">
 				<img
 					src={abacus7}
 					alt="Units column of a Roman abacus set to seven: the five-pebble pushed down to the bar and two one-pebbles pushed up to it."
@@ -53,6 +41,6 @@ export function Abacus() {
 					className="flex-1"
 				/>
 			</div>
-		</section>
+		</GrammarSection>
 	);
 }

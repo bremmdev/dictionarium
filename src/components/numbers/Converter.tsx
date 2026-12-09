@@ -1,7 +1,7 @@
 import { cancelAnnouncement, useAnnounce } from "@bremmdev/m7kit";
 import { ArrowLeftRight } from "lucide-react";
 import { useId, useState } from "react";
-import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import {
 	type Conversion,
@@ -102,24 +102,13 @@ export function Converter() {
 		);
 
 	return (
-		<section
-			id="convert"
-			aria-labelledby="convert-heading"
-			className="scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8"
-		>
-			<Heading
-				id="convert-heading"
-				variant="h2"
-				className="mx-auto text-center uppercase tracking-wide"
-			>
-				Convert
-			</Heading>
-			<p id={hintId} className="mx-auto max-w-2xl text-center">
+		<GrammarSection id="convert" title="Convert">
+			<p id={hintId} className="text-center">
 				Type a number from 1 to 3999 or a Roman numeral, and the other one fills
 				in. Older spellings such as <LatinWord>IIII</LatinWord> and{" "}
 				<LatinWord>XIIX</LatinWord> are read too.
 			</p>
-			<div className="mx-auto grid max-w-3xl items-start gap-6 md:grid-cols-[1fr_auto_1fr]">
+			<div className="grid items-start gap-6 md:grid-cols-[1fr_auto_1fr]">
 				<div className="space-y-2">
 					<label htmlFor={ids.number} className={LABEL}>
 						Number
@@ -155,7 +144,7 @@ export function Converter() {
 					{errorFor("numeral")}
 				</div>
 			</div>
-		</section>
+		</GrammarSection>
 	);
 }
 

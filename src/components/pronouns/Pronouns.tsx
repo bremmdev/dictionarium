@@ -4,6 +4,7 @@ import { PARADIGM_COLUMNS } from "#/components/declensions/Declensions.utils";
 import { GenderedParadigm } from "#/components/declensions/GenderedParadigm";
 import { FormCell } from "#/components/FormCell";
 import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import { TextLink } from "#/components/TextLink";
@@ -342,7 +343,7 @@ const DEIXIS_ROWS = DEIXIS.map(
 function Pronoun({ pronoun }: { pronoun: GenderedPronoun }) {
 	const { id, lemma, english, singular, plural } = pronoun;
 	return (
-		<div id={id} className="scroll-mt-8">
+		<div id={id} className="max-w-none scroll-mt-8">
 			<GenderedParadigm
 				headingAs="h3"
 				abbreviate
@@ -379,7 +380,7 @@ function DeclinedLikeEntry({ pronoun }: { pronoun: DeclinedLike }) {
 					— {english}
 				</span>
 			</Heading>
-			<p className="mx-auto max-w-3xl text-center">
+			<p className="text-center">
 				{BLURBS[lemma]} It declines like{" "}
 				<TextLink to="/grammar/pronouns" hash={like}>
 					<LatinWord>{like}</LatinWord>
@@ -387,9 +388,7 @@ function DeclinedLikeEntry({ pronoun }: { pronoun: DeclinedLike }) {
 				.
 			</p>
 			{NOTES[lemma] && (
-				<p className="mx-auto max-w-4xl text-base text-ink-600 leading-relaxed">
-					{NOTES[lemma]}
-				</p>
+				<p className="text-base text-ink-600 leading-relaxed">{NOTES[lemma]}</p>
 			)}
 		</div>
 	);
@@ -407,19 +406,9 @@ const PRONOMINAL_ADJECTIVE_ROWS = PRONOMINAL_ADJECTIVES.map(
 	}),
 );
 
-const SECTION = "scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8";
-const H2 = "mx-auto text-center uppercase tracking-wide";
-
 export function Pronominal() {
 	return (
-		<section
-			id="pronominal"
-			aria-labelledby="pronominal-heading"
-			className={SECTION}
-		>
-			<Heading id="pronominal-heading" variant="h2" className={H2} lang="la">
-				Dēclīnātiō prōnōminālis
-			</Heading>
+		<GrammarSection id="pronominal" title="Dēclīnātiō prōnōminālis" lang="la">
 			<p>
 				Most pronouns decline on one pattern, and you know most of it already:
 				it is <LatinWord>bonus, bona, bonum</LatinWord> with a handful of cells
@@ -444,9 +433,8 @@ export function Pronominal() {
 				}
 				columns={PRONOMINAL_COLUMNS_LA}
 				rows={PRONOMINAL_ROWS}
-				className="mx-auto max-w-5xl"
 			/>
-			<p className="mx-auto max-w-4xl text-base text-ink-600 leading-relaxed">
+			<p className="text-base text-ink-600 leading-relaxed">
 				The <LatinWord>ī</LatinWord> of <LatinWord>-īus</LatinWord> is long in
 				prose and often short in verse. <LatinWord>hic</LatinWord> and{" "}
 				<LatinWord>is</LatinWord> keep their own shapes, but the same genitive
@@ -454,20 +442,13 @@ export function Pronominal() {
 				<LatinWord>huic</LatinWord>; <LatinWord>eius</LatinWord>,{" "}
 				<LatinWord>eī</LatinWord>.
 			</p>
-		</section>
+		</GrammarSection>
 	);
 }
 
 export function PersonalPronouns() {
 	return (
-		<section
-			id="personal"
-			aria-labelledby="personal-heading"
-			className={SECTION}
-		>
-			<Heading id="personal-heading" variant="h2" className={H2} lang="la">
-				Persōnālia
-			</Heading>
+		<GrammarSection id="personal" title="Persōnālia" lang="la">
 			<p>
 				Latin has personal pronouns for the first and second persons only:{" "}
 				<LatinWord>ego</LatinWord>, <em>I</em>, and <LatinWord>tū</LatinWord>,{" "}
@@ -480,7 +461,7 @@ export function PersonalPronouns() {
 				subject is, so <LatinWord>ego</LatinWord> and <LatinWord>tū</LatinWord>{" "}
 				are said only for contrast or emphasis.
 			</p>
-			<div className="grid items-start gap-10 lg:grid-cols-2 2xl:grid-cols-3">
+			<div className="grid max-w-none items-start gap-10 lg:grid-cols-2 2xl:grid-cols-3">
 				{PERSONAL.map((pronoun) => (
 					<Personal key={pronoun.id} pronoun={pronoun} />
 				))}
@@ -495,20 +476,13 @@ export function PersonalPronouns() {
 				<LatinWord>egomet</LatinWord>, <LatinWord>vōsmet</LatinWord>, and{" "}
 				<LatinWord>tū</LatinWord> has <LatinWord>tūte</LatinWord>.
 			</p>
-		</section>
+		</GrammarSection>
 	);
 }
 
 export function Possessives() {
 	return (
-		<section
-			id="possessives"
-			aria-labelledby="possessives-heading"
-			className={SECTION}
-		>
-			<Heading id="possessives-heading" variant="h2" className={H2} lang="la">
-				Possessīva
-			</Heading>
+		<GrammarSection id="possessives" title="Possessīva" lang="la">
 			<p>
 				Each personal pronoun has an adjective for <em>whose</em>:{" "}
 				<LatinWord>meus</LatinWord>, <LatinWord>tuus</LatinWord>,{" "}
@@ -532,25 +506,13 @@ export function Possessives() {
 					))}
 				</Fragment>
 			))}
-		</section>
+		</GrammarSection>
 	);
 }
 
 export function Demonstratives() {
 	return (
-		<section
-			id="demonstratives"
-			aria-labelledby="demonstratives-heading"
-			className={SECTION}
-		>
-			<Heading
-				id="demonstratives-heading"
-				variant="h2"
-				className={H2}
-				lang="la"
-			>
-				Dēmōnstrātīva
-			</Heading>
+		<GrammarSection id="demonstratives" title="Dēmōnstrātīva" lang="la">
 			<p>
 				A demonstrative points. Latin has one for each person, the way its verbs
 				do: <LatinWord>hic</LatinWord> for what is near me,{" "}
@@ -563,7 +525,7 @@ export function Demonstratives() {
 				caption="Four demonstratives and their adverbs of place."
 				columns={DEIXIS_COLUMNS}
 				rows={DEIXIS_ROWS}
-				className="mx-auto max-w-5xl"
+				className="max-w-wide"
 			/>
 			<p>
 				Any of them can stand alone, <LatinWord>hic</LatinWord>,{" "}
@@ -574,20 +536,13 @@ export function Demonstratives() {
 			{DEMONSTRATIVES.map((pronoun) => (
 				<Pronoun key={pronoun.id} pronoun={pronoun} />
 			))}
-		</section>
+		</GrammarSection>
 	);
 }
 
 export function IntensiveAndIdentity() {
 	return (
-		<section
-			id="identity"
-			aria-labelledby="identity-heading"
-			className={SECTION}
-		>
-			<Heading id="identity-heading" variant="h2" className={H2} lang="la">
-				Ipse et īdem
-			</Heading>
+		<GrammarSection id="identity" title="Ipse et īdem" lang="la">
 			<p>
 				Two words built on <LatinWord>is</LatinWord>.{" "}
 				<LatinWord>ipse</LatinWord> adds weight to a word,{" "}
@@ -597,25 +552,17 @@ export function IntensiveAndIdentity() {
 			{INTENSIVE_AND_IDENTITY.map((pronoun) => (
 				<Pronoun key={pronoun.id} pronoun={pronoun} />
 			))}
-		</section>
+		</GrammarSection>
 	);
 }
 
 export function PronominalAdjectives() {
 	return (
-		<section
+		<GrammarSection
 			id="pronominal-adjectives"
-			aria-labelledby="pronominal-adjectives-heading"
-			className={SECTION}
+			title="Adiectīva prōnōminālia"
+			lang="la"
 		>
-			<Heading
-				id="pronominal-adjectives-heading"
-				variant="h2"
-				className={H2}
-				lang="la"
-			>
-				Adiectīva prōnōminālia
-			</Heading>
 			<p>
 				Nine adjectives decline like <LatinWord>bonus</LatinWord> except in the
 				genitive and dative singular, where they take the pronominal{" "}
@@ -632,9 +579,9 @@ export function PronominalAdjectives() {
 				}
 				columns={PRONOMINAL_ADJECTIVE_COLUMNS}
 				rows={PRONOMINAL_ADJECTIVE_ROWS}
-				className="mx-auto max-w-5xl"
+				className="max-w-wide"
 			/>
-			<p className="mx-auto max-w-4xl text-base text-ink-600 leading-relaxed">
+			<p className="text-base text-ink-600 leading-relaxed">
 				Their compounds decline the same way: <LatinWord>uterque</LatinWord>,{" "}
 				<em>each of two</em>, has <LatinWord>utrīusque</LatinWord>,{" "}
 				<LatinWord>utrīque</LatinWord>. As with <LatinWord>ille</LatinWord>, the{" "}
@@ -645,6 +592,6 @@ export function PronominalAdjectives() {
 			{PRONOMINAL_ADJECTIVE_PARADIGMS.map((pronoun) => (
 				<Pronoun key={pronoun.id} pronoun={pronoun} />
 			))}
-		</section>
+		</GrammarSection>
 	);
 }

@@ -74,7 +74,7 @@ export function Verb({ verb, notes, headingAs = "h4" }: VerbProps) {
 	}
 
 	return (
-		<div className="space-y-4">
+		<div className="max-w-wide space-y-4">
 			<Heading variant={headingAs} className="mx-auto text-center">
 				<LatinWord>{lemma}</LatinWord>
 				<span className="font-normal text-ink-600">
@@ -84,7 +84,7 @@ export function Verb({ verb, notes, headingAs = "h4" }: VerbProps) {
 				</span>
 			</Heading>
 			{tabs.length > 1 ? (
-				<Tabs className="mx-auto max-w-4xl">
+				<Tabs>
 					<Tabs.List className="flex flex-wrap justify-center">
 						{tabs.map(({ id, la, en }) => (
 							<Tabs.Tab
@@ -168,7 +168,7 @@ function MoodTables({
 	// Stacked at every width: with the future perfect the perfect system needs
 	// ~700px, more than half the page.
 	return (
-		<div className="mx-auto grid max-w-4xl items-start gap-8">
+		<div className="grid items-start gap-8">
 			{systems.map((system) => {
 				const note =
 					system === "perfect" && agreement ? (

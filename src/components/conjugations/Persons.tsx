@@ -1,4 +1,4 @@
-import { Heading } from "#/components/Heading";
+import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import { PERSONAL_ENDINGS, PERSONS } from "./Conjugations.utils";
@@ -28,19 +28,7 @@ const ROWS = PERSONS.map((person) => {
 
 export function Persons() {
 	return (
-		<section
-			id="persons"
-			aria-labelledby="persons-heading"
-			className="scroll-mt-8 mx-auto max-w-page-width space-y-8 px-4 sm:px-8"
-		>
-			<Heading
-				id="persons-heading"
-				variant="h2"
-				className="mx-auto text-center uppercase tracking-wide"
-				lang="la"
-			>
-				Persōnae
-			</Heading>
+		<GrammarSection id="persons" title="Persōnae" lang="la">
 			<p>
 				A Latin verb carries its subject in its ending.{" "}
 				<LatinWord>salūtō</LatinWord> is a whole sentence, <em>I greet</em>, so
@@ -53,7 +41,6 @@ export function Persons() {
 				caption="The six persons, their endings, and the present of salūtō."
 				columns={COLUMNS}
 				rows={ROWS}
-				className="mx-auto max-w-4xl"
 			/>
 			<p>
 				The first person singular is the one that varies:{" "}
@@ -81,6 +68,6 @@ export function Persons() {
 				<LatinWord>sum</LatinWord>: <LatinWord>salūtātus est</LatinWord>,{" "}
 				<em>he was greeted</em>.
 			</p>
-		</section>
+		</GrammarSection>
 	);
 }

@@ -82,7 +82,7 @@ export function GenderedParadigm({
 			>
 				{title}
 			</Heading>
-			{intro && <p className="mx-auto max-w-3xl text-center">{intro}</p>}
+			{intro && <p className="mx-auto max-w-reading text-center">{intro}</p>}
 			{/* Singular and plural are two tables rather than one six-column grid:
 			    the Table header is a single row, so a six-column version would
 			    have to label a column "M" twice and leave the reader to work out
@@ -108,7 +108,7 @@ export function GenderedParadigm({
 				/>
 			</div>
 			{note && (
-				<p className="mx-auto max-w-4xl text-base text-ink-600 leading-relaxed">
+				<p className="mx-auto max-w-reading text-base text-ink-600 leading-relaxed">
 					{note}
 				</p>
 			)}
