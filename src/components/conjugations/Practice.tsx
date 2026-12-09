@@ -1,9 +1,10 @@
 import { Button, useAnnounce } from "@bremmdev/m7kit";
 import { Check, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Heading } from "#/components/Heading";
 import { LatinWord } from "#/components/LatinWord";
 import { TextLink } from "#/components/TextLink";
+import { entryLink } from "#/utils/entries/links";
 import {
 	MOOD_LABELS,
 	type Mood,
@@ -17,6 +18,7 @@ import {
 import { TenseLabel } from "./Labels";
 import {
 	type Answer,
+	buildPool,
 	drawQuestion,
 	EMPTY_ANSWER,
 	type Grade,
@@ -26,6 +28,7 @@ import {
 	PARTS,
 	PRACTICE_MOODS,
 	type Part,
+	type PracticeVerb,
 	type Question,
 	type Reading,
 } from "./Practice.utils";
@@ -83,7 +86,8 @@ function feedbackMessage(
 		.join(" ");
 }
 
-export function Practice() {
+export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
+	const pool = useMemo(() => buildPool(verbs), [verbs]);
 	// Drawn after mount, so the server and the browser do not pick different forms.
 	const [question, setQuestion] = useState<Question | null>(null);
 	const [answer, setAnswer] = useState<Answer>(EMPTY_ANSWER);
@@ -98,8 +102,8 @@ export function Practice() {
 	const missingId = useId();
 
 	useEffect(() => {
-		setQuestion(drawQuestion());
-	}, []);
+		setQuestion(drawQuestion(pool));
+	}, [pool]);
 
 	useEffect(() => {
 		if (question && focusPrompt.current) {
@@ -157,7 +161,7 @@ export function Practice() {
 
 	const next = () => {
 		focusPrompt.current = true;
-		setQuestion(drawQuestion(question?.form ?? null));
+		setQuestion(drawQuestion(pool, question?.form ?? null));
 		setAnswer(EMPTY_ANSWER);
 		setResult(null);
 		setMissing([]);
@@ -168,6 +172,14 @@ export function Practice() {
 		next();
 		announce("Score reset.");
 	};
+
+	if (pool.cells.length === 0) {
+		return (
+			<p className="mx-auto max-w-reading px-4 text-center text-lg sm:px-8">
+				No Core verbs are filed yet, so there is nothing to practise.
+			</p>
+		);
+	}
 
 	return (
 		<section
@@ -399,8 +411,8 @@ function Feedback({
 			</p>
 
 			<p>
-				<TextLink to="/grammar/conjugations" hash={reading.groupId}>
-					See <span lang="la">{reading.lemma}</span> in the tables
+				<TextLink {...entryLink(reading)}>
+					See <span lang="la">{reading.lemma}</span> in the dictionary
 				</TextLink>
 			</p>
 		</div>

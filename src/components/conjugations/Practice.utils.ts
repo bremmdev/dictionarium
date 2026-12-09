@@ -1,7 +1,7 @@
 // Data and logic for /grammar/conjugations/practice — no JSX, so the tests can import it.
 
+import type { Cell as GeneratedCell } from "#/utils/inflection/types";
 import {
-	CONJUGATION_GROUPS,
 	MOOD_TENSES,
 	type Mood,
 	PERSONS,
@@ -11,14 +11,47 @@ import {
 
 export const PRACTICE_MOODS = ["indicative", "subjunctive"] as const;
 
+/** The ten mood and tense pairs. */
+const PAIRS = PRACTICE_MOODS.flatMap((mood) =>
+	MOOD_TENSES[mood].map((tense) => ({ mood, tense })),
+);
+
+/** Every cell the practice asks about, in a fixed order, so a verb's forms travel as a bare list. */
+const SLOTS = PAIRS.flatMap(({ mood, tense }) =>
+	PERSONS.map((person) => ({ mood, tense, person })),
+);
+
+/** One verb of the pool: its forms in SLOTS order, null where it has none. */
+export type PracticeVerb = {
+	lemma: string;
+	homonym: number;
+	forms: Array<string | null>;
+};
+
+/** The active indicative and subjunctive main forms of a generated paradigm, in SLOTS order. */
+export function practiceForms(
+	cells: ReadonlyArray<GeneratedCell>,
+): Array<string | null> {
+	const found = new Map<string, string>();
+	for (const { form, analysis, variant } of cells) {
+		if (variant || analysis.kind !== "finite") continue;
+		if (analysis.voice !== "active" || analysis.deponent) continue;
+		const key = `${analysis.mood} ${analysis.tense} ${analysis.person}`;
+		if (!found.has(key)) found.set(key, form);
+	}
+	return SLOTS.map(
+		({ mood, tense, person }) =>
+			found.get(`${mood} ${tense} ${person}`) ?? null,
+	);
+}
+
 /** One cell of a paradigm: which form a verb takes for this mood, tense and person. */
 export type Reading = {
 	mood: Mood;
 	tense: Tense;
 	person: Person;
 	lemma: string;
-	/** The verb's group anchor on /grammar/conjugations. */
-	groupId: string;
+	homonym: number;
 };
 
 export type Question = {
@@ -35,45 +68,26 @@ export type Answer = {
 
 export const EMPTY_ANSWER: Answer = { mood: null, tense: null, person: null };
 
-type Cell = Reading & { form: string };
+export type Cell = Reading & { form: string };
 
-/** Every active indicative and subjunctive form of the five example verbs; alts left out. */
-export const CELLS: Cell[] = CONJUGATION_GROUPS.flatMap((group) =>
-	group.verbs.flatMap((verb) =>
-		PRACTICE_MOODS.flatMap((mood) =>
-			MOOD_TENSES[mood].flatMap((tense) =>
-				PERSONS.flatMap((person) => {
-					const tenses: Partial<
-						Record<Tense, Record<Person, { form: string }>>
-					> = verb[mood]?.active ?? {};
-					const form = tenses[tense]?.[person]?.form;
-					return form
-						? [
-								{
-									form,
-									mood,
-									tense,
-									person,
-									lemma: verb.principalParts[0],
-									groupId: group.id,
-								},
-							]
-						: [];
-				}),
-			),
-		),
-	),
-);
+export type Pool = {
+	cells: Cell[];
+	readingsByForm: Map<string, Reading[]>;
+};
 
-const READINGS_BY_FORM = new Map<string, Reading[]>();
-for (const { form, ...reading } of CELLS) {
-	READINGS_BY_FORM.set(form, [...(READINGS_BY_FORM.get(form) ?? []), reading]);
+export function buildPool(verbs: ReadonlyArray<PracticeVerb>): Pool {
+	const cells = verbs.flatMap(({ lemma, homonym, forms }) =>
+		SLOTS.flatMap((slot, i) => {
+			const form = forms[i];
+			return form ? [{ ...slot, form, lemma, homonym }] : [];
+		}),
+	);
+	const readingsByForm = new Map<string, Reading[]>();
+	for (const { form, ...reading } of cells) {
+		readingsByForm.set(form, [...(readingsByForm.get(form) ?? []), reading]);
+	}
+	return { cells, readingsByForm };
 }
-
-/** The ten mood and tense pairs, each drawn equally often. */
-const PAIRS = PRACTICE_MOODS.flatMap((mood) =>
-	MOOD_TENSES[mood].map((tense) => ({ mood, tense })),
-);
 
 const pick = <T>(items: ReadonlyArray<T>, random: () => number): T =>
 	items[Math.floor(random() * items.length)];
@@ -81,23 +95,28 @@ const pick = <T>(items: ReadonlyArray<T>, random: () => number): T =>
 /**
  * A mood and tense pair first, then a cell within it, so the indicative's two
  * extra tenses do not tip the draw towards it. Never the same form twice running.
+ * null for an empty pool.
  */
 export function drawQuestion(
+	pool: Pool,
 	previousForm: string | null = null,
 	random: () => number = Math.random,
-): Question {
-	for (;;) {
-		const { mood, tense } = pick(PAIRS, random);
-		const cells = CELLS.filter(
+): Question | null {
+	// A pool of one form has to repeat it.
+	const avoid = pool.readingsByForm.size > 1 ? previousForm : null;
+	const pairs = PAIRS.filter(({ mood, tense }) =>
+		pool.cells.some(
 			(cell) =>
-				cell.mood === mood &&
-				cell.tense === tense &&
-				cell.form !== previousForm,
-		);
-		if (cells.length === 0) continue;
-		const { form } = pick(cells, random);
-		return { form, readings: READINGS_BY_FORM.get(form) ?? [] };
-	}
+				cell.mood === mood && cell.tense === tense && cell.form !== avoid,
+		),
+	);
+	if (pairs.length === 0) return null;
+	const { mood, tense } = pick(pairs, random);
+	const cells = pool.cells.filter(
+		(cell) => cell.mood === mood && cell.tense === tense && cell.form !== avoid,
+	);
+	const { form } = pick(cells, random);
+	return { form, readings: pool.readingsByForm.get(form) ?? [] };
 }
 
 export type Part = keyof Answer;

@@ -3,19 +3,48 @@ import { test } from "node:test";
 
 import {
 	type Answer,
-	CELLS,
+	buildPool,
 	drawQuestion,
 	EMPTY_ANSWER,
 	grade,
 	isImpossible,
 	missingParts,
+	type PracticeVerb,
+	practiceForms,
 	type Question,
 } from "#/components/conjugations/Practice.utils";
+import { paradigm } from "#/utils/inflection/paradigm";
+import type { Filing } from "#/utils/inflection/types";
+
+const verb = (principalParts: string, conjugation: string): PracticeVerb => {
+	const filing: Filing = {
+		lemma: principalParts.split(", ")[0],
+		partOfSpeech: "verb",
+		principalParts,
+		conjugation,
+		gender: null,
+		declension: null,
+		terminations: null,
+		stemClass: null,
+	};
+	return {
+		lemma: filing.lemma,
+		homonym: 1,
+		forms: practiceForms(paradigm(filing)),
+	};
+};
+
+/** The five example verbs, generated the way the server builds the Core verbs. */
+const POOL = buildPool([
+	verb("salūtō, salūtāre, salūtāvī, salūtātum", "1"),
+	verb("moneō, monēre, monuī, monitum", "2"),
+	verb("dūcō, dūcere, dūxī, ductum", "3"),
+	verb("audiō, audīre, audīvī, audītum", "4"),
+	verb("capiō, capere, cēpī, captum", "3io"),
+]);
 
 const question = (form: string): Question => {
-	const readings = CELLS.filter((cell) => cell.form === form).map(
-		({ form: _, ...reading }) => reading,
-	);
+	const readings = POOL.readingsByForm.get(form) ?? [];
 	assert.ok(readings.length > 0, `${form} is not in the pool`);
 	return { form, readings };
 };
@@ -27,14 +56,26 @@ const sequence = (...values: number[]) => {
 };
 
 test("the pool is five verbs, ten mood and tense pairs, six persons", () => {
-	assert.equal(CELLS.length, 300);
-	assert.equal(new Set(CELLS.map((cell) => cell.lemma)).size, 5);
+	assert.equal(POOL.cells.length, 300);
+	assert.equal(new Set(POOL.cells.map((cell) => cell.lemma)).size, 5);
 });
 
 test("the pool holds main forms only", () => {
-	const forms = new Set(CELLS.map((cell) => cell.form));
+	const forms = new Set(POOL.cells.map((cell) => cell.form));
 	assert.ok(forms.has("salūtāvērunt"));
 	assert.ok(!forms.has("salūtāvēre"));
+	assert.ok(!forms.has("salūtāstī"));
+});
+
+test("a deponent has no active forms to ask about", () => {
+	const { forms } = verb("hortor, hortārī, hortātus sum", "1");
+	assert.ok(forms.every((form) => form === null));
+});
+
+test("an impersonal verb is asked about in the 3rd singular only", () => {
+	const { cells } = buildPool([verb("oportet, oportēre, oportuit", "2")]);
+	assert.ok(cells.length > 0);
+	assert.ok(cells.every((cell) => cell.person === "3sg"));
 });
 
 test("a form with one reading is right only on all three parts", () => {
@@ -142,7 +183,8 @@ test("each mood and tense pair is drawn equally often", () => {
 	const counts = new Map<string, number>();
 	for (let i = 0; i < 10; i++) {
 		// 0.05, 0.15 … lands once in each tenth; the second number picks the cell.
-		const q = drawQuestion(null, sequence((i + 0.5) / 10, 0));
+		const q = drawQuestion(POOL, null, sequence((i + 0.5) / 10, 0));
+		assert.ok(q);
 		const { mood, tense } = q.readings[0];
 		counts.set(`${mood} ${tense}`, (counts.get(`${mood} ${tense}`) ?? 0) + 1);
 	}
@@ -151,7 +193,12 @@ test("each mood and tense pair is drawn equally often", () => {
 
 test("the same form is never drawn twice running", () => {
 	const random = sequence(0, 0);
-	const first = drawQuestion(null, random);
-	const second = drawQuestion(first.form, random);
-	assert.notEqual(second.form, first.form);
+	const first = drawQuestion(POOL, null, random);
+	assert.ok(first);
+	const second = drawQuestion(POOL, first.form, random);
+	assert.notEqual(second?.form, first.form);
+});
+
+test("an empty pool draws nothing", () => {
+	assert.equal(drawQuestion(buildPool([])), null);
 });

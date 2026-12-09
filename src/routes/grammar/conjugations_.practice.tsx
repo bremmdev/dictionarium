@@ -7,10 +7,13 @@ import { Banner } from "#/components/Banner";
 import { Practice } from "#/components/conjugations/Practice";
 import { Heading } from "#/components/Heading";
 import { TextLink } from "#/components/TextLink";
+import { getPracticeVerbs } from "#/server/practice";
 
 // conjugations_ keeps the URL under /grammar/conjugations without nesting the
 // page inside the tables page's layout.
 export const Route = createFileRoute("/grammar/conjugations_/practice")({
+	loader: async () => ({ verbs: await getPracticeVerbs() }),
+	staleTime: 60_000,
 	component: RouteComponent,
 	head: () => ({
 		meta: [
@@ -59,9 +62,10 @@ function PracticeBanner() {
 					</div>
 					<p className="mx-auto mt-6 text-lg leading-relaxed md:mx-0 md:text-xl max-w-[80%]">
 						Read a verb form and say what it is: its mood, its tense and its
-						person. Each form is an active form of one of the five example verbs
-						in the{" "}
-						<TextLink to="/grammar/conjugations">conjugation tables</TextLink>.
+						person. Each form is an active form of one of the regular Core verbs
+						in the dictionary, the commonest thousand words of Latin. The{" "}
+						<TextLink to="/grammar/conjugations">conjugation tables</TextLink>{" "}
+						show how they are built.
 					</p>
 				</>
 			}
@@ -70,11 +74,12 @@ function PracticeBanner() {
 }
 
 function RouteComponent() {
+	const { verbs } = Route.useLoaderData();
 	return (
 		<>
 			<PracticeBanner />
 			<div className="py-10 md:py-24">
-				<Practice />
+				<Practice verbs={verbs} />
 			</div>
 		</>
 	);
