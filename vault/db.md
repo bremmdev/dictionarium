@@ -1,6 +1,6 @@
 # Database: one file, one connection, pinned pragmas
 
-The database is a single SQLite file opened by `src/db/index.ts`, which is the only module that constructs a connection. Everything else — the server functions in `src/server/`, the scripts in `scripts/` — imports the `db` it exports.
+The database is a single SQLite file opened by `src/db/index.ts`, which is the only module that constructs a connection. Everything else — the server functions in `src/server/`, the scripts in `scripts/` — imports the `db` it exports. The exception is `scripts/migrate.mjs`, which runs in the container without the app ([migrations.md](./migrations.md)).
 
 Two consequences worth naming up front:
 
