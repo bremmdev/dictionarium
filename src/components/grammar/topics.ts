@@ -17,7 +17,7 @@ export const GRAMMAR_TOPICS = [
 	{
 		to: "/grammar/conjugations/practice",
 		label: "Conjugation practice",
-		description: "Name the mood, tense and person",
+		description: "Name the mood and tense",
 		Icon: Target,
 	},
 	{

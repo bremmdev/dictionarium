@@ -78,12 +78,11 @@ test("an impersonal verb is asked about in the 3rd singular only", () => {
 	assert.ok(cells.every((cell) => cell.person === "3sg"));
 });
 
-test("a form with one reading is right only on all three parts", () => {
+test("a form with one reading is right only on mood and tense together", () => {
 	const q = question("salūtāveram");
 	const right: Answer = {
 		mood: "indicative",
 		tense: "pluperfect",
-		person: "1sg",
 	};
 	assert.equal(grade(q, right).correct, true);
 
@@ -92,7 +91,6 @@ test("a form with one reading is right only on all three parts", () => {
 	assert.deepEqual(wrongTense.parts, {
 		mood: true,
 		tense: false,
-		person: true,
 	});
 	assert.equal(wrongTense.reading.tense, "pluperfect");
 });
@@ -104,7 +102,6 @@ test("dūcam is right as future indicative and as present subjunctive", () => {
 	const future = grade(q, {
 		mood: "indicative",
 		tense: "future",
-		person: "1sg",
 	});
 	assert.equal(future.correct, true);
 	assert.equal(future.others[0].mood, "subjunctive");
@@ -113,27 +110,20 @@ test("dūcam is right as future indicative and as present subjunctive", () => {
 	const present = grade(q, {
 		mood: "subjunctive",
 		tense: "present",
-		person: "1sg",
 	});
 	assert.equal(present.correct, true);
 	assert.equal(present.others[0].tense, "future");
 });
 
 test("-erit and -erint are right as future perfect and as perfect subjunctive", () => {
-	const forms = [
-		["salūtāverit", "3sg"],
-		["dūxerit", "3sg"],
-		["monuerint", "3pl"],
-		["cēperint", "3pl"],
-	] as const;
-	for (const [form, person] of forms) {
+	for (const form of ["salūtāverit", "dūxerit", "monuerint", "cēperint"]) {
 		const q = question(form);
 		assert.equal(
-			grade(q, { mood: "indicative", tense: "futurePerfect", person }).correct,
+			grade(q, { mood: "indicative", tense: "futurePerfect" }).correct,
 			true,
 		);
 		assert.equal(
-			grade(q, { mood: "subjunctive", tense: "perfect", person }).correct,
+			grade(q, { mood: "subjunctive", tense: "perfect" }).correct,
 			true,
 		);
 	}
@@ -148,7 +138,6 @@ test("a wrong answer is measured against the reading it comes closest to", () =>
 	const result = grade(question("dūcam"), {
 		mood: "subjunctive",
 		tense: "imperfect",
-		person: "1sg",
 	});
 	assert.equal(result.correct, false);
 	assert.equal(result.reading.mood, "subjunctive");
@@ -156,26 +145,19 @@ test("a wrong answer is measured against the reading it comes closest to", () =>
 });
 
 test("missing parts are named in the order of the form", () => {
-	assert.deepEqual(missingParts(EMPTY_ANSWER), ["mood", "tense", "person"]);
-	assert.deepEqual(
-		missingParts({ mood: "indicative", tense: null, person: "2pl" }),
-		["tense"],
-	);
+	assert.deepEqual(missingParts(EMPTY_ANSWER), ["mood", "tense"]);
+	assert.deepEqual(missingParts({ mood: "indicative", tense: null }), [
+		"tense",
+	]);
 });
 
 test("the subjunctive has no future", () => {
+	assert.equal(isImpossible({ mood: "subjunctive", tense: "future" }), true);
 	assert.equal(
-		isImpossible({ mood: "subjunctive", tense: "future", person: null }),
+		isImpossible({ mood: "subjunctive", tense: "futurePerfect" }),
 		true,
 	);
-	assert.equal(
-		isImpossible({ mood: "subjunctive", tense: "futurePerfect", person: null }),
-		true,
-	);
-	assert.equal(
-		isImpossible({ mood: "indicative", tense: "future", person: null }),
-		false,
-	);
+	assert.equal(isImpossible({ mood: "indicative", tense: "future" }), false);
 	assert.equal(isImpossible({ ...EMPTY_ANSWER, tense: "future" }), false);
 });
 

@@ -60,13 +60,13 @@ export type Question = {
 	readings: Reading[];
 };
 
+/** What the learner names: mood and tense. The person is shown in the feedback, not asked. */
 export type Answer = {
 	mood: Mood | null;
 	tense: Tense | null;
-	person: Person | null;
 };
 
-export const EMPTY_ANSWER: Answer = { mood: null, tense: null, person: null };
+export const EMPTY_ANSWER: Answer = { mood: null, tense: null };
 
 export type Cell = Reading & { form: string };
 
@@ -121,7 +121,7 @@ export function drawQuestion(
 
 export type Part = keyof Answer;
 
-export const PARTS: Part[] = ["mood", "tense", "person"];
+export const PARTS: Part[] = ["mood", "tense"];
 
 export function missingParts(answer: Answer): Part[] {
 	return PARTS.filter((part) => answer[part] === null);
@@ -131,7 +131,7 @@ export type Grade = {
 	correct: boolean;
 	/** The reading the answer is measured against: the one it matches best. */
 	reading: Reading;
-	/** Which of the three choices agree with that reading. */
+	/** Which of the choices agree with that reading. */
 	parts: Record<Part, boolean>;
 	/** The form's other readings, named in the feedback. */
 	others: Reading[];
@@ -140,13 +140,12 @@ export type Grade = {
 const partsMatching = (answer: Answer, reading: Reading) => ({
 	mood: answer.mood === reading.mood,
 	tense: answer.tense === reading.tense,
-	person: answer.person === reading.person,
 });
 
 const score = (parts: Record<Part, boolean>) =>
 	PARTS.filter((part) => parts[part]).length;
 
-/** Right when all three choices match any one reading of the form. */
+/** Right when every choice matches any one reading of the form. */
 export function grade(question: Question, answer: Answer): Grade {
 	let best = question.readings[0];
 	let bestParts = partsMatching(answer, best);

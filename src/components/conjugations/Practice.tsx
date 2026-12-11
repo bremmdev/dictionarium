@@ -9,8 +9,6 @@ import {
 	MOOD_LABELS,
 	type Mood,
 	PERSON_LABELS,
-	PERSONS,
-	type Person,
 	TENSE_LABELS,
 	TENSES,
 	type Tense,
@@ -40,7 +38,6 @@ const NO_SCORE: Score = { correct: 0, total: 0 };
 const PART_LABELS: Record<Part, string> = {
 	mood: "Mood",
 	tense: "Tense",
-	person: "Person",
 };
 
 /** "pluperfect indicative active, 1st sg." — the person spelled out for a screen reader. */
@@ -54,9 +51,7 @@ const analysis = (reading: Reading, spoken = false) =>
 const englishFor = (part: Part, value: string) =>
 	part === "mood"
 		? MOOD_LABELS[value as Mood].en
-		: part === "tense"
-			? TENSE_LABELS[value as Tense].en
-			: PERSON_LABELS[value as Person].full;
+		: TENSE_LABELS[value as Tense].en;
 
 const joinParts = (parts: string[]) =>
 	parts.length < 2
@@ -248,20 +243,6 @@ export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 							onChange={(tense) => choose("tense", tense)}
 							renderLabel={(tense) => <TenseLabel tense={tense} />}
 						/>
-						<ChipGroup
-							legend="Person"
-							name="person"
-							options={PERSONS}
-							value={answer.person}
-							onChange={(person) => choose("person", person)}
-							// The visible label stays in the name, for speech input.
-							renderLabel={(person) => (
-								<>
-									{PERSON_LABELS[person].short}
-									<span className="sr-only">{` (${PERSON_LABELS[person].full})`}</span>
-								</>
-							)}
-						/>
 
 						<div className="flex flex-wrap items-center gap-4">
 							<Button
@@ -334,7 +315,6 @@ function ChipGroup<T extends string>({
 
 /** The Latin name with its English, as the choices show them. */
 function ValueLabel({ part, value }: { part: Part; value: string }) {
-	if (part === "person") return <>{PERSON_LABELS[value as Person].short}</>;
 	const { la, en } =
 		part === "mood" ? MOOD_LABELS[value as Mood] : TENSE_LABELS[value as Tense];
 	return (
@@ -387,9 +367,7 @@ function Feedback({
 								<>
 									you chose{" "}
 									<ValueLabel part={part} value={answer[part] ?? ""} />, it is{" "}
-									<ValueLabel part={part} value={reading[part]} />
-									{/* "1st pl." already ends in a full stop. */}
-									{part !== "person" && "."}
+									<ValueLabel part={part} value={reading[part]} />.
 								</>
 							)}
 						</span>

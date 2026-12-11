@@ -23,7 +23,7 @@ export const Route = createFileRoute("/grammar/conjugations_/practice")({
 			{
 				name: "description",
 				content:
-					"Test yourself on the Latin conjugations: name the mood, tense and person of a verb form, with feedback on every answer.",
+					"Test yourself on the Latin conjugations: name the mood and tense of a verb form, with feedback on every answer.",
 			},
 		],
 	}),
@@ -61,9 +61,9 @@ function PracticeBanner() {
 						</Tooltip>
 					</div>
 					<p className="mx-auto mt-6 text-lg leading-relaxed md:mx-0 md:text-xl max-w-[80%]">
-						Read a verb form and say what it is: its mood, its tense and its
-						person. Each form is an active form of one of the regular Core verbs
-						in the dictionary, the commonest thousand words of Latin. The{" "}
+						Read a verb form and say what it is: its mood and its tense. Each
+						form is an active form of one of the regular Core verbs in the
+						dictionary, the commonest thousand words of Latin. The{" "}
 						<TextLink to="/grammar/conjugations">conjugation tables</TextLink>{" "}
 						show how they are built.
 					</p>
