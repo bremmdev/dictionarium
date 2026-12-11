@@ -6,6 +6,7 @@ import {
 	type Mood,
 	PERSONS,
 	type Person,
+	TENSES,
 	type Tense,
 } from "./Conjugations.utils";
 
@@ -171,4 +172,100 @@ export function isImpossible(answer: Answer): boolean {
 		answer.tense !== null &&
 		!(MOOD_TENSES[answer.mood] as ReadonlyArray<Tense>).includes(answer.tense)
 	);
+}
+
+export type Score = { correct: number; total: number };
+
+export const NO_SCORE: Score = { correct: 0, total: 0 };
+
+/**
+ * What survives a trip to the dictionary and back: the form on screen, the
+ * answer, whether it was checked, and the score. The grade is worked out again.
+ */
+export type PracticeState = {
+	question: Question;
+	answer: Answer;
+	checked: boolean;
+	score: Score;
+};
+
+// Bump the version when PracticeState changes shape, so old sessions are dropped.
+const STORAGE_KEY = "conjugation-practice:v1";
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+	typeof value === "object" && value !== null;
+
+const isOneOf = <T>(options: ReadonlyArray<T>, value: unknown): value is T =>
+	options.includes(value as T);
+
+const isCount = (value: unknown): value is number =>
+	Number.isInteger(value) && (value as number) >= 0;
+
+const isReading = (value: unknown): value is Reading =>
+	isObject(value) &&
+	isOneOf(PRACTICE_MOODS, value.mood) &&
+	isOneOf(TENSES, value.tense) &&
+	isOneOf(PERSONS, value.person) &&
+	typeof value.lemma === "string" &&
+	isCount(value.homonym);
+
+const isQuestion = (value: unknown): value is Question =>
+	isObject(value) &&
+	typeof value.form === "string" &&
+	Array.isArray(value.readings) &&
+	value.readings.length > 0 &&
+	value.readings.every(isReading);
+
+const isAnswer = (value: unknown): value is Answer =>
+	isObject(value) &&
+	(value.mood === null || isOneOf(PRACTICE_MOODS, value.mood)) &&
+	(value.tense === null || isOneOf(TENSES, value.tense));
+
+const isScore = (value: unknown): value is Score =>
+	isObject(value) &&
+	isCount(value.correct) &&
+	isCount(value.total) &&
+	value.correct <= value.total;
+
+/** A saved state, or null for anything missing, malformed or from an older shape. */
+export function parsePracticeState(json: string | null): PracticeState | null {
+	if (json === null) return null;
+	let value: unknown;
+	try {
+		value = JSON.parse(json);
+	} catch {
+		return null;
+	}
+	if (
+		!isObject(value) ||
+		!isQuestion(value.question) ||
+		!isAnswer(value.answer) ||
+		typeof value.checked !== "boolean" ||
+		!isScore(value.score)
+	) {
+		return null;
+	}
+	// Feedback needs every part of a checked answer.
+	if (value.checked && missingParts(value.answer).length > 0) return null;
+	return {
+		question: value.question,
+		answer: value.answer,
+		checked: value.checked,
+		score: value.score,
+	};
+}
+
+// sessionStorage throws where it is blocked; practice then just lasts for the page.
+export function savePracticeState(state: PracticeState) {
+	try {
+		sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+	} catch {}
+}
+
+export function loadPracticeState(): PracticeState | null {
+	try {
+		return parsePracticeState(sessionStorage.getItem(STORAGE_KEY));
+	} catch {
+		return null;
+	}
 }

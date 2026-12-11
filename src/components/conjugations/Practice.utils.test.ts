@@ -9,7 +9,9 @@ import {
 	grade,
 	isImpossible,
 	missingParts,
+	type PracticeState,
 	type PracticeVerb,
+	parsePracticeState,
 	practiceForms,
 	type Question,
 } from "#/components/conjugations/Practice.utils";
@@ -183,4 +185,50 @@ test("the same form is never drawn twice running", () => {
 
 test("an empty pool draws nothing", () => {
 	assert.equal(drawQuestion(buildPool([])), null);
+});
+
+const SAVED: PracticeState = {
+	question: question("dūcam"),
+	answer: { mood: "indicative", tense: "future" },
+	checked: true,
+	score: { correct: 3, total: 5 },
+};
+
+test("a saved state reads back as it was", () => {
+	assert.deepEqual(parsePracticeState(JSON.stringify(SAVED)), SAVED);
+	const unchecked = { ...SAVED, answer: EMPTY_ANSWER, checked: false };
+	assert.deepEqual(parsePracticeState(JSON.stringify(unchecked)), unchecked);
+});
+
+test("nothing saved, or nothing readable, gives null", () => {
+	assert.equal(parsePracticeState(null), null);
+	assert.equal(parsePracticeState(""), null);
+	assert.equal(parsePracticeState("{not json"), null);
+	assert.equal(parsePracticeState("null"), null);
+	assert.equal(parsePracticeState("[]"), null);
+});
+
+test("a saved state of the wrong shape gives null", () => {
+	const broken = (change: object) =>
+		parsePracticeState(JSON.stringify({ ...SAVED, ...change }));
+	assert.equal(broken({ question: null }), null);
+	assert.equal(broken({ question: { form: "dūcam", readings: [] } }), null);
+	assert.equal(
+		broken({
+			question: {
+				form: "dūcam",
+				readings: [{ ...SAVED.question.readings[0], tense: "aorist" }],
+			},
+		}),
+		null,
+	);
+	assert.equal(broken({ answer: { mood: "optative", tense: null } }), null);
+	assert.equal(broken({ checked: "yes" }), null);
+	assert.equal(broken({ score: { correct: 6, total: 5 } }), null);
+	assert.equal(broken({ score: { correct: -1, total: 5 } }), null);
+});
+
+test("a checked answer has to be complete", () => {
+	const gap = { ...SAVED, answer: { mood: "indicative", tense: null } };
+	assert.equal(parsePracticeState(JSON.stringify(gap)), null);
 });

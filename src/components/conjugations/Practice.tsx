@@ -29,11 +29,11 @@ import {
 	type PracticeVerb,
 	type Question,
 	type Reading,
+	loadPracticeState,
+	NO_SCORE,
+	savePracticeState,
+	type Score,
 } from "./Practice.utils";
-
-type Score = { correct: number; total: number };
-
-const NO_SCORE: Score = { correct: 0, total: 0 };
 
 const PART_LABELS: Record<Part, string> = {
 	mood: "Mood",
@@ -83,7 +83,7 @@ function feedbackMessage(
 
 export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 	const pool = useMemo(() => buildPool(verbs), [verbs]);
-	// Drawn after mount, so the server and the browser do not pick different forms.
+	// Restored or drawn after mount, so the server and the browser do not pick different forms.
 	const [question, setQuestion] = useState<Question | null>(null);
 	const [answer, setAnswer] = useState<Answer>(EMPTY_ANSWER);
 	const [result, setResult] = useState<Grade | null>(null);
@@ -96,9 +96,24 @@ export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 	const announce = useAnnounce();
 	const missingId = useId();
 
+	// Pick up where the learner left off before following the dictionary link.
 	useEffect(() => {
-		setQuestion(drawQuestion(pool));
+		const saved = loadPracticeState();
+		if (!saved) {
+			setQuestion(drawQuestion(pool));
+			return;
+		}
+		setQuestion(saved.question);
+		setAnswer(saved.answer);
+		setResult(saved.checked ? grade(saved.question, saved.answer) : null);
+		setScore(saved.score);
 	}, [pool]);
+
+	// Nothing is saved until a question is on screen, so mount cannot wipe a saved state.
+	useEffect(() => {
+		if (!question) return;
+		savePracticeState({ question, answer, checked: result !== null, score });
+	}, [question, answer, result, score]);
 
 	useEffect(() => {
 		if (question && focusPrompt.current) {
@@ -196,9 +211,14 @@ export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 					className="mx-auto max-w-reading scroll-mt-8 space-y-4 rounded-2xl border border-parchment-200 bg-parchment-50 p-4 sm:space-y-8 sm:p-8"
 				>
 					<div className="flex flex-wrap items-center justify-between gap-4">
-						<p className="font-bold text-gold-600">
-							{score.correct} of {score.total} correct
-						</p>
+						{question ? (
+							<p className="font-bold text-gold-600">
+								{score.correct} of {score.total} correct
+							</p>
+						) : (
+							// Holds the button on the right until the score is known.
+							<span aria-hidden="true" />
+						)}
 						<Button type="button" variant="secondary" onClick={startOver}>
 							Start over
 						</Button>
