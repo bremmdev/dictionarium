@@ -12,6 +12,9 @@ import {
 	TENSE_LABELS,
 	TENSES,
 	type Tense,
+	VOICE_LABELS,
+	VOICES,
+	type Voice,
 } from "./Conjugations.utils";
 import { TenseLabel } from "./Labels";
 import {
@@ -38,20 +41,25 @@ import {
 const PART_LABELS: Record<Part, string> = {
 	mood: "Mood",
 	tense: "Tense",
+	voice: "Voice",
 };
 
 /** "pluperfect indicative active, 1st sg." — the person spelled out for a screen reader. */
 const analysis = (reading: Reading, spoken = false) =>
-	`${TENSE_LABELS[reading.tense].en} ${MOOD_LABELS[reading.mood].en} active, ${
+	`${TENSE_LABELS[reading.tense].en} ${MOOD_LABELS[reading.mood].en} ${VOICE_LABELS[reading.voice].en}, ${
 		spoken
 			? PERSON_LABELS[reading.person].full
 			: PERSON_LABELS[reading.person].short
 	}`;
 
-const englishFor = (part: Part, value: string) =>
+const labelsFor = (part: Part, value: string) =>
 	part === "mood"
-		? MOOD_LABELS[value as Mood].en
-		: TENSE_LABELS[value as Tense].en;
+		? MOOD_LABELS[value as Mood]
+		: part === "tense"
+			? TENSE_LABELS[value as Tense]
+			: VOICE_LABELS[value as Voice];
+
+const englishFor = (part: Part, value: string) => labelsFor(part, value).en;
 
 const joinParts = (parts: string[]) =>
 	parts.length < 2
@@ -263,6 +271,19 @@ export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 							onChange={(tense) => choose("tense", tense)}
 							renderLabel={(tense) => <TenseLabel tense={tense} />}
 						/>
+						<ChipGroup
+							legend="Voice"
+							name="voice"
+							options={VOICES}
+							value={answer.voice}
+							onChange={(voice) => choose("voice", voice)}
+							renderLabel={(voice) => (
+								<>
+									<span lang="la">{VOICE_LABELS[voice].la}</span>
+									<span className="sr-only">{` (${VOICE_LABELS[voice].en})`}</span>
+								</>
+							)}
+						/>
 
 						<div className="flex flex-wrap items-center gap-4">
 							<Button
@@ -335,8 +356,7 @@ function ChipGroup<T extends string>({
 
 /** The Latin name with its English, as the choices show them. */
 function ValueLabel({ part, value }: { part: Part; value: string }) {
-	const { la, en } =
-		part === "mood" ? MOOD_LABELS[value as Mood] : TENSE_LABELS[value as Tense];
+	const { la, en } = labelsFor(part, value);
 	return (
 		<>
 			<span lang="la">{la}</span> ({en})
@@ -401,7 +421,9 @@ function Feedback({
 				<LatinWord>{question.form}</LatinWord> is {analysis(reading)}, of{" "}
 				<LatinWord>{reading.lemma}</LatinWord>.
 				{result.others.map((other) => (
-					<span key={`${other.mood}-${other.tense}-${other.person}`}>
+					<span
+						key={`${other.mood}-${other.tense}-${other.voice}-${other.person}`}
+					>
 						{" "}
 						It can also be {analysis(other)}.
 					</span>

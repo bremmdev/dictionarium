@@ -57,8 +57,8 @@ const sequence = (...values: number[]) => {
 	return () => values[i++ % values.length];
 };
 
-test("the pool is five verbs, ten mood and tense pairs, six persons", () => {
-	assert.equal(POOL.cells.length, 300);
+test("the pool is five verbs, twenty mood, tense and voice triples, six persons", () => {
+	assert.equal(POOL.cells.length, 600);
 	assert.equal(new Set(POOL.cells.map((cell) => cell.lemma)).size, 5);
 });
 
@@ -67,9 +67,33 @@ test("the pool holds main forms only", () => {
 	assert.ok(forms.has("salūtāvērunt"));
 	assert.ok(!forms.has("salūtāvēre"));
 	assert.ok(!forms.has("salūtāstī"));
+	assert.ok(forms.has("salūtāris"));
+	assert.ok(!forms.has("salūtāre"));
 });
 
-test("a deponent has no active forms to ask about", () => {
+test("the perfect passives are the participle and a tense of sum", () => {
+	const cell = (form: string) => question(form).readings[0];
+	assert.deepEqual(cell("ductus sum"), {
+		mood: "indicative",
+		tense: "perfect",
+		voice: "passive",
+		person: "1sg",
+		lemma: "dūcō",
+		homonym: 1,
+	});
+	assert.equal(cell("monitī erant").tense, "pluperfect");
+	assert.equal(cell("audītus eris").tense, "futurePerfect");
+	assert.equal(cell("captī sīmus").mood, "subjunctive");
+	assert.equal(cell("salūtātus esset").tense, "pluperfect");
+});
+
+test("a verb without an active perfect gets no perfect passive", () => {
+	const { cells } = buildPool([verb("audeō, audēre, ausus sum", "2")]);
+	assert.ok(cells.some((cell) => cell.voice === "passive"));
+	assert.ok(!cells.some((cell) => cell.form.includes(" ")));
+});
+
+test("a deponent has no forms to ask about", () => {
 	const { forms } = verb("hortor, hortārī, hortātus sum", "1");
 	assert.ok(forms.every((form) => form === null));
 });
@@ -80,11 +104,12 @@ test("an impersonal verb is asked about in the 3rd singular only", () => {
 	assert.ok(cells.every((cell) => cell.person === "3sg"));
 });
 
-test("a form with one reading is right only on mood and tense together", () => {
+test("a form with one reading is right only on mood, tense and voice together", () => {
 	const q = question("salūtāveram");
 	const right: Answer = {
 		mood: "indicative",
 		tense: "pluperfect",
+		voice: "active",
 	};
 	assert.equal(grade(q, right).correct, true);
 
@@ -93,8 +118,17 @@ test("a form with one reading is right only on mood and tense together", () => {
 	assert.deepEqual(wrongTense.parts, {
 		mood: true,
 		tense: false,
+		voice: true,
 	});
 	assert.equal(wrongTense.reading.tense, "pluperfect");
+
+	const wrongVoice = grade(q, { ...right, voice: "passive" });
+	assert.equal(wrongVoice.correct, false);
+	assert.deepEqual(wrongVoice.parts, {
+		mood: true,
+		tense: true,
+		voice: false,
+	});
 });
 
 test("dūcam is right as future indicative and as present subjunctive", () => {
@@ -104,6 +138,7 @@ test("dūcam is right as future indicative and as present subjunctive", () => {
 	const future = grade(q, {
 		mood: "indicative",
 		tense: "future",
+		voice: "active",
 	});
 	assert.equal(future.correct, true);
 	assert.equal(future.others[0].mood, "subjunctive");
@@ -112,20 +147,37 @@ test("dūcam is right as future indicative and as present subjunctive", () => {
 	const present = grade(q, {
 		mood: "subjunctive",
 		tense: "present",
+		voice: "active",
 	});
 	assert.equal(present.correct, true);
 	assert.equal(present.others[0].tense, "future");
+});
+
+test("dūcar is right as future indicative passive and as present subjunctive passive", () => {
+	const q = question("dūcar");
+	assert.equal(q.readings.length, 2);
+	assert.equal(
+		grade(q, { mood: "indicative", tense: "future", voice: "passive" }).correct,
+		true,
+	);
+	assert.equal(
+		grade(q, { mood: "subjunctive", tense: "present", voice: "passive" })
+			.correct,
+		true,
+	);
 });
 
 test("-erit and -erint are right as future perfect and as perfect subjunctive", () => {
 	for (const form of ["salūtāverit", "dūxerit", "monuerint", "cēperint"]) {
 		const q = question(form);
 		assert.equal(
-			grade(q, { mood: "indicative", tense: "futurePerfect" }).correct,
+			grade(q, { mood: "indicative", tense: "futurePerfect", voice: "active" })
+				.correct,
 			true,
 		);
 		assert.equal(
-			grade(q, { mood: "subjunctive", tense: "perfect" }).correct,
+			grade(q, { mood: "subjunctive", tense: "perfect", voice: "active" })
+				.correct,
 			true,
 		);
 	}
@@ -140,6 +192,7 @@ test("a wrong answer is measured against the reading it comes closest to", () =>
 	const result = grade(question("dūcam"), {
 		mood: "subjunctive",
 		tense: "imperfect",
+		voice: "active",
 	});
 	assert.equal(result.correct, false);
 	assert.equal(result.reading.mood, "subjunctive");
@@ -147,32 +200,44 @@ test("a wrong answer is measured against the reading it comes closest to", () =>
 });
 
 test("missing parts are named in the order of the form", () => {
-	assert.deepEqual(missingParts(EMPTY_ANSWER), ["mood", "tense"]);
-	assert.deepEqual(missingParts({ mood: "indicative", tense: null }), [
-		"tense",
-	]);
+	assert.deepEqual(missingParts(EMPTY_ANSWER), ["mood", "tense", "voice"]);
+	assert.deepEqual(
+		missingParts({ mood: "indicative", tense: null, voice: "passive" }),
+		["tense"],
+	);
 });
 
 test("the subjunctive has no future", () => {
-	assert.equal(isImpossible({ mood: "subjunctive", tense: "future" }), true);
 	assert.equal(
-		isImpossible({ mood: "subjunctive", tense: "futurePerfect" }),
+		isImpossible({ ...EMPTY_ANSWER, mood: "subjunctive", tense: "future" }),
 		true,
 	);
-	assert.equal(isImpossible({ mood: "indicative", tense: "future" }), false);
+	assert.equal(
+		isImpossible({
+			mood: "subjunctive",
+			tense: "futurePerfect",
+			voice: "passive",
+		}),
+		true,
+	);
+	assert.equal(
+		isImpossible({ ...EMPTY_ANSWER, mood: "indicative", tense: "future" }),
+		false,
+	);
 	assert.equal(isImpossible({ ...EMPTY_ANSWER, tense: "future" }), false);
 });
 
-test("each mood and tense pair is drawn equally often", () => {
+test("each mood, tense and voice triple is drawn equally often", () => {
 	const counts = new Map<string, number>();
-	for (let i = 0; i < 10; i++) {
-		// 0.05, 0.15 … lands once in each tenth; the second number picks the cell.
-		const q = drawQuestion(POOL, null, sequence((i + 0.5) / 10, 0));
+	for (let i = 0; i < 20; i++) {
+		// 0.025, 0.075 … lands once in each twentieth; the second number picks the cell.
+		const q = drawQuestion(POOL, null, sequence((i + 0.5) / 20, 0));
 		assert.ok(q);
-		const { mood, tense } = q.readings[0];
-		counts.set(`${mood} ${tense}`, (counts.get(`${mood} ${tense}`) ?? 0) + 1);
+		const { mood, tense, voice } = q.readings[0];
+		const key = `${mood} ${tense} ${voice}`;
+		counts.set(key, (counts.get(key) ?? 0) + 1);
 	}
-	assert.equal(counts.size, 10);
+	assert.equal(counts.size, 20);
 });
 
 test("the same form is never drawn twice running", () => {
@@ -189,7 +254,7 @@ test("an empty pool draws nothing", () => {
 
 const SAVED: PracticeState = {
 	question: question("dūcam"),
-	answer: { mood: "indicative", tense: "future" },
+	answer: { mood: "indicative", tense: "future", voice: "active" },
 	checked: true,
 	score: { correct: 3, total: 5 },
 };
@@ -222,13 +287,26 @@ test("a saved state of the wrong shape gives null", () => {
 		}),
 		null,
 	);
-	assert.equal(broken({ answer: { mood: "optative", tense: null } }), null);
+	assert.equal(
+		broken({ answer: { mood: "optative", tense: null, voice: null } }),
+		null,
+	);
+	assert.equal(
+		broken({ answer: { mood: null, tense: null, voice: "middle" } }),
+		null,
+	);
+	// A v1 reading has no voice.
+	const { voice: _, ...v1Reading } = SAVED.question.readings[0];
+	assert.equal(
+		broken({ question: { form: "dūcam", readings: [v1Reading] } }),
+		null,
+	);
 	assert.equal(broken({ checked: "yes" }), null);
 	assert.equal(broken({ score: { correct: 6, total: 5 } }), null);
 	assert.equal(broken({ score: { correct: -1, total: 5 } }), null);
 });
 
 test("a checked answer has to be complete", () => {
-	const gap = { ...SAVED, answer: { mood: "indicative", tense: null } };
+	const gap = { ...SAVED, answer: { ...SAVED.answer, voice: null } };
 	assert.equal(parsePracticeState(JSON.stringify(gap)), null);
 });

@@ -1,5 +1,7 @@
 // Data and logic for /grammar/conjugations/practice — no JSX, so the tests can import it.
 
+import { IRREGULAR_VERBS } from "#/components/irregular-verbs/IrregularVerbs.utils";
+import { PERFECT_PASSIVE_AUXILIARY } from "#/utils/inflection/endings";
 import type { Cell as GeneratedCell } from "#/utils/inflection/types";
 import {
 	MOOD_TENSES,
@@ -8,19 +10,47 @@ import {
 	type Person,
 	TENSES,
 	type Tense,
+	type TenseForms,
+	VOICES,
+	type Voice,
 } from "./Conjugations.utils";
 
 export const PRACTICE_MOODS = ["indicative", "subjunctive"] as const;
 
-/** The ten mood and tense pairs. */
-const PAIRS = PRACTICE_MOODS.flatMap((mood) =>
-	MOOD_TENSES[mood].map((tense) => ({ mood, tense })),
+/** The twenty mood, tense and voice triples. */
+const TRIPLES = PRACTICE_MOODS.flatMap((mood) =>
+	MOOD_TENSES[mood].flatMap((tense) =>
+		VOICES.map((voice) => ({ mood, tense, voice })),
+	),
 );
 
 /** Every cell the practice asks about, in a fixed order, so a verb's forms travel as a bare list. */
-const SLOTS = PAIRS.flatMap(({ mood, tense }) =>
-	PERSONS.map((person) => ({ mood, tense, person })),
+const SLOTS = TRIPLES.flatMap(({ mood, tense, voice }) =>
+	PERSONS.map((person) => ({ mood, tense, voice, person })),
 );
+
+const slotKey = (slot: {
+	mood: Mood;
+	tense: Tense;
+	voice: Voice;
+	person: Person;
+}) => `${slot.mood} ${slot.tense} ${slot.voice} ${slot.person}`;
+
+/** The participle and a tense of sum: ductus erat, ductī essent. */
+function perfectPassive(
+	{ mood, tense, person }: { mood: Mood; tense: Tense; person: Person },
+	participle: Record<"singular" | "plural", string>,
+): string | null {
+	const auxiliary = (
+		PERFECT_PASSIVE_AUXILIARY[mood] as Partial<Record<Tense, Tense>>
+	)[tense];
+	if (!auxiliary) return null;
+	const sum: Partial<Record<Tense, TenseForms>> | undefined =
+		IRREGULAR_VERBS.find(({ id }) => id === "sum")?.[mood]?.active;
+	const form = sum?.[auxiliary]?.[person].form;
+	if (!form) return null;
+	return `${participle[person.endsWith("pl") ? "plural" : "singular"]} ${form}`;
+}
 
 /** One verb of the pool: its forms in SLOTS order, null where it has none. */
 export type PracticeVerb = {
@@ -29,27 +59,58 @@ export type PracticeVerb = {
 	forms: Array<string | null>;
 };
 
-/** The active indicative and subjunctive main forms of a generated paradigm, in SLOTS order. */
+/** A paradigm's indicative and subjunctive main forms, in SLOTS order; the two-word perfect passives are built here. */
 export function practiceForms(
 	cells: ReadonlyArray<GeneratedCell>,
 ): Array<string | null> {
 	const found = new Map<string, string>();
+	const participle: { singular?: string; plural?: string } = {};
 	for (const { form, analysis, variant } of cells) {
-		if (variant || analysis.kind !== "finite") continue;
-		if (analysis.voice !== "active" || analysis.deponent) continue;
-		const key = `${analysis.mood} ${analysis.tense} ${analysis.person}`;
-		if (!found.has(key)) found.set(key, form);
+		if (variant) continue;
+		if (
+			analysis.kind === "case" &&
+			analysis.of === "perfectParticiple" &&
+			analysis.case === "nominative" &&
+			analysis.gender === "m"
+		) {
+			participle[analysis.number] ??= form;
+		}
+		if (analysis.kind !== "finite" || analysis.deponent) continue;
+		if (!found.has(slotKey(analysis))) found.set(slotKey(analysis), form);
 	}
-	return SLOTS.map(
-		({ mood, tense, person }) =>
-			found.get(`${mood} ${tense} ${person}`) ?? null,
-	);
+	// Only a verb with an active perfect and a passive present has a perfect passive: not audeō, ausus sum.
+	const hasPerfectPassive =
+		found.has(
+			slotKey({
+				mood: "indicative",
+				tense: "perfect",
+				voice: "active",
+				person: "3sg",
+			}),
+		) &&
+		found.has(
+			slotKey({
+				mood: "indicative",
+				tense: "present",
+				voice: "passive",
+				person: "3sg",
+			}),
+		);
+	const { singular, plural } = participle;
+	return SLOTS.map((slot) => {
+		const form = found.get(slotKey(slot));
+		if (form) return form;
+		if (slot.voice !== "passive" || !singular || !plural || !hasPerfectPassive)
+			return null;
+		return perfectPassive(slot, { singular, plural });
+	});
 }
 
-/** One cell of a paradigm: which form a verb takes for this mood, tense and person. */
+/** One cell of a paradigm: which form a verb takes for this mood, tense, voice and person. */
 export type Reading = {
 	mood: Mood;
 	tense: Tense;
+	voice: Voice;
 	person: Person;
 	lemma: string;
 	homonym: number;
@@ -61,13 +122,14 @@ export type Question = {
 	readings: Reading[];
 };
 
-/** What the learner names: mood and tense. The person is shown in the feedback, not asked. */
+/** What the learner names: mood, tense and voice. The person is shown in the feedback, not asked. */
 export type Answer = {
 	mood: Mood | null;
 	tense: Tense | null;
+	voice: Voice | null;
 };
 
-export const EMPTY_ANSWER: Answer = { mood: null, tense: null };
+export const EMPTY_ANSWER: Answer = { mood: null, tense: null, voice: null };
 
 export type Cell = Reading & { form: string };
 
@@ -94,7 +156,7 @@ const pick = <T>(items: ReadonlyArray<T>, random: () => number): T =>
 	items[Math.floor(random() * items.length)];
 
 /**
- * A mood and tense pair first, then a cell within it, so the indicative's two
+ * A mood, tense and voice first, then a cell within it, so the indicative's two
  * extra tenses do not tip the draw towards it. Never the same form twice running.
  * null for an empty pool.
  */
@@ -105,24 +167,22 @@ export function drawQuestion(
 ): Question | null {
 	// A pool of one form has to repeat it.
 	const avoid = pool.readingsByForm.size > 1 ? previousForm : null;
-	const pairs = PAIRS.filter(({ mood, tense }) =>
-		pool.cells.some(
-			(cell) =>
-				cell.mood === mood && cell.tense === tense && cell.form !== avoid,
-		),
-	);
-	if (pairs.length === 0) return null;
-	const { mood, tense } = pick(pairs, random);
-	const cells = pool.cells.filter(
-		(cell) => cell.mood === mood && cell.tense === tense && cell.form !== avoid,
-	);
+	const inTriple =
+		(triple: { mood: Mood; tense: Tense; voice: Voice }) => (cell: Cell) =>
+			cell.mood === triple.mood &&
+			cell.tense === triple.tense &&
+			cell.voice === triple.voice &&
+			cell.form !== avoid;
+	const triples = TRIPLES.filter((triple) => pool.cells.some(inTriple(triple)));
+	if (triples.length === 0) return null;
+	const cells = pool.cells.filter(inTriple(pick(triples, random)));
 	const { form } = pick(cells, random);
 	return { form, readings: pool.readingsByForm.get(form) ?? [] };
 }
 
 export type Part = keyof Answer;
 
-export const PARTS: Part[] = ["mood", "tense"];
+export const PARTS: Part[] = ["mood", "tense", "voice"];
 
 export function missingParts(answer: Answer): Part[] {
 	return PARTS.filter((part) => answer[part] === null);
@@ -141,6 +201,7 @@ export type Grade = {
 const partsMatching = (answer: Answer, reading: Reading) => ({
 	mood: answer.mood === reading.mood,
 	tense: answer.tense === reading.tense,
+	voice: answer.voice === reading.voice,
 });
 
 const score = (parts: Record<Part, boolean>) =>
@@ -190,7 +251,7 @@ export type PracticeState = {
 };
 
 // Bump the version when PracticeState changes shape, so old sessions are dropped.
-const STORAGE_KEY = "conjugation-practice:v1";
+const STORAGE_KEY = "conjugation-practice:v2";
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null;
@@ -205,6 +266,7 @@ const isReading = (value: unknown): value is Reading =>
 	isObject(value) &&
 	isOneOf(PRACTICE_MOODS, value.mood) &&
 	isOneOf(TENSES, value.tense) &&
+	isOneOf(VOICES, value.voice) &&
 	isOneOf(PERSONS, value.person) &&
 	typeof value.lemma === "string" &&
 	isCount(value.homonym);
@@ -219,7 +281,8 @@ const isQuestion = (value: unknown): value is Question =>
 const isAnswer = (value: unknown): value is Answer =>
 	isObject(value) &&
 	(value.mood === null || isOneOf(PRACTICE_MOODS, value.mood)) &&
-	(value.tense === null || isOneOf(TENSES, value.tense));
+	(value.tense === null || isOneOf(TENSES, value.tense)) &&
+	(value.voice === null || isOneOf(VOICES, value.voice));
 
 const isScore = (value: unknown): value is Score =>
 	isObject(value) &&

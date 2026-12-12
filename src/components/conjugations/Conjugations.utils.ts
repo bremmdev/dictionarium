@@ -70,7 +70,13 @@ export const MOOD_LABELS: Record<Mood, { la: string; en: string }> = {
 	indicative: { la: "Indicātīvus", en: "indicative" },
 	subjunctive: { la: "Coniūnctīvus", en: "subjunctive" },
 };
-export type Voice = "active" | "passive";
+export const VOICES = ["active", "passive"] as const;
+export type Voice = (typeof VOICES)[number];
+
+export const VOICE_LABELS: Record<Voice, { la: string; en: string }> = {
+	active: { la: "Āctīvum", en: "active" },
+	passive: { la: "Passīvum", en: "passive" },
+};
 type MoodTense<M extends Mood> = (typeof MOOD_TENSES)[M][number];
 
 /** One cell; `alt` is a genuine second form in the same slot. */

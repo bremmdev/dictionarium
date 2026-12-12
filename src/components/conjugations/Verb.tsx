@@ -6,6 +6,7 @@ import {
 	type Mood,
 	SYSTEMS,
 	type VerbParadigm,
+	VOICE_LABELS,
 	type Voice,
 } from "./Conjugations.utils";
 import { Cetera } from "./Cetera";
@@ -36,11 +37,6 @@ const PANELS: Panel[] = [
 
 const SYSTEMS_IN_ORDER: System[] = ["present", "perfect"];
 
-const VOICE_LABELS: Record<Voice, { la: string; en: string }> = {
-	active: { la: "āctīvum", en: "active" },
-	passive: { la: "passīvum", en: "passive" },
-};
-
 type Tab = { id: string; la: string; en: string; content: React.ReactNode };
 
 /**
@@ -53,7 +49,7 @@ export function Verb({ verb, notes, headingAs = "h4" }: VerbProps) {
 		({ mood, voice }) => Object.keys(verb[mood]?.[voice] ?? {}).length > 0,
 	).map(({ mood, voice }) => ({
 		id: `${mood}-${voice}`,
-		la: `${MOOD_LABELS[mood].la} ${VOICE_LABELS[voice].la}`,
+		la: `${MOOD_LABELS[mood].la} ${VOICE_LABELS[voice].la.toLowerCase()}`,
 		en: `${MOOD_LABELS[mood].en} ${VOICE_LABELS[voice].en}`,
 		content: (
 			<MoodTables
