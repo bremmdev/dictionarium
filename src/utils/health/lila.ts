@@ -1,6 +1,7 @@
 /**
- * Where LiLa files a word differently from us: a second opinion, not an error.
- * Pure, over the LASLA rows src/server/frequency.ts holds. See vault/health.md.
+ * Where LiLa files a word differently from us, or LASLA uses its passive
+ * differently: a second opinion, not an error. Pure, over the LASLA rows
+ * src/server/frequency.ts holds. See vault/health.md.
  */
 import type { Entry } from "#/db/schema";
 import {
@@ -13,14 +14,14 @@ import {
 } from "#/utils/entries/frequency";
 import type { EntryRef } from "#/utils/entries/links";
 
-export const FIELDS = ["class", "gender"] as const;
+export const FIELDS = ["class", "gender", "passive"] as const;
 export type Field = (typeof FIELDS)[number];
 
 export function isField(value: unknown): value is Field {
 	return (FIELDS as ReadonlyArray<unknown>).includes(value);
 }
 
-/** ours is our column's value, theirs LiLa's code: "3" and "v6", or "m" and "f". */
+/** ours is our column's value, theirs LiLa's code: "3" and "v6", or "m" and "f"; for the passive, both are a PASSIVES value. */
 export type Disagreement = {
 	entry: EntryRef;
 	where: string;
@@ -39,6 +40,7 @@ type Filed = Pick<
 	| "declension"
 	| "conjugation"
 	| "gender"
+	| "passive"
 >;
 
 /** LiLa's adjective classes: n6 is bonus, n7 is fortis. */
@@ -117,6 +119,73 @@ function candidatesFor(entry: Filed, lexemes: ReadonlyArray<Lexeme>) {
 	);
 }
 
+/** Fewer passives than this, all 3rd singular, could be chance: habeō's are 72% 3rd singular. */
+export const IMPERSONAL_MIN = 4;
+/** Used this often in the active with no passive at all is a passive nobody uses. */
+export const UNUSED_MIN = 50;
+
+/**
+ * How LASLA uses the word in the passive, from its finite forms: null where it
+ * cannot say. A deponent has no active forms, and its passive ones are active in
+ * meaning, so it gets no opinion.
+ */
+export function laslaPassive(candidates: ReadonlyArray<Lexeme>) {
+	let [active, thirdSingular, other] = [0, 0, 0];
+	for (const { voices } of candidates) {
+		if (!voices) continue;
+		active += voices[0];
+		thirdSingular += voices[1];
+		other += voices[2];
+	}
+	if (active === 0) return null;
+	const passives = thirdSingular + other;
+	if (other > 0) return { passive: "personal", active, passives } as const;
+	if (thirdSingular >= IMPERSONAL_MIN)
+		return { passive: "impersonal", active, passives } as const;
+	if (passives === 0 && active >= UNUSED_MIN)
+		return { passive: "none", active, passives } as const;
+	return null;
+}
+
+function passiveMessage(
+	ours: string,
+	lasla: NonNullable<ReturnType<typeof laslaPassive>>,
+) {
+	const { passive, active, passives } = lasla;
+	const filed = `you file it as ${ours}.`;
+	if (passive === "none") {
+		return `LASLA has ${active} active forms of it and no passive; ${filed}`;
+	}
+	if (passive === "impersonal") {
+		return `LASLA has ${passives} passive forms of it, all 3rd singular (as venītur); ${filed}`;
+	}
+	const forms = passives === 1 ? "passive form" : "passive forms";
+	return `LASLA has ${passives} ${forms} of it, not all 3rd singular (as dūcimur); ${filed}`;
+}
+
+/**
+ * LASLA's use against our filing. Only a contradiction is flagged: an impersonal
+ * passive is rare enough that LASLA lacking one says nothing.
+ */
+function passiveDisagreement(
+	entry: Filed,
+	classed: ReadonlyArray<Lexeme>,
+): Disagreement | null {
+	const ours = entry.passive;
+	if (ours === null) return null;
+	const lasla = laslaPassive(classed);
+	if (lasla === null || lasla.passive === ours) return null;
+	if (ours === "impersonal" && lasla.passive === "none") return null;
+	return {
+		entry: { id: entry.id, lemma: entry.lemma, homonym: entry.homonym },
+		where: `${entry.lemma} (${entry.partOfSpeech})`,
+		field: "passive",
+		ours,
+		theirs: lasla.passive,
+		message: passiveMessage(ours, lasla),
+	};
+}
+
 /**
  * Flagged only when none of the candidates agrees: volō "want" and volō "fly"
  * each match one of LiLa's two uolo. Gender is asked among the ones that
@@ -148,6 +217,11 @@ export function disagreements(
 				message: `LiLa files it as ${lilaClassName(entry, theirs)}; you file it as ${ourClassName(entry, ours)}.`,
 			},
 		];
+	}
+
+	if (entry.partOfSpeech === "verb") {
+		const passive = passiveDisagreement(entry, classed);
+		return passive ? [passive] : [];
 	}
 
 	if (entry.partOfSpeech !== "noun" || !entry.gender) return [];

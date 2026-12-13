@@ -18,7 +18,11 @@ import {
 import { paradigm } from "#/utils/inflection/paradigm";
 import type { Filing } from "#/utils/inflection/types";
 
-const verb = (principalParts: string, conjugation: string): PracticeVerb => {
+const verb = (
+	principalParts: string,
+	conjugation: string,
+	passive = "personal",
+): PracticeVerb => {
 	const filing: Filing = {
 		lemma: principalParts.split(", ")[0],
 		partOfSpeech: "verb",
@@ -28,6 +32,7 @@ const verb = (principalParts: string, conjugation: string): PracticeVerb => {
 		declension: null,
 		terminations: null,
 		stemClass: null,
+		passive,
 	};
 	return {
 		lemma: filing.lemma,
@@ -91,6 +96,28 @@ test("a verb without an active perfect gets no perfect passive", () => {
 	const { cells } = buildPool([verb("audeō, audēre, ausus sum", "2")]);
 	assert.ok(cells.some((cell) => cell.voice === "passive"));
 	assert.ok(!cells.some((cell) => cell.form.includes(" ")));
+});
+
+test("an impersonal passive is asked in the 3rd singular, with the neuter participle", () => {
+	const { cells } = buildPool([
+		verb("veniō, venīre, vēnī, ventum", "4", "impersonal"),
+	]);
+	const passives = cells.filter((cell) => cell.voice === "passive");
+	assert.ok(passives.every((cell) => cell.person === "3sg"));
+	const forms = new Set(passives.map((cell) => cell.form));
+	for (const form of ["venītur", "veniētur", "ventum est", "ventum esset"]) {
+		assert.ok(forms.has(form), form);
+	}
+	assert.ok(!forms.has("venior"));
+	assert.ok(!forms.has("ventus est"));
+	// The active keeps every person.
+	assert.ok(cells.some((cell) => cell.form === "venīmus"));
+});
+
+test("a verb filed with no passive is asked about in the active only", () => {
+	const { cells } = buildPool([verb("audeō, audēre, ausus sum", "2", "none")]);
+	assert.ok(cells.length > 0);
+	assert.ok(cells.every((cell) => cell.voice === "active"));
 });
 
 test("a deponent has no forms to ask about", () => {

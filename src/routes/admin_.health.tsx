@@ -47,7 +47,7 @@ const ABOUT: Record<CheckId, string> = {
 	senses:
 		"Every word has at least one meaning, numbered 1, 2, 3… with none left blank.",
 	inflection:
-		"Words that inflect give their declension or conjugation and their principal parts; words that don't leave those fields empty.",
+		"Words that inflect give their declension or conjugation and their principal parts, and regular verbs how they use the passive; words that don't leave those fields empty.",
 	governs:
 		"Every preposition names the case it takes, and its meanings agree with it.",
 };
@@ -171,17 +171,21 @@ function SecondOpinions({
 				<PanelHeading la="Alia sententia" en="a second opinion" />
 			</div>
 			<p className="text-ink-600 text-sm italic">
-				Where LiLa files a word under another class or gender.
+				Where LiLa files a word under another class or gender, or LASLA uses a
+				verb's passive differently.
 			</p>
 			<p className="text-ink-600 text-sm">
-				LiLa is the lexicon behind the frequency badges. These are not errors:
-				LiLa files <i lang="la">ferō</i> as irregular, this dictionary as 3rd
-				conjugation, and both are defensible. Mark one fine as filed and it
-				stays hidden until the word or LiLa changes.
+				LiLa is the lexicon behind the frequency badges, and LASLA the corpus
+				they count. These are not errors: LiLa files <i lang="la">ferō</i> as
+				irregular, this dictionary as 3rd conjugation, and both are defensible.
+				Mark one fine as filed and it stays hidden until the word or the data
+				changes.
 			</p>
 
 			{open.length === 0 ? (
-				<p className="text-ink-600 italic">LiLa agrees with every word.</p>
+				<p className="text-ink-600 italic">
+					LiLa and LASLA agree with every word.
+				</p>
 			) : (
 				<ul className="divide-y divide-parchment-200 border-parchment-200 border-y">
 					{open.map((d) => (

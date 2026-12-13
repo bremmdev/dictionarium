@@ -26,6 +26,7 @@ npx tsx scripts/build-frequency.ts path/to/LASLA/conllup
 
 - **Counts are LASLA's.** One row per LiLa lemma, ranked by how many tokens are linked to it. Names, punctuation and unanalysed tokens are left out.
 - **Headword, vowel lengths and gender are LiLa's.** LASLA's own lemma column does not separate _nam_ from the _-nam_ of _quisnam_. Its gender column has _soror_ as masculine. LiLa's record of the lemma gets both right, and it marks vowel length exactly where homographs need it: _mălum_ "evil" and _mālum_ "apple". The script asks LiLa's SPARQL endpoint once and caches the answers next to the corpus, as `lila-lemmas.json`.
+- **Voices are counted for verbs.** A word with finite verb forms has an eighth column, `voices`: how many of its finite forms are active, passive 3rd singular, or passive in any other person, as LASLA tags them. *veniō* is `[2333, 17, 0]`. The badges don't read it. The passive second opinion on /admin/health does ([health.md](./health.md#the-passive-what-lasla-uses)). Added 2026-12-13 by rebuilding from the same LASLA files: every other column came out identical, and the file grew by 33 kB.
 
 Rebuild only when LASLA publishes new files.
 

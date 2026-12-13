@@ -33,6 +33,8 @@ export const entries = sqliteTable(
 		// 3rd-declension nouns and adjectives: 'consonant' | 'i-stem'. Same NULL rule.
 		stemClass: text("stem_class"),
 		conjugation: text("conjugation"), // verbs: '1'..'4' | 'irregular'
+		// regular verbs: 'personal' | 'impersonal' | 'none'. Same NULL rule.
+		passive: text("passive"),
 		// prepositions: the case or cases it takes, e.g. "accusative,ablative".
 		// NULL for every other part of speech — see hasGoverns.
 		governs: text("governs"),
@@ -120,7 +122,7 @@ export const acceptedDisagreements = sqliteTable(
 		entryId: integer("entry_id")
 			.notNull()
 			.references(() => entries.id, { onDelete: "cascade" }),
-		field: text("field").notNull(), // 'class' | 'gender'
+		field: text("field").notNull(), // 'class' | 'gender' | 'passive'
 		ours: text("ours").notNull(),
 		theirs: text("theirs").notNull(),
 		createdAt: integer("created_at").notNull().$defaultFn(nowSeconds),

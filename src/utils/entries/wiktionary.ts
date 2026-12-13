@@ -26,6 +26,7 @@ import {
 	GENDERS,
 	GOVERNED_CASES,
 	hasGoverns,
+	hasPassive,
 	hasPrincipalParts,
 	hasStemClass,
 	hasTerminations,
@@ -34,8 +35,10 @@ import {
 	isDeclensionFor,
 	isGender,
 	isPartOfSpeech,
+	isPassive,
 	isStemClass,
 	isTerminations,
+	PASSIVES,
 	readCases,
 	STEM_CLASSES,
 	senseGoverns,
@@ -69,6 +72,8 @@ export type WiktionaryRow = {
 	terminations?: string;
 	stemClass?: string;
 	conjugation?: string;
+	/** Regular verbs only: 'personal' | 'impersonal' | 'none'. */
+	passive?: string;
 	/** Prepositions only: the cases the headword line lists, canonical. */
 	governs?: string;
 	notes?: string;
@@ -757,14 +762,36 @@ function readConjugation(grammar: string) {
 }
 
 /**
+ * How a regular verb is used in the passive. Wiktionary marks only the
+ * exceptions, so silence reads as personal, even for currō; the LASLA second
+ * opinion on /admin/health catches those.
+ */
+function readPassive(grammar: string, conjugation: string | undefined) {
+	if (!hasPassive("verb", conjugation ?? "")) return undefined;
+	// semi-deponent and "optionally semi-deponent" (audeō) included.
+	if (/\b(?:deponent|no passive)\b/.test(grammar)) return "none";
+	if (
+		/\b(?:impersonal|third[- ]person[- ]only) in the passive\b/.test(grammar)
+	) {
+		return "impersonal";
+	}
+	// licet, pluit: impersonal throughout, with no passive at all.
+	if (/\bimpersonal\b/.test(grammar)) return "none";
+	return "personal";
+}
+
+/** What the passive column says, which a note must not say again. */
+const PASSIVE_NOTES = new Set(["impersonal in the passive", "no passive"]);
+
+/**
  * Everything Wiktionary says about the word that the columns have nowhere to
  * put — deponency, indeclinability, that tenus follows its noun.
  *
  * The case a preposition governs used to be written here, as "takes the
  * ablative". It has a column now, and a note saying the same thing would be a
- * second copy free to disagree with it.
+ * second copy free to disagree with it. So has a regular verb's passive.
  */
-function readNotes(candidate: Candidate) {
+function readNotes(candidate: Candidate, passive: string | undefined) {
 	const flags = new Set<string>();
 
 	// Longest alternative first: "semi-deponent" must not be read as "deponent".
@@ -774,6 +801,7 @@ function readNotes(candidate: Candidate) {
 		if (match[1] === "indeclinable" && !INDECLINABLE.test(candidate.grammar)) {
 			continue;
 		}
+		if (passive !== undefined && PASSIVE_NOTES.has(match[1])) continue;
 		flags.add(match[1]);
 	}
 
@@ -1119,6 +1147,11 @@ function toRow(
 		["adjective", "numeral", "pronoun"].includes(candidate.partOfSpeech);
 
 	const { governs, senses } = readGovernance(candidate, warn);
+	const conjugation =
+		candidate.partOfSpeech === "verb"
+			? readConjugation(candidate.grammar)
+			: undefined;
+	const passive = readPassive(candidate.grammar, conjugation);
 
 	return {
 		lemma: candidate.headword.normalize("NFC"),
@@ -1140,12 +1173,10 @@ function toRow(
 			isNoun || candidate.partOfSpeech === "adjective"
 				? readStemClass(candidate)
 				: undefined,
-		conjugation:
-			candidate.partOfSpeech === "verb"
-				? readConjugation(candidate.grammar)
-				: undefined,
+		conjugation,
+		passive,
 		governs,
-		notes: readNotes(candidate),
+		notes: readNotes(candidate, passive),
 		senses,
 	};
 }
@@ -1361,6 +1392,7 @@ function toDraft(row: WiktionaryRow, warn: (message: string) => void) {
 		terminations: row.terminations ?? "",
 		stemClass: row.stemClass ?? "",
 		conjugation: row.conjugation ?? "",
+		passive: row.passive ?? "",
 	};
 
 	const draft: DraftFields = {
@@ -1376,6 +1408,7 @@ function toDraft(row: WiktionaryRow, warn: (message: string) => void) {
 		terminations: isTerminations(read.terminations) ? read.terminations : "",
 		stemClass: isStemClass(read.stemClass) ? read.stemClass : "",
 		conjugation: isConjugation(read.conjugation) ? read.conjugation : "",
+		passive: isPassive(read.passive) ? read.passive : "",
 		// Already filtered to the vocabulary, and warned about, in lookupEntry.
 		governs: row.governs ?? "",
 		notes: row.notes ?? "",
@@ -1390,6 +1423,7 @@ function toDraft(row: WiktionaryRow, warn: (message: string) => void) {
 		["terminations", TERMINATIONS],
 		["stemClass", STEM_CLASSES],
 		["conjugation", CONJUGATIONS],
+		["passive", PASSIVES],
 	] as const) {
 		if (read[field] !== "" && draft[field] === "") {
 			warn(

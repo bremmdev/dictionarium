@@ -5,8 +5,13 @@
  */
 import type { Entry } from "#/db/schema";
 
-/** One LASLA word as the JSON stores it: see its `columns`. */
-export type LaslaRow = [string, string, string, string, string, number, number];
+/** Finite forms: active, passive 3rd singular, passive in any other person. */
+export type Voices = [number, number, number];
+
+/** One LASLA word as the JSON stores it: see its `columns`. Voices only where it has finite forms. */
+export type LaslaRow =
+	| [string, string, string, string, string, number, number]
+	| [string, string, string, string, string, number, number, Voices];
 
 export type Lexeme = {
 	lemma: string;
@@ -17,6 +22,7 @@ export type Lexeme = {
 	gender: string;
 	count: number;
 	rank: number;
+	voices?: Voices;
 };
 
 export const BANDS = [
@@ -72,8 +78,18 @@ export function toLexeme([
 	gender,
 	count,
 	rank,
+	voices,
 ]: LaslaRow): Lexeme {
-	return { lemma, prosody, upos, flcat, gender, count, rank };
+	return {
+		lemma,
+		prosody,
+		upos,
+		flcat,
+		gender,
+		count,
+		rank,
+		...(voices ? { voices } : {}),
+	};
 }
 
 export function bandFor(rank: number): Band {

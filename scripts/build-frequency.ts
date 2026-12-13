@@ -2,8 +2,9 @@
  * Builds data/lasla-frequency.json from the LASLA corpus: one row per word
  * (a LiLa lemma), with how often it occurs and its rank. The counts are
  * LASLA's; the headword, vowel lengths and gender come from LiLa's record of
- * the lemma each token is linked to. Run again only when LASLA publishes new
- * files. See vault/frequency.md.
+ * the lemma each token is linked to. A verb also gets its finite forms counted
+ * by voice, for the passive second opinion on /admin/health. Run again only
+ * when LASLA publishes new files. See vault/frequency.md.
  *
  *   git clone --depth 1 https://github.com/CIRCSE/LASLA
  *   npx tsx scripts/build-frequency.ts path/to/LASLA/conllup
@@ -34,7 +35,15 @@ const GENDERS: Record<string, string> = {
 };
 
 type Tally = Map<string, number>;
-type Word = { count: number; lemma: Tally; upos: Tally; flcat: Tally };
+/** Finite forms only: active, passive 3rd singular, passive in any other person. */
+type Voices = [number, number, number];
+type Word = {
+	count: number;
+	lemma: Tally;
+	upos: Tally;
+	flcat: Tally;
+	voices: Voices;
+};
 type LilaLemma = { label: string; prosody: string; flcat: string; gender: string };
 
 function bump(tally: Tally, key: string, by = 1) {
@@ -53,6 +62,17 @@ function top(tally: Tally) {
 	return best;
 }
 
+/** Which of the three counts a finite verb form adds to, or null. */
+function voiceSlot(feats: string) {
+	if (!feats.includes("VerbForm=Fin")) return null;
+	if (!feats.includes("Voice=Pass")) return 0;
+	return feats.includes("Person=3") && feats.includes("Number=Sing") ? 1 : 2;
+}
+
+function addVoices(into: Voices, from: Voices) {
+	for (let i = 0; i < 3; i++) into[i] += from[i];
+}
+
 /** LASLA and LiLa write u for v and i for j: nouus, iacio. */
 function plain(lemma: string) {
 	return lemma.toLowerCase().replaceAll("v", "u").replaceAll("j", "i");
@@ -61,6 +81,7 @@ function plain(lemma: string) {
 const byId = new Map<string, Word>();
 // Tokens LASLA never linked to LiLa, by lemma|upos|flcat, handed to a linked word afterwards.
 const unlinked: Tally = new Map();
+const unlinkedVoices = new Map<string, Voices>();
 let tokens = 0;
 
 const files = fs.readdirSync(dir).filter((f) => f.endsWith(".conllup"));
@@ -78,9 +99,16 @@ for (const file of files) {
 		const id = cols[13] ?? "";
 		if (SKIPPED.has(upos) || !/^[a-z]+$/.test(lemma)) continue;
 		tokens++;
+		const slot = voiceSlot(cols[5] ?? "");
 
 		if (!id.startsWith("lila")) {
-			bump(unlinked, `${lemma}|${upos}|${flcat}`);
+			const key = `${lemma}|${upos}|${flcat}`;
+			bump(unlinked, key);
+			if (slot !== null) {
+				const voices = unlinkedVoices.get(key) ?? [0, 0, 0];
+				voices[slot]++;
+				unlinkedVoices.set(key, voices);
+			}
 			continue;
 		}
 		const word = byId.get(id) ?? {
@@ -88,9 +116,11 @@ for (const file of files) {
 			lemma: new Map(),
 			upos: new Map(),
 			flcat: new Map(),
+			voices: [0, 0, 0],
 		};
 		byId.set(id, word);
 		word.count++;
+		if (slot !== null) word.voices[slot]++;
 		bump(word.lemma, lemma);
 		bump(word.upos, upos);
 		bump(word.flcat, flcat);
@@ -107,8 +137,10 @@ for (const word of byId.values()) {
 let orphaned = 0;
 for (const [key, n] of unlinked) {
 	const word = linkedBy.get(key);
-	if (word) word.count += n;
-	else orphaned += n;
+	if (word) {
+		word.count += n;
+		addVoices(word.voices, unlinkedVoices.get(key) ?? [0, 0, 0]);
+	} else orphaned += n;
 }
 
 const lila: Record<string, LilaLemma> = fs.existsSync(CACHE)
@@ -164,6 +196,7 @@ const rows = [...byId].map(([id, word]) => {
 		flcat: known?.flcat || top(word.flcat),
 		gender: known?.gender ?? "",
 		count: word.count,
+		voices: word.voices,
 	};
 });
 rows.sort((a, b) => b.count - a.count || a.lemma.localeCompare(b.lemma));
@@ -172,8 +205,10 @@ rows.sort((a, b) => b.count - a.count || a.lemma.localeCompare(b.lemma));
 let rank = 0;
 const lexemes = rows.map((row, i) => {
 	if (i === 0 || rows[i - 1].count !== row.count) rank = i + 1;
-	const { lemma, prosody, upos, flcat, gender, count } = row;
-	return [lemma, prosody, upos, flcat, gender, count, rank];
+	const { lemma, prosody, upos, flcat, gender, count, voices } = row;
+	const base = [lemma, prosody, upos, flcat, gender, count, rank];
+	// Only a word with finite verb forms carries the voice counts.
+	return voices.some((n) => n > 0) ? [...base, voices] : base;
 });
 
 const out = path.resolve("data/lasla-frequency.json");
@@ -185,7 +220,16 @@ fs.writeFileSync(
 			"LASLA, Laboratoire d'Analyse Statistique des Langues Anciennes (Université de Liège), as linked to the LiLa LemmaBank: github.com/CIRCSE/LASLA",
 		license: "CC BY-NC-SA 4.0",
 		tokens,
-		columns: ["lemma", "prosody", "upos", "flcat", "gender", "count", "rank"],
+		columns: [
+			"lemma",
+			"prosody",
+			"upos",
+			"flcat",
+			"gender",
+			"count",
+			"rank",
+			"voices",
+		],
 		lexemes,
 	})}\n`,
 );

@@ -64,16 +64,18 @@ export function practiceForms(
 	cells: ReadonlyArray<GeneratedCell>,
 ): Array<string | null> {
 	const found = new Map<string, string>();
-	const participle: { singular?: string; plural?: string } = {};
+	const participle: { singular?: string; plural?: string; neuter?: string } =
+		{};
 	for (const { form, analysis, variant } of cells) {
 		if (variant) continue;
 		if (
 			analysis.kind === "case" &&
 			analysis.of === "perfectParticiple" &&
-			analysis.case === "nominative" &&
-			analysis.gender === "m"
+			analysis.case === "nominative"
 		) {
-			participle[analysis.number] ??= form;
+			if (analysis.gender === "m") participle[analysis.number] ??= form;
+			if (analysis.gender === "n" && analysis.number === "singular")
+				participle.neuter ??= form;
 		}
 		if (analysis.kind !== "finite" || analysis.deponent) continue;
 		if (!found.has(slotKey(analysis))) found.set(slotKey(analysis), form);
@@ -96,13 +98,16 @@ export function practiceForms(
 				person: "3sg",
 			}),
 		);
-	const { singular, plural } = participle;
+	const { singular, plural, neuter } = participle;
 	return SLOTS.map((slot) => {
 		const form = found.get(slotKey(slot));
 		if (form) return form;
-		if (slot.voice !== "passive" || !singular || !plural || !hasPerfectPassive)
-			return null;
-		return perfectPassive(slot, { singular, plural });
+		if (slot.voice !== "passive" || !hasPerfectPassive) return null;
+		if (singular && plural) return perfectPassive(slot, { singular, plural });
+		// An impersonal passive keeps only the neuter: ventum est.
+		if (neuter && slot.person === "3sg")
+			return perfectPassive(slot, { singular: neuter, plural: neuter });
+		return null;
 	});
 }
 
