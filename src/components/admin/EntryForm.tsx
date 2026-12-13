@@ -21,6 +21,7 @@ import {
 	GENDERS,
 	GOVERNED_CASES,
 	hasGoverns,
+	hasPassive,
 	hasPrincipalParts,
 	hasStemClass,
 	hasTerminations,
@@ -28,6 +29,7 @@ import {
 	isPartOfSpeech,
 	offeredCases,
 	PARTS_OF_SPEECH,
+	PASSIVES,
 	parseEntryDraft,
 	readCases,
 	STEM_CLASSES,
@@ -775,6 +777,25 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 							value={draft.conjugation}
 							error={errors.conjugation}
 							onChange={setField("conjugation")}
+						/>
+					)}
+
+					{hasPassive(draft.partOfSpeech, draft.conjugation) && (
+						<ChipGroup
+							legend="Passive"
+							hint={
+								<>
+									personal if it takes an object: <span lang="la">dūcor</span>,
+									"I am led". impersonal if not, 3rd singular only:{" "}
+									<span lang="la">venītur, ventum est</span>. none for a
+									deponent or <span lang="la">salveō</span>.
+								</>
+							}
+							name={`${fieldId}-passive`}
+							options={PASSIVES}
+							value={draft.passive}
+							error={errors.passive}
+							onChange={setField("passive")}
 						/>
 					)}
 

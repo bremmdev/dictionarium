@@ -21,6 +21,15 @@ A separate entry that shares its lemma's spelling, addressed by number.
 The editor reading, checking and submitting an entry; nothing is filed without a person's review.
 _Avoid_: import, adding
 
+### Grammar
+
+**Personal passive**:
+A passive in every person, made by turning the active's direct object into the subject: *dūcor*, "I am led". Filed as `personal`.
+
+**Impersonal passive**:
+A passive with no subject, 3rd singular only, used by verbs with no direct object: *venītur*, *ventum est*, "people come, came". Filed as `impersonal`.
+_Avoid_: intransitive (a verb's construction, not its passive)
+
 ### Frequency
 
 **Core**:

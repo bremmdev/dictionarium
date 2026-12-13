@@ -23,6 +23,7 @@
 - **2026-12-11, practice no longer asks for the person.** The learner names mood and tense only; `Answer`, `PARTS` and `grade` drop person. The pool and `Reading` still carry it, so every person's form is asked about and the feedback still names the person (*dūcēbāmus* is imperfect indicative active, 1st pl.).
 - **2026-12-11, practice survives the dictionary link.** Following the feedback's link to an entry used to unmount the page and lose the score. The form on screen, the answer, whether it was checked, and the score are now kept in `sessionStorage` (`conjugation-practice:v1`), so they last for the tab, through a reload, and Back lands on the same feedback. The grade is not stored; `grade` works it out again on load. `parsePracticeState` rejects anything malformed or of an older shape, and blocked storage just means practice lasts for the page, as before. On return the card is lifted into view as after Check, which is intended.
 - **2026-12-12, practice asks for the voice.** The pool now holds the passive as well as the active, and the learner names mood, tense and voice (`Answer`, `PARTS`, `Reading` gain `voice`). The draw picks one of the twenty mood, tense and voice triples first, so neither voice is favoured. The search generator has no two-word forms, so `practiceForms` builds the perfect passives itself from the masculine perfect participle and the tense of sum named in `PERFECT_PASSIVE_AUXILIARY` (*ductus sum*, *ductī essent*). It does so only for a verb with an active perfect and a passive present, so semi-deponents like *audeō, ausus sum* get none. The filing does not record transitivity, so intransitive verbs are asked about in every passive person too (*venior*). The storage key is now `conjugation-practice:v2`.
+- **2026-12-13, the filing records the passive.** This replaces the last sentence of the entry above. A regular verb now says how it is used in the passive, in a new column, `entries.passive`: `personal`, `impersonal` or `none` ([below](#personal-and-impersonal-passive)). The generator reads it, so the practice, the forms search and `check-forms` all change together. An impersonal verb is asked about only in the 3rd singular, and its perfect passive is built from the neuter participle (*ventum est*). A verb filed `none` is asked about only in the active. A verb with no answer yet keeps the full passive. Migration `0013_add_verb_passive` only adds the column. Filling it is a job for the editor, and `check:inflection` names each verb still waiting.
 - How it differs from the plan below:
   - `principalParts` is a four-part tuple and the lemma is its first item.
   - Verbs carry a single `base` (salūt-, mon-, dūc-, aud-, cap-). `perfect` and `supine` stems get added when those tenses do.
@@ -149,6 +150,31 @@ Tab visible labels: *Indicātīvus āctīvum*, *Indicātīvus passīvum*, *Coni�
 3. **Passive**, indicative and subjunctive, plus the passive column in Persōnae.
 4. **Cētera**: imperatives (present and future), the six infinitives, participles, gerund, gerundive, supine.
 5. **Irregulars**: *sum* first, because possum is built from it and the perfect passive uses it, then possum, volō, nōlō, mālō, eō, ferō, fīō. All use the same `Verb` type with conjugation `"irregular"`. Only the tabs that exist are rendered: only ferō gets a passive tab, and nōlō gets its own imperative *nōlī, nōlīte*. Derivation check off (`irregular` group). Each verb gets a NOTES entry on what is irregular.
+
+## Personal and impersonal passive
+
+The endings give every regular verb a full passive, but not every verb has one. What decides it is who can be the subject of the passive.
+
+- **Personal.** The active's direct object becomes the passive's subject, so every person works: *Mārcus mē dūcit*, "Marcus leads me", becomes *dūcor*, "I am led", and likewise *dūceris*, *dūcimur*. Only a verb that takes a direct object can do this.
+- **Impersonal.** There is no object to promote, so the passive has no subject. Only the 3rd singular exists, and in the perfect only the neuter participle: *venītur*, "there is coming" (people come); *ventum est*, "people arrived"; *curritur*, "there is running". It names the action without naming who does it. This is what intransitive verbs do (*veniō*, *currō*), and so do verbs that take the dative: *noceō* gives *mihi nocētur*, "harm is done to me", not *noceor* (A&G §§ 208.d, 372). Poetry has the odd personal one (*cūr invideor*, Horace); prose does not.
+- **None.** No passive of its own. A deponent's passive forms are active in meaning (*hortātur*, "he urges"), a semi-deponent (*audeō, ausus sum*) has no passive, and neither does *salveō*.
+
+So *venior* and *currimur* do not exist: there is no "I" that can be "come" or "run". *ventum est* is common, though: 102 of *veniō*'s 108 perfect participles in LASLA are that neuter. A single form can belong to either kind. *vidētur* is personal for *videō*, "he is seen". What gives the impersonal kind away is that it has no other persons at all.
+
+**The column.** `entries.passive` holds `personal`, `impersonal` or `none` (`PASSIVES` in `src/utils/entries/rules.ts`). `hasPassive(partOfSpeech, conjugation)` asks it of verbs with a regular conjugation, which includes deponents (always `none`, and a lemma in *-r* filed otherwise is refused). Irregular verbs are not asked: their tables say what they have. It is a column for the same reason `stem_class` is one: transitivity is not in the principal parts. The form, `parseEntryDraft` and `check:inflection` read the one predicate.
+
+**The generator** (`regularInflection`):
+
+| Value        | Finite passive  | Passive infinitive, imperatives | Perfect participle, gerundive    |
+| ------------ | --------------- | ------------------------------- | -------------------------------- |
+| `personal`   | every person    | both                            | declined in full                 |
+| `impersonal` | 3rd singular    | infinitive (*venīrī*) only      | neuter nominative singular only (*ventum*, *veniendum*) |
+| `none`       | none            | neither                         | as filed (*audendus*, *ausus*)   |
+| NULL         | as `personal`   | as `personal`                   | as `personal`                    |
+
+A deponent's forms do not depend on the column, and neither do those of an impersonal verb in *-t* (*licet*) or *faciō*, whose passive is *fīō* (`SUPPLETIVE_PASSIVE`). In the practice, `practiceForms` builds the perfect passive from the masculine participle when there is one (*ductus sum*), and otherwise from the neuter, in the 3rd singular (*ventum est*).
+
+**Filling it.** The Wiktionary fill reads the headword line: "impersonal in the passive" and "third person-only in the passive" give `impersonal`; "deponent", "semi-deponent", "no passive" and a bare "impersonal" give `none`. Silence gives `personal`, which is too generous. Wiktionary marks only some intransitive verbs, so *currō*, *ambulō* and *noceō* come out `personal`. LASLA catches these: its second opinion on /admin/health ([health.md](./health.md#the-passive-what-lasla-uses)) flags a `personal` verb whose LASLA passives are all 3rd singular, or that LASLA uses often and never in the passive. Once the column holds the passive, the fill no longer repeats it in `notes`. An irregular verb keeps "no passive" there, since it has no column for it.
 
 ## Macron verification
 

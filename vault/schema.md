@@ -71,6 +71,7 @@ Showing them is in [search.md](./search.md#showing-the-homograph-number); filing
 | `terminations`    | no       | 3rd-declension adjectives: `1` / `2` / `3`; same NULL rule                                                            |
 | `stem_class`      | no       | 3rd-declension nouns and adjectives: `consonant` / `i-stem`; same NULL rule — see [forms.md](./forms.md#i-stems)      |
 | `conjugation`     | no       | text — `1`…`4`, `3io`, `irregular`; same NULL rule                                                                    |
+| `passive`         | no       | verbs with a regular conjugation: `personal` / `impersonal` / `none`; same NULL rule — see [conjugations.md](./conjugations.md#personal-and-impersonal-passive) |
 | `governs`         | no       | prepositions: the case(s) it takes — `accusative`, `accusative,ablative`; see [below](#governs-the-case-a-word-takes) |
 | `notes`           | no       | free text                                                                                                             |
 
@@ -226,7 +227,7 @@ Five rules fall out of that map — three from the map itself, two more from the
 
 Then the same shape again, one question further down, for the two columns that hold a word's filing rather than its inflection class:
 
-4. a 3rd-declension adjective must say how many terminations it has, a 3rd-declension noun or adjective whether it is an i-stem, and nothing else may carry either answer;
+4. a 3rd-declension adjective must say how many terminations it has, a 3rd-declension noun or adjective whether it is an i-stem, a verb with a regular conjugation how it uses the passive (a deponent: `none`), and nothing else may carry any of these answers;
 5. a word whose filing is more than its lemma must hold it — a verb's four parts, a noun's genitive, an adjective's terminations — and a word whose lemma is the whole filing must leave it NULL.
 
 The third rule is the one that earns the script. `adjective` and `pronoun` sat in the map for a long time with nothing filed under them; the day the first adjective arrived, either its declension was there or the check named the word. What cannot happen is a new word class slipping past on the reading "both columns are NULL, so presumably it does not inflect" — the script holds no opinion it was not given, and says so rather than guessing.
@@ -349,7 +350,7 @@ A table rather than a column on `entries`, because it is private. No public read
 
 ## `accepted_disagreements`
 
-LiLa disagreements the admin has marked fine as filed, for [the health page](./health.md#fine-as-filed). Primary key `(entry_id, field)`, `entry_id` FK → `entries.id` with `ON DELETE CASCADE`. `field` is `class` or `gender`. `ours` and `theirs` hold both values as they stood, so a row stops applying as soon as either changes. `created_at` as elsewhere.
+LiLa disagreements the admin has marked fine as filed, for [the health page](./health.md#fine-as-filed). Primary key `(entry_id, field)`, `entry_id` FK → `entries.id` with `ON DELETE CASCADE`. `field` is `class`, `gender` or `passive`. `ours` and `theirs` hold both values as they stood, so a row stops applying as soon as either changes. `created_at` as elsewhere.
 
 ## Later
 
@@ -376,7 +377,7 @@ The database is a SQLite file at `src/db/dictionarium.db` (override with `DB_FIL
 | `check-lemmas.ts`     | `npm run check:lemmas`     | every `lemma_plain` still equals `normalizeLemma(lemma)` — [search.md](./search.md)                                              |
 | `check-homonyms.ts`   | `npm run check:homonyms`   | the homonyms of a lemma run 1..n — [above](#unique-on-lemma-homonym)                                                             |
 | `check-senses.ts`     | `npm run check:senses`     | every entry has senses, and their ranks run 1..n — [above](#senses)                                                              |
-| `check-inflection.ts` | `npm run check:inflection` | NULL in `declension` / `conjugation` / `terminations` / `stem_class` / `principal_parts` means one thing — [above](#the-invariant-this-creates) |
+| `check-inflection.ts` | `npm run check:inflection` | NULL in `declension` / `conjugation` / `terminations` / `stem_class` / `passive` / `principal_parts` means one thing — [above](#the-invariant-this-creates) |
 | `check-governs.ts`    | `npm run check:governs`    | a preposition says which case it takes, and its senses agree with it — [above](#governs-the-case-a-word-takes)                   |
 | `check-conjugations.ts` | `npm run check:conjugations` | every regular form on `/grammar/conjugations` is its stem plus the endings sheet — [conjugations.md](./conjugations.md#macron-verification) |
 | `check-pronouns.ts`   | `npm run check:pronouns`   | every patterned form on `/grammar/pronouns` is its stem plus the endings sheet — [pronouns.md](./pronouns.md)                    |

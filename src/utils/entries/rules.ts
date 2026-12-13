@@ -48,6 +48,15 @@ export const TERMINATIONS = ["1", "2", "3"] as const;
  */
 export const STEM_CLASSES = ["consonant", "i-stem"] as const;
 
+/**
+ * How a regular verb is used in the passive. personal: dūcor, dūceris (it takes
+ * a direct object, which becomes the subject). impersonal: 3rd singular only,
+ * venītur, ventum est (intransitive, or it takes the dative: noceō). none: no
+ * passive of its own (deponents, salveō). Not derivable from the filing, and
+ * the generator reads it; vault/conjugations.md.
+ */
+export const PASSIVES = ["personal", "impersonal", "none"] as const;
+
 export const GENDERS = ["m", "f", "n"] as const;
 
 /**
@@ -72,6 +81,7 @@ export type Conjugation = (typeof CONJUGATIONS)[number];
 export type Gender = (typeof GENDERS)[number];
 export type Terminations = (typeof TERMINATIONS)[number];
 export type StemClass = (typeof STEM_CLASSES)[number];
+export type Passive = (typeof PASSIVES)[number];
 
 /** The parts of speech INFLECTS asks a declension of. */
 export type DeclinedPartOfSpeech = {
@@ -147,6 +157,10 @@ export function isStemClass(value: string): value is StemClass {
 	return (STEM_CLASSES as ReadonlyArray<string>).includes(value);
 }
 
+export function isPassive(value: string): value is Passive {
+	return (PASSIVES as ReadonlyArray<string>).includes(value);
+}
+
 /** The parts of speech that file more than their lemma. */
 export type FiledPartOfSpeech =
 	| "noun"
@@ -197,6 +211,15 @@ export function hasStemClass(partOfSpeech: string, declension: string) {
 	return (
 		(partOfSpeech === "noun" || partOfSpeech === "adjective") &&
 		declension === "3"
+	);
+}
+
+/** Only a verb with a regular conjugation is asked about its passive; an irregular's table says. */
+export function hasPassive(partOfSpeech: string, conjugation: string) {
+	return (
+		partOfSpeech === "verb" &&
+		isConjugation(conjugation) &&
+		conjugation !== "irregular"
 	);
 }
 
@@ -354,6 +377,8 @@ export type EntryDraft = {
 	terminations: Terminations | null;
 	stemClass: StemClass | null;
 	conjugation: Conjugation | null;
+	/** Regular verbs only — see hasPassive. */
+	passive: Passive | null;
 	/** Prepositions only: the cases it takes, canonical — see hasGoverns. */
 	governs: string | null;
 	notes: string | null;
@@ -576,6 +601,29 @@ export function parseEntryDraft(input: unknown): EntryDraft {
 				: `Only a noun or an adjective is an i-stem or a consonant stem, and this is ${aWord(partOfSpeech)}.`;
 	}
 
+	// --- passive -------------------------------------------------------------
+	// The follow-up to a regular conjugation.
+	const passiveInput = text(raw.passive);
+	let passive: Passive | null = null;
+
+	if (hasPassive(partOfSpeech, conjugationInput)) {
+		if (passiveInput === "") {
+			fields.passive = `Say how the verb is used in the passive (${PASSIVES.join(" | ")}): dūcor is personal, venītur impersonal, a deponent none.`;
+		} else if (!isPassive(passiveInput)) {
+			fields.passive = `“${passiveInput}” is not one of ${PASSIVES.join(" | ")}.`;
+		} else if (lemma.endsWith("r") && passiveInput !== "none") {
+			fields.passive =
+				"A deponent's passive forms are active in meaning (hortātur, “he urges”), so it has no passive of its own: none.";
+		} else {
+			passive = passiveInput;
+		}
+	} else if (passiveInput !== "") {
+		fields.passive =
+			partOfSpeech === "verb"
+				? `Only a verb with a regular conjugation is asked about its passive, and this one is ${conjugationInput === "" ? "not yet given a conjugation" : `“${conjugationInput}”`}.`
+				: `Only a verb has a passive, and this is ${aWord(partOfSpeech)}.`;
+	}
+
 	// --- gender ------------------------------------------------------------
 	// A noun's third filing fact, and nothing else has one: an adjective
 	// inflects for every gender rather than having one of its own.
@@ -764,6 +812,7 @@ export function parseEntryDraft(input: unknown): EntryDraft {
 		terminations,
 		stemClass,
 		conjugation,
+		passive,
 		governs,
 		notes: text(raw.notes) || null,
 		// The empty case threw above; this cast is what tells the type that.

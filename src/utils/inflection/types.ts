@@ -20,6 +20,7 @@ export type Filing = Pick<
 	| "terminations"
 	| "stemClass"
 	| "conjugation"
+	| "passive"
 >;
 
 export type GrammaticalNumber = "singular" | "plural";

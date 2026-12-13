@@ -26,6 +26,7 @@ export const getPracticeVerbs = createServerFn({ method: "GET" }).handler(
 				terminations: entries.terminations,
 				stemClass: entries.stemClass,
 				conjugation: entries.conjugation,
+				passive: entries.passive,
 			})
 			.from(entries)
 			.where(eq(entries.partOfSpeech, "verb"))

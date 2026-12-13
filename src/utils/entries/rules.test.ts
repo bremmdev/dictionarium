@@ -72,3 +72,62 @@ test("a numeral that declines files its terminations; one that does not, none", 
 	});
 	assert.match(fields.principalParts ?? "", /numeral/);
 });
+
+function verb(fields: Record<string, string>) {
+	return {
+		partOfSpeech: "verb",
+		senses: [{ meaningEn: "to come" }],
+		...fields,
+	};
+}
+
+test("a regular verb says how it uses the passive", () => {
+	const filing = {
+		lemma: "veniō",
+		principalParts: "veniō, venīre, vēnī, ventum",
+		conjugation: "4",
+	};
+	assert.ok(fieldsOf(verb(filing)).passive);
+	assert.equal(
+		parseEntryDraft(verb({ ...filing, passive: "impersonal" })).passive,
+		"impersonal",
+	);
+	assert.match(
+		fieldsOf(verb({ ...filing, passive: "sometimes" })).passive ?? "",
+		/not one of/,
+	);
+});
+
+test("an irregular verb is not asked about its passive; its table says", () => {
+	const filing = {
+		lemma: "eō",
+		principalParts: "eō, īre, iī, itum",
+		conjugation: "irregular",
+	};
+	assert.equal(parseEntryDraft(verb(filing)).passive, null);
+	assert.ok(fieldsOf(verb({ ...filing, passive: "impersonal" })).passive);
+});
+
+test("a deponent has no passive of its own", () => {
+	const filing = {
+		lemma: "hortor",
+		principalParts: "hortor, hortārī, hortātus sum",
+		conjugation: "1",
+	};
+	assert.match(
+		fieldsOf(verb({ ...filing, passive: "personal" })).passive ?? "",
+		/deponent/,
+	);
+	assert.equal(
+		parseEntryDraft(verb({ ...filing, passive: "none" })).passive,
+		"none",
+	);
+});
+
+test("only a verb carries a passive", () => {
+	assert.ok(
+		fieldsOf(
+			pronoun({ lemma: "hic", declension: "irregular", passive: "none" }),
+		).passive,
+	);
+});

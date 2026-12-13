@@ -20,7 +20,7 @@ The five checks from [the check chain](./schema.md#the-check-chain), as pure fun
 
 Expect this part to be empty. `parseEntryDraft` refuses a save that breaks these rules, so an error means a row written around the form (Drizzle Studio, the sqlite3 CLI, an old migration) or a rule tightened after the row was filed. Each row links to the word and to its edit form.
 
-## Second opinions: where LiLa disagrees
+## Second opinions: where LiLa or LASLA disagrees
 
 The frequency badges already match each entry to a word in LiLa ([frequency.md](./frequency.md)). LiLa also records each word's class and gender, so the page compares them with ours. `src/utils/health/lila.ts` does it:
 
@@ -30,10 +30,25 @@ The frequency badges already match each entry to a word in LiLa ([frequency.md](
 
 Not asked: pronouns and numerals (no class to compare), parts of speech that don't inflect, and words LiLa doesn't have.
 
+### The passive: what LASLA uses
+
+A verb has a third comparison, against the `passive` column ([conjugations.md](./conjugations.md#personal-and-impersonal-passive)). LASLA tags each finite form with its voice and person. `scripts/build-frequency.ts` counts them per word (the `voices` column in [frequency.md](./frequency.md#where-the-data-comes-from)), and `laslaPassive` in `lila.ts` reads off how LASLA uses the word. It uses the candidates that agree on class, so *volō* "fly" is not counted with *velle*:
+
+| LASLA's finite forms                              | LASLA says   | Example                        |
+| ------------------------------------------------- | ------------ | ------------------------------ |
+| a passive outside the 3rd singular                | `personal`   | *dūcō*: 71 3rd sg., 81 others  |
+| at least 4 passives (`IMPERSONAL_MIN`), all 3rd sg. | `impersonal` | *currō* 4, *veniō* 17, *noceō* 10 |
+| at least 50 actives (`UNUSED_MIN`), no passive    | `none`       | *ambulō* 61, *valeō* 833       |
+| no actives (a deponent: LASLA tags *hortātur* passive), or too few to tell | no opinion | |
+
+The thresholds are there because of chance. About 70% of *habeō*'s passives are 3rd singular, so two or three passives that all happen to be 3rd singular prove nothing.
+
+A disagreement is flagged when our value contradicts LASLA's, with one exception: a verb filed `impersonal` that LASLA never uses in the passive (*sedeō*). Impersonal passives are rare, so not finding one is no contradiction. Not finding something in a 1.8-million-word corpus doesn't prove it doesn't exist, which is why these are second opinions and not errors.
+
 These are not errors. LiLa files _ferō_ as irregular and _canis_ as feminine. This dictionary files them as 3rd conjugation and masculine, and both are defensible. So each one has a **Fine as filed** button.
 
 ### Fine as filed
 
-The button writes a row to `accepted_disagreements`: the entry, the field (`class` or `gender`), and both values as they stood (`ours` and `theirs`). A disagreement is hidden only while both still match. If you edit the word, or the LiLa data is rebuilt and changes, it comes back for another look. Undo, in the _Accepted_ list, deletes the row. The server works out the values itself (`acceptDisagreement` in `src/db/health.ts`), so the button only says which word and field.
+The button writes a row to `accepted_disagreements`: the entry, the field (`class`, `gender` or `passive`), and both values as they stood (`ours` and `theirs`). A disagreement is hidden only while both still match. If you edit the word, or the LiLa or LASLA data is rebuilt and changes, it comes back for another look. Undo, in the _Accepted_ list, deletes the row. The server works out the values itself (`acceptDisagreement` in `src/db/health.ts`), so the button only says which word and field.
 
 These rows live in each database, so production needs its own decisions.

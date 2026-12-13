@@ -102,6 +102,16 @@ function participleStem(part: string | undefined) {
 	return null;
 }
 
+/** An impersonal passive's participle or gerundive: the neuter of ventum est, veniendum est. */
+const neuterSingular = (cells: Array<Cell>) =>
+	cells.filter(
+		({ analysis }) =>
+			analysis.kind === "case" &&
+			analysis.gender === "n" &&
+			analysis.number === "singular" &&
+			analysis.case === "nominative",
+	);
+
 /** On the present stem: infinitives, imperatives, the present participle, gerund and gerundive. */
 function presentNonFinite(
 	lemma: string,
@@ -110,6 +120,7 @@ function presentNonFinite(
 	deponent: boolean,
 	impersonal: boolean,
 	withPassive: boolean,
+	impersonalPassive: boolean,
 ) {
 	const sheet = NON_FINITE[conjugation];
 	const on = (ending: string) => base + first(ending);
@@ -124,7 +135,8 @@ function presentNonFinite(
 		cells.push(
 			infinitive(on(sheet.infinitive[voice]), "present", voice, deponent),
 		);
-		if (impersonal) continue;
+		// Nobody to command: no venīminī.
+		if (impersonal || (impersonalPassive && voice === "passive")) continue;
 		for (const tense of ["present", "future"] as const) {
 			const row = sheet.imperative[voice][tense];
 			for (const person of IMPERATIVE_PERSONS) {
@@ -173,7 +185,8 @@ function presentNonFinite(
 		.split(", ")
 		.map((e) => base + first(e))
 		.join(", ");
-	cells.push(...declined(firstSecond(gerundive), "gerundive"));
+	const gerundives = declined(firstSecond(gerundive), "gerundive");
+	cells.push(...(impersonalPassive ? neuterSingular(gerundives) : gerundives));
 
 	const gerund = on(sheet.gerund).slice(0, -1);
 	for (const [c, ending] of [
@@ -195,6 +208,7 @@ function supineNonFinite(
 	stem: string,
 	withSupine: boolean,
 	futureOnly: boolean,
+	impersonalPassive: boolean,
 ) {
 	const line = (sheet: string) =>
 		sheet
@@ -206,11 +220,12 @@ function supineNonFinite(
 		"futureParticiple",
 	);
 	if (futureOnly) return cells;
+	const participles = declined(
+		firstSecond(line(SUPINE_ENDINGS.perfectParticiple)),
+		"perfectParticiple",
+	);
 	cells.push(
-		...declined(
-			firstSecond(line(SUPINE_ENDINGS.perfectParticiple)),
-			"perfectParticiple",
-		),
+		...(impersonalPassive ? neuterSingular(participles) : participles),
 	);
 	if (withSupine) {
 		const [accusative, ablative] = endingsOf(SUPINE_ENDINGS.supine);
@@ -231,7 +246,8 @@ function supineNonFinite(
  * A regular verb from its principal parts, deponents included. A filing the
  * rules cannot vouch for (ferō's compounds) generates nothing. An impersonal
  * verb, a lemma in -t, has only its third person singular, and faciō no
- * passive of its own (fīō).
+ * passive of its own (fīō). The passive column trims the rest: impersonal
+ * keeps the 3rd singular (venītur), none drops the passive.
  */
 export function regularInflection(filing: Filing): Inflection | null {
 	const { conjugation, lemma } = filing;
@@ -260,7 +276,14 @@ export function regularInflection(filing: Filing): Inflection | null {
 	const { base, impersonal } = found;
 	const deponent = passive !== null;
 	const persons = impersonal ? (["3sg"] as const) : PERSONS;
-	const withPassive = !impersonal && !SUPPLETIVE_PASSIVE.includes(lemma);
+	// A deponent's forms are passive whatever the column says; unanswered keeps the full passive.
+	const use = deponent
+		? "personal"
+		: impersonal || SUPPLETIVE_PASSIVE.includes(lemma)
+			? "none"
+			: (filing.passive ?? "personal");
+	const withPassive = use !== "none";
+	const impersonalPassive = use === "impersonal";
 
 	// The 3rd part: a perfect in -ī (-it for an impersonal), or a participle
 	// for a deponent or semi-deponent (hortātus sum, ausus sum).
@@ -295,7 +318,13 @@ export function regularInflection(filing: Filing): Inflection | null {
 				? []
 				: finite(base, ENDINGS[conjugation], "active", persons)),
 			...(withPassive
-				? finite(base, ENDINGS[conjugation], "passive", persons, deponent)
+				? finite(
+						base,
+						ENDINGS[conjugation],
+						"passive",
+						impersonalPassive ? (["3sg"] as const) : persons,
+						deponent,
+					)
 				: []),
 			...presentNonFinite(
 				lemma,
@@ -304,6 +333,7 @@ export function regularInflection(filing: Filing): Inflection | null {
 				deponent,
 				impersonal,
 				withPassive,
+				impersonalPassive,
 			),
 			...(perfectStem ? perfectCells(perfectStem) : []),
 			...(usableParticiple && !impersonal
@@ -311,6 +341,7 @@ export function regularInflection(filing: Filing): Inflection | null {
 						usableParticiple.stem,
 						usableParticiple.ending === "um",
 						usableParticiple.ending === "ūrus",
+						impersonalPassive,
 					)
 				: []),
 		],

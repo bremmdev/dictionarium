@@ -42,6 +42,7 @@ const COLUMN_ORDER: Array<
     "terminations",
     "stemClass",
     "conjugation",
+    "passive",
     "governs",
     "notes",
 ];

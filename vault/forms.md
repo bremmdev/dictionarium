@@ -86,6 +86,7 @@ Filed: principal parts, conjugation.
 - Stems: the present from the infinitive (the grammar page's `base`), the perfect from the 3rd part, the supine from the 4th. A 4th part in _-ūrus_ (_volō … volitūrus_, _sum … futūrus_) is the future participle only: no supine, no perfect passive participle, no perfect passive.
 - Already in the inventory, hand-checked: indicative active in six tenses and subjunctive active in four, for all five groups.
 - Missing: the passive of the present system (indicative, three tenses; subjunctive, two); imperatives (_amā_, _amāte_, _amātō_…, and _dīc_, _dūc_, _fac_, _fer_); infinitives (_amāre_, _amārī_, _dūcī_, _amāvisse_); participles (_amāns_, _amātus_, _amātūrus_, declined by the adjective rules); gerundive, gerund, supine. Syncopated perfects as variants (_amāstī_, _amārunt_, _amāsse_, _audiit_), _-ēre_ for _-ērunt_ (_amāvēre_, _fuēre_), and _-re_ for _-ris_. The perfect passive is two words (_amātus est_); its participle is found on its own.
+- One column: `passive` (`personal` / `impersonal` / `none`), because transitivity is not in the principal parts. `impersonal` keeps only the 3rd singular passive, the present passive infinitive, and the neuter of the perfect participle and gerundive (*venītur*, *venīrī*, *ventum*, *veniendum*). `none` drops the passive. NULL keeps the full passive. See [conjugations.md](./conjugations.md#personal-and-impersonal-passive).
 - Read off the filing, no column needed: deponent (_hortor, hortārī, hortātus sum_), semi-deponent (_audeō … ausus sum_), impersonal (a lemma in _-t_: 3rd singular only), no supine (_timeō_: no participles from it), no perfect (_salveō, salvēre_: no perfect system, but the whole present system, so _salvē_ and _salvēte_).
 - Irregular: the tables for _sum_, _possum_, _eō_ and _ferō_ exist, active only, and only _sum_ has its subjunctive. To add: _volō_, _nōlō_, _mālō_, _fīō_, _edō_, and overrides for _dō_ (short a), _ōdī_, _meminī_, _coepī_, _inquam_, _aiō_.
 - Compounds of irregulars take the prefix per stem from the filed parts: _afferō, attulī, allātum_ puts _af-_, _at-_ and _al-_ on _ferō_'s present, perfect and supine forms. _prōd-_ before a vowel (_prōdest_), _red-_ in _redeō_.
@@ -142,7 +143,6 @@ Lemma suggestions cannot reach a form. For form suggestions, the candidates are 
 ## Later
 
 - **The rarer i-stem cells.** Acc. sg. _-im_ (_turris_, _sitis_, _puppis_) and the abl. sg. _-ī_ beside _-e_ (_ignis_, _cīvis_, _nāvis_) are not generated. Neither is filed yet, and _ignī_ is still found, as the dative. A closed list by lemma, like `ABUS`, when one is.
-- **Transitivity**, before a full table shows a passive.
 
 ## When it ships
 

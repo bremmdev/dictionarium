@@ -44,6 +44,7 @@ const filing = (fields: Partial<Filing> & Pick<Filing, "lemma" | "partOfSpeech">
 	terminations: null,
 	stemClass: null,
 	conjugation: null,
+	passive: null,
 	...fields,
 });
 
@@ -231,7 +232,8 @@ const fixtures: Array<Indexed> = [
 	filing({ lemma: "hortor", partOfSpeech: "verb", principalParts: "hortor, hortārī, hortātus sum", conjugation: "1" }),
 	filing({ lemma: "loquor", partOfSpeech: "verb", principalParts: "loquor, loquī, locūtus sum", conjugation: "3" }),
 	filing({ lemma: "patior", partOfSpeech: "verb", principalParts: "patior, patī, passus sum", conjugation: "3io" }),
-	filing({ lemma: "audeō", partOfSpeech: "verb", principalParts: "audeō, audēre, ausus sum", conjugation: "2" }),
+	filing({ lemma: "audeō", partOfSpeech: "verb", principalParts: "audeō, audēre, ausus sum", conjugation: "2", passive: "none" }),
+	filing({ lemma: "veniō", partOfSpeech: "verb", principalParts: "veniō, venīre, vēnī, ventum", conjugation: "4", passive: "impersonal" }),
 	filing({ lemma: "dīcō", partOfSpeech: "verb", principalParts: "dīcō, dīcere, dīxī, dictum", conjugation: "3" }),
 	filing({ lemma: "capiō", partOfSpeech: "verb", principalParts: "capiō, capere, cēpī, captum", conjugation: "3io" }),
 	filing({ lemma: "volō", partOfSpeech: "verb", principalParts: "volō, volāre, volāvī, volātum", conjugation: "1" }),
@@ -295,6 +297,13 @@ const PROMISES: Array<[string, string]> = [
 	["passa", "patior"],
 	["ausus", "audeō"],
 	["audet", "audeō"],
+	["audendus", "audeō"],
+	// An impersonal passive: the 3rd singular, and the neuter.
+	["venitur", "veniō"],
+	["veniretur", "veniō"],
+	["veniri", "veniō"],
+	["ventum", "veniō"],
+	["veniendum", "veniō"],
 	["ama", "amō"],
 	["amate", "amō"],
 	["amanto", "amō"],
@@ -368,6 +377,14 @@ const REFUSALS: Array<[string, string]> = [
 	["uult", "volō, volāre"],
 	["volabat", "volō, velle"],
 	["facitur", "faciō"],
+	// The passive column: none drops the passive, impersonal keeps the 3rd singular.
+	["audetur", "audeō"],
+	["audeor", "audeō"],
+	["venior", "veniō"],
+	["veniuntur", "veniō"],
+	["ventus", "veniō"],
+	["venimini", "veniō"],
+	["veniendus", "veniō"],
 	["fert", "afferō"],
 	// uterque is a word of its own, not uter + -que.
 	["utrumque", "uter"],

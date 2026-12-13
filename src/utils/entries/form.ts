@@ -14,6 +14,7 @@ import type { FiledWord } from "#/utils/entries/homographs";
 import {
 	formatCases,
 	hasGoverns,
+	hasPassive,
 	hasPrincipalParts,
 	hasStemClass,
 	hasTerminations,
@@ -73,6 +74,8 @@ export type DraftFields = {
 	/** 3rd-declension nouns and adjectives: 'consonant' | 'i-stem'. See hasStemClass. */
 	stemClass: string;
 	conjugation: string;
+	/** Regular verbs only: 'personal' | 'impersonal' | 'none'. See hasPassive. */
+	passive: string;
 	/** Prepositions only: the cases it takes, canonical. See hasGoverns. */
 	governs: string;
 	notes: string;
@@ -218,6 +221,7 @@ const EMPTY_DRAFT: DraftFields = {
 	terminations: "",
 	stemClass: "",
 	conjugation: "",
+	passive: "",
 	governs: "",
 	notes: "",
 };
@@ -258,6 +262,7 @@ export function entryFormState(entry: EntryWithSenses): FormState {
 			terminations: entry.terminations ?? "",
 			stemClass: entry.stemClass ?? "",
 			conjugation: entry.conjugation ?? "",
+			passive: entry.passive ?? "",
 			governs: entry.governs ?? "",
 			notes: entry.notes ?? "",
 		},
@@ -310,10 +315,13 @@ function clearInapplicable(draft: DraftFields): DraftFields {
 			? draft.declension
 			: "";
 
+	const conjugation = asks === "conjugation" ? draft.conjugation : "";
+
 	return {
 		...draft,
 		declension,
-		conjugation: asks === "conjugation" ? draft.conjugation : "",
+		conjugation,
+		passive: hasPassive(partOfSpeech, conjugation) ? draft.passive : "",
 		gender: partOfSpeech === "noun" ? draft.gender : "",
 		terminations: hasTerminations(partOfSpeech, declension)
 			? draft.terminations

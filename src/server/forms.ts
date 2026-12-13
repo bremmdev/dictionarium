@@ -35,6 +35,7 @@ function currentIndex(db: Db) {
 			terminations: entries.terminations,
 			stemClass: entries.stemClass,
 			conjugation: entries.conjugation,
+			passive: entries.passive,
 		})
 		.from(entries)
 		.all();

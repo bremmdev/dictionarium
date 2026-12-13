@@ -47,11 +47,16 @@ function file(db: Db, fields: Record<string, unknown>) {
 	invalidateForms();
 }
 
-const verb = (principalParts: string, conjugation = "1") => ({
+const verb = (
+	principalParts: string,
+	conjugation = "1",
+	passive = "personal",
+) => ({
 	lemma: principalParts.split(",")[0],
 	partOfSpeech: "verb",
 	principalParts,
 	conjugation,
+	passive,
 });
 
 const noun = (
@@ -303,7 +308,7 @@ test("a word filed after the first search is found", async () => {
 
 test("uen finds veniō as a word starting with it, as texts print uenio", async () => {
 	const db = dictionary();
-	file(db, verb("veniō, venīre, vēnī, ventum", "4"));
+	file(db, verb("veniō, venīre, vēnī, ventum", "4", "impersonal"));
 
 	assert.deepEqual(lemmas(await find(db, "uen")), ["veniō"]);
 });

@@ -137,3 +137,48 @@ test("asked for the adjective, ūnus still files as one", () => {
 	});
 	assert.equal(row.partOfSpeech, "adjective");
 });
+
+/** The passive column and the notes, for a headword line's grammar. */
+function passiveOf(headword: string, grammar: string) {
+	const html = verb(headword, [form("present infinitive", "x")], grammar);
+	const { row } = fileSection(html, { lemma: "x", partOfSpeech: "verb" });
+	return { passive: row.passive, notes: row.notes };
+}
+
+test("the passive is read off the headword line, and not repeated in the notes", () => {
+	assert.deepEqual(
+		passiveOf("veniō", "fourth conjugation, impersonal in the passive"),
+		{ passive: "impersonal", notes: undefined },
+	);
+	assert.deepEqual(
+		passiveOf("labōrō", "first conjugation, third person-only in the passive"),
+		{ passive: "impersonal", notes: undefined },
+	);
+	assert.deepEqual(
+		passiveOf(
+			"salveō",
+			"second conjugation, no passive, no perfect or supine stems",
+		),
+		{ passive: "none", notes: undefined },
+	);
+	assert.deepEqual(passiveOf("hortor", "first conjugation, deponent"), {
+		passive: "none",
+		notes: "deponent",
+	});
+	assert.deepEqual(
+		passiveOf("audeō", "second conjugation, optionally semi-deponent"),
+		{ passive: "none", notes: "semi-deponent" },
+	);
+	// Wiktionary marks only the exceptions.
+	assert.deepEqual(passiveOf("dūcō", "third conjugation"), {
+		passive: "personal",
+		notes: undefined,
+	});
+});
+
+test("an irregular verb keeps its passive in the notes, having no column for it", () => {
+	assert.deepEqual(
+		passiveOf("volō", "irregular conjugation, suppletive, no passive"),
+		{ passive: undefined, notes: "suppletive; no passive" },
+	);
+});

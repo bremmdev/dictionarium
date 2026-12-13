@@ -12,6 +12,7 @@ import {
 	GOVERNED_CASES,
 	hasGoverns,
 	type FiledPartOfSpeech,
+	hasPassive,
 	hasPrincipalParts,
 	hasStemClass,
 	hasTerminations,
@@ -20,8 +21,10 @@ import {
 	isDeclension,
 	isDeclensionFor,
 	isPartOfSpeech,
+	isPassive,
 	isStemClass,
 	isTerminations,
+	PASSIVES,
 	readCases,
 	STEM_CLASSES,
 	senseGoverns,
@@ -253,6 +256,25 @@ export function checkInflection(rows: ReadonlyArray<Entry>) {
 		} else if (r.stemClass !== null) {
 			push(
 				`stem_class is "${r.stemClass}" — only a 3rd-declension noun or adjective is asked, so it must be NULL`,
+			);
+		}
+
+		// The follow-up to a regular conjugation.
+		if (hasPassive(r.partOfSpeech, r.conjugation ?? "")) {
+			if (r.passive === null) {
+				push(
+					`passive is NULL — say how the verb is used in the passive (${PASSIVES.join(" | ")})`,
+				);
+			} else if (!isPassive(r.passive)) {
+				push(`passive is "${r.passive}", not one of ${PASSIVES.join(" | ")}`);
+			} else if (r.lemma.endsWith("r") && r.passive !== "none") {
+				push(
+					`passive is "${r.passive}" — a deponent's passive forms are active in meaning, so it has no passive of its own: none`,
+				);
+			}
+		} else if (r.passive !== null) {
+			push(
+				`passive is "${r.passive}" — only a verb with a regular conjugation is asked, so it must be NULL`,
 			);
 		}
 
