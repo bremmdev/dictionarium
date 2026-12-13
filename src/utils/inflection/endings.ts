@@ -800,5 +800,5 @@ export const SHORT_IMPERATIVES: Record<string, string> = {
 	faciō: "fac",
 };
 
-/** Verbs whose present-system passive is another verb: faciō's is fīō. Compounds in -ficiō are regular. */
-export const SUPPLETIVE_PASSIVE = ["faciō"];
+/** Verbs whose present-system passive is another verb, by its present and infinitive. Compounds in -ficiō are regular. */
+export const SUPPLETIVE_PASSIVE = new Map([["faciō", "fīō, fierī"]]);

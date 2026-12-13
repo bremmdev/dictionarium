@@ -76,17 +76,43 @@ export function grammarFacts(entry: Entry) {
 	return parts;
 }
 
+type Fact = { short: string; full: string };
+
+/** Only the exceptions: a personal passive is what a verb is expected to have. */
+function passiveFact({ lemma, passive }: Entry): Fact | null {
+	if (passive === "impersonal") {
+		return { short: "impers. passive", full: "impersonal passive" };
+	}
+	if (passive === "none") {
+		const fact = lemma.endsWith("r") ? "deponent" : "no passive";
+		return { short: fact, full: fact };
+	}
+	return null;
+}
+
 /**
  * "noun · 2nd decl. · masc." and the frequency badge, wrapping between facts only.
  * Flex items rather than inline text, so the row gap opens only when the badge wraps.
+ * Unlike the verb page's chips it names an unusual passive; the page has passive parts.
  */
 export function GrammarLine({ entry }: { entry: ShownEntry }) {
-	const facts = grammarFacts(entry);
+	const passive = passiveFact(entry);
+	const facts: Array<Fact> = [
+		...grammarFacts(entry).map((fact) => ({ short: fact, full: fact })),
+		...(passive ? [passive] : []),
+	];
 	return (
 		<span className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
-			{facts.map((fact, i) => (
-				<span key={fact} className="whitespace-nowrap">
-					{fact}
+			{facts.map(({ short, full }, i) => (
+				<span key={full} className="whitespace-nowrap">
+					{short === full ? (
+						short
+					) : (
+						<>
+							<span aria-hidden="true">{short}</span>
+							<span className="sr-only">{full}</span>
+						</>
+					)}
 					{i < facts.length - 1 && "\u00a0·"}
 				</span>
 			))}

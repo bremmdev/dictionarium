@@ -8,6 +8,7 @@ import { withFrequency } from "#/server/frequency";
 import { recordSearch, recordView } from "#/server/recording";
 import { type SearchOutcome, search } from "#/server/searching";
 import { type FullTable, fullTableFor } from "#/utils/entries/tables";
+import { type PassiveParts, passiveParts } from "#/utils/inflection/passive";
 
 export type { SearchOutcome, SearchResult } from "#/server/searching";
 
@@ -56,6 +57,7 @@ export type Homograph = Pick<
 export type EntryPage = ShownEntry & {
 	siblings: Array<Homograph>;
 	fullTable: FullTable | null;
+	passiveParts: PassiveParts | null;
 };
 
 async function findSiblings(entry: Entry): Promise<Array<Homograph>> {
@@ -122,7 +124,12 @@ export const getEntry = createServerFn({ method: "GET" })
 
 			// Only asked when there is someone to find, which is almost never.
 			const siblings = entry.homographs > 1 ? await findSiblings(entry) : [];
-			return { ...entry, siblings, fullTable: fullTableFor(entry) };
+			return {
+				...entry,
+				siblings,
+				fullTable: fullTableFor(entry),
+				passiveParts: passiveParts(entry),
+			};
 		},
 	);
 

@@ -279,7 +279,7 @@ export function regularInflection(filing: Filing): Inflection | null {
 	// A deponent's forms are passive whatever the column says; unanswered keeps the full passive.
 	const use = deponent
 		? "personal"
-		: impersonal || SUPPLETIVE_PASSIVE.includes(lemma)
+		: impersonal || SUPPLETIVE_PASSIVE.has(lemma)
 			? "none"
 			: (filing.passive ?? "personal");
 	const withPassive = use !== "none";

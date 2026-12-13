@@ -38,6 +38,7 @@ import { Banner } from "#/components/Banner";
 import { frequencySource } from "#/components/FrequencyTag";
 import { Heading } from "#/components/Heading";
 import { Lemma } from "#/components/Lemma";
+import { PassivePartList } from "#/components/PassivePartList";
 import { PrincipalPartList } from "#/components/PrincipalPartList";
 import { grammarFacts } from "#/components/search/EntryCard";
 import { SenseList } from "#/components/SenseList";
@@ -424,6 +425,7 @@ function PrincipalParts({ entry }: { entry: EntryPage }) {
 			</Heading>
 			<div className="mt-6 space-y-4">
 				<PrincipalPartList entry={entry} />
+				<PassivePartList lemma={entry.lemma} passive={entry.passiveParts} />
 				<FullTableLink entry={entry} />
 			</div>
 		</section>
