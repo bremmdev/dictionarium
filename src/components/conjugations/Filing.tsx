@@ -147,7 +147,12 @@ export function Filing() {
 				every stem the verb has, so between them the four hold all of them:
 			</p>
 			<Table
-				caption="The four principal parts of salūtō, and what each one is for."
+				caption={
+					<>
+						The four principal parts of <span lang="la">salūtō</span>, and what
+						each one is for.
+					</>
+				}
 				columns={PART_COLUMNS}
 				rows={PART_ROWS}
 				className="max-w-wide"
@@ -158,7 +163,13 @@ export function Filing() {
 				is for good: a verb never changes group.
 			</p>
 			<Table
-				caption="Reading the conjugation off the dictionary entry. -ēre and -ere differ only in the macron."
+				caption={
+					<>
+						Reading the conjugation off the dictionary entry.{" "}
+						<span lang="la">-ēre</span> and <span lang="la">-ere</span> differ
+						only in the macron.
+					</>
+				}
 				columns={KEY_COLUMNS}
 				rows={KEY_ROWS}
 				nowrap

@@ -188,7 +188,13 @@ export function Adjectives() {
 				classes:
 			</p>
 			<Table
-				caption="Reading the dictionary line. fortis, forte and vetus, veteris both print two forms and are not the same class."
+				caption={
+					<>
+						Reading the dictionary line. <span lang="la">fortis, forte</span>{" "}
+						and <span lang="la">vetus, veteris</span> both print two forms and
+						are not the same class.
+					</>
+				}
 				columns={FILING_COLUMNS}
 				rows={FILING_ROWS}
 				className="max-w-wide"
