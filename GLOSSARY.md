@@ -24,10 +24,11 @@ _Avoid_: import, adding
 ### Grammar
 
 **Personal passive**:
-A passive in every person, made by turning the active's direct object into the subject: *dūcor*, "I am led". Filed as `personal`.
+A passive with a subject, made by turning the active's direct object into the subject: *dūcor*, "I am led". Every person can be formed, but texts only use the ones the object can be. You dare a thing, never a person, so *audeō* has *multa audēbantur*, "many things were dared", and no *audeor*. That is still personal. Filed as `personal`.
+_Avoid_: reading it as "all six persons are attested"
 
 **Impersonal passive**:
-A passive with no subject, 3rd singular only, used by verbs with no direct object: *venītur*, *ventum est*, "people come, came". Filed as `impersonal`.
+A passive with no subject, 3rd singular only, used mainly by verbs with no direct object: *venītur*, *ventum est*, "people come, came". A transitive verb can make one too when no object becomes the subject: *dīcitur Caesarem vēnisse*, "it is said that Caesar has come", beside the personal *Caesar dīcitur vēnisse*. A verb is filed `impersonal` when that is the passive it usually has. A rare personal use goes in its notes (*ambulō*).
 _Avoid_: intransitive (a verb's construction, not its passive)
 
 ### Resources

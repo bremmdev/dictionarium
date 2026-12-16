@@ -43,7 +43,7 @@ A verb has a third comparison, against the `passive` column ([conjugations.md](.
 
 The thresholds are there because of chance. About 70% of *habeō*'s passives are 3rd singular, so two or three passives that all happen to be 3rd singular prove nothing.
 
-A disagreement is flagged when our value contradicts LASLA's, with one exception: a verb filed `impersonal` that LASLA never uses in the passive (*sedeō*). Impersonal passives are rare, so not finding one is no contradiction. Not finding something in a 1.8-million-word corpus doesn't prove it doesn't exist, which is why these are second opinions and not errors.
+A disagreement is flagged when our value contradicts LASLA's, with one exception: a verb filed `impersonal` that LASLA never uses in the passive (*sedeō*, *ambulō*). Impersonal passives are rare, so not finding one is no contradiction. Not finding something in a 1.8-million-word corpus doesn't prove it doesn't exist, which is why these are second opinions and not errors.
 
 These are not errors. LiLa files _ferō_ as irregular and _canis_ as feminine. This dictionary files them as 3rd conjugation and masculine, and both are defensible. So each one has a **Fine as filed** button.
 
