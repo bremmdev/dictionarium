@@ -190,7 +190,7 @@ function isPartOfSpeech(value: unknown): value is WordListPartOfSpeech {
 
 /**
  * Cleans an untrusted search object into a WordListSearch. Defaults are left
- * out rather than filled in, so a bare /word-list stays bare — the router would
+ * out rather than filled in, so a bare /practice/word-list stays bare — the router would
  * otherwise redirect every visitor to a URL full of empty params. Anything that
  * does not fit is dropped rather than rejected: a declension only survives
  * beside a part of speech that has it, a case only beside a preposition, and a

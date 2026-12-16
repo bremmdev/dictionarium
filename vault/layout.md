@@ -1,6 +1,6 @@
 # Grammar page widths
 
-Every section on /grammar/* and /numbers is a `GrammarSection` (`src/components/GrammarSection.tsx`). Its direct children sit in one centred column, set by `.grammar-section > *` in `styles.css`. A `max-w-*` utility on a child overrides it, because utilities outrank the components layer.
+Every section on /grammar/* is a `GrammarSection` (`src/components/GrammarSection.tsx`). Its direct children sit in one centred column, set by `.grammar-section > *` in `styles.css`. A `max-w-*` utility on a child overrides it, because utilities outrank the components layer.
 
 | Width | Class | For |
 | --- | --- | --- |

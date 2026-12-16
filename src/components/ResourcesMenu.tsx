@@ -1,32 +1,28 @@
 import { Button } from "@bremmdev/m7kit";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Hash, ListFilter, Quote } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { GRAMMAR_TOPICS } from "#/components/grammar/topics";
-import { TextLink } from "#/components/TextLink";
+import { ChevronDown, LayoutGrid, type LucideIcon } from "lucide-react";
+import {
+	Fragment,
+	useCallback,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+} from "react";
+import {
+	RESOURCE_GROUPS,
+	type Resource,
+	type ResourceGroup,
+} from "#/components/resources";
 
-const MORE = [
-	{
-		to: "/numbers",
-		label: "Numbers",
-		description: "Numerals and counting",
-		Icon: Hash,
-	},
-	{
-		to: "/proverbs",
-		label: "Proverbs",
-		description: "Sayings and their sources, by author",
-		Icon: Quote,
-	},
-	{
-		to: "/word-list",
-		label: "Word lists",
-		description: "Build your own list of words",
-		Icon: ListFilter,
-	},
-] as const;
-
-type MenuItem = (typeof GRAMMAR_TOPICS)[number] | (typeof MORE)[number];
+type MenuItem = {
+	to: Resource["to"] | NonNullable<ResourceGroup["hub"]>["to"];
+	label: string;
+	description: string;
+	Icon: LucideIcon;
+	// A hub is a parent path, so it would light up on every page under it.
+	exact?: boolean;
+};
 
 const GROUP_LABEL =
 	"font-semibold text-ink-700 text-label uppercase tracking-wider";
@@ -44,8 +40,7 @@ export function ResourcesMenu() {
 	// yet at the moment the key is pressed.
 	const focusOnOpen = useRef<"first" | "last" | null>(null);
 	const panelId = useId();
-	const grammarId = useId();
-	const moreId = useId();
+	const groupId = useId();
 
 	const open = (focus: "first" | "last" | null = null) => {
 		focusOnOpen.current = focus;
@@ -128,10 +123,11 @@ export function ResourcesMenu() {
 		items[next].focus();
 	};
 
-	const renderItem = ({ to, label, description, Icon }: MenuItem) => (
+	const renderItem = ({ to, label, description, Icon, exact }: MenuItem) => (
 		<li key={to}>
 			<Link
 				to={to}
+				activeOptions={{ exact }}
 				activeProps={{ "aria-current": "page" }}
 				onClick={() => setIsOpen(false)}
 				onKeyDown={handleLinkKeyDown}
@@ -178,34 +174,34 @@ export function ResourcesMenu() {
 				<div
 					ref={panelRef}
 					id={panelId}
-					className="absolute end-0 top-full z-10 mt-2 w-80 rounded-2xl border border-parchment-200 bg-parchment-50 p-2 shadow-xl"
+					className="absolute end-0 top-full z-10 mt-2 w-80 max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-4rem)] rounded-2xl border border-parchment-200 bg-parchment-50 p-2 shadow-xl"
 				>
-					<div className="flex items-baseline justify-between px-3 pt-1 pb-1.5">
-						<span id={grammarId} className={GROUP_LABEL}>
-							Grammar
-						</span>
-						<TextLink
-							to="/grammar"
-							activeOptions={{ exact: true }}
-							activeProps={{ "aria-current": "page" }}
-							onClick={() => setIsOpen(false)}
-							onKeyDown={handleLinkKeyDown}
-							onBlur={handleBlur}
-							className="text-sm normal-case"
-						>
-							Overview<span className="sr-only"> of grammar</span>
-						</TextLink>
-					</div>
-					<ul aria-labelledby={grammarId} className="space-y-1">
-						{GRAMMAR_TOPICS.map(renderItem)}
-					</ul>
-					<div className="mx-3 my-2 border-parchment-200 border-t" />
-					<span id={moreId} className={`${GROUP_LABEL} block px-3 pt-1 pb-1.5`}>
-						More
-					</span>
-					<ul aria-labelledby={moreId} className="space-y-1">
-						{MORE.map(renderItem)}
-					</ul>
+					{RESOURCE_GROUPS.map((group, i) => (
+						<Fragment key={group.label}>
+							{i > 0 && (
+								<div className="mx-3 my-2 border-parchment-200 border-t" />
+							)}
+							<span
+								id={`${groupId}-${i}`}
+								className={`${GROUP_LABEL} block px-3 pt-1 pb-1.5`}
+							>
+								{group.label}
+							</span>
+							<ul aria-labelledby={`${groupId}-${i}`} className="space-y-1">
+								{group.resources
+									.filter((resource) => resource.featured)
+									.map(renderItem)}
+								{group.hub &&
+									renderItem({
+										to: group.hub.to,
+										label: group.hub.label,
+										description: `${group.resources.length} ${group.hub.noun}, including ones not shown here`,
+										Icon: LayoutGrid,
+										exact: true,
+									})}
+							</ul>
+						</Fragment>
+					))}
 				</div>
 			)}
 		</div>

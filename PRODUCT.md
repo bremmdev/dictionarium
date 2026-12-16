@@ -39,7 +39,7 @@ Built for learners and for the editor equally: what serves a stranger looking a 
 
 - **Hand-filed by one editor.** Every entry is read and filed by a person. Wiktionary only pre-fills the editor's form, the submit is a separate press after review, and nothing is bulk-imported.
 - **Macrons and senses by use.** Every long vowel is marked with precomposed characters (enforced by `npm run check:macrons`), and senses are ranked by how often each meaning is used. Position is the rank.
-- **Dictionary and grammar together.** Entries link into the conjugation, declension, pronoun and irregular-verb tables. Numbers, proverbs and personal word lists sit beside them.
+- **Dictionary and grammar together.** Entries link into the conjugation, declension, pronoun and irregular-verb tables. Numbers sit with the grammar; practice drills, personal word lists and proverbs sit beside them.
 
 ## Operating Context
 
@@ -49,7 +49,7 @@ Built for learners and for the editor equally: what serves a stranger looking a 
 
 ## Capabilities and Constraints
 
-- **Public routes:** search (`/`), entry (`/verbum/$lemma/$homonym?`), grammar index plus conjugations, declensions, irregular verbs and pronouns (`/grammar/*`), `/numbers`, `/proverbs`, `/word-list`.
+- **Public routes:** search (`/`), entry (`/verbum/$lemma/$homonym?`), grammar (`/grammar`, a hub, plus conjugations, declensions, irregular verbs, pronouns and numbers under it), practice (`/practice/conjugations`, `/practice/word-list`) and reading (`/reading/proverbs`). The resources menu and hubs follow `vault/navigation.md`.
 - **Frequency badges** (Core / Common / Uncommon / Rare) come from LASLA's hand-checked classical corpus. A word LASLA cannot place gets no badge rather than a guess (`vault/frequency.md`).
 - **Homonyms** are separate entries addressed by number.
 - **Analytics** are counted in the app's own SQLite database (`search_events`, `view_events`, `entries.created_at`), with no third-party tool (`vault/analytics.md`).

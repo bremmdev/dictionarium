@@ -49,7 +49,7 @@ const SECTIONS: Section[] = [
 	{ id: "abacus", label: "Abacus", gloss: "counting board" },
 ];
 
-export const Route = createFileRoute("/numbers")({
+export const Route = createFileRoute("/grammar/numbers")({
 	component: RouteComponent,
 	head: () => ({
 		meta: [

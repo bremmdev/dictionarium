@@ -35,7 +35,7 @@ export type FullTable = {
 		| "/grammar/irregular-verbs"
 		| "/grammar/conjugations"
 		| "/grammar/declensions"
-		| "/numbers";
+		| "/grammar/numbers";
 	hash?: string;
 	/** The word whose table it is, when it has none of its own: sum for absum. */
 	like?: string;
@@ -251,10 +251,10 @@ export function fullTableFor(
 		(entry.partOfSpeech === "numeral" || entry.partOfSpeech === "adjective") &&
 		COUNTED.has(entry.lemma)
 	) {
-		return { to: "/numbers", hash: NUMBER_DECLENSION_ID };
+		return { to: "/grammar/numbers", hash: NUMBER_DECLENSION_ID };
 	}
 	if (entry.partOfSpeech === "numeral" && entry.lemma === "mīlle") {
-		return { to: "/numbers", hash: MILLE_ID };
+		return { to: "/grammar/numbers", hash: MILLE_ID };
 	}
 	if (entry.partOfSpeech === "adjective" || entry.partOfSpeech === "numeral") {
 		return DECLINED.get(entry.lemma) ?? adjectiveFor(entry);

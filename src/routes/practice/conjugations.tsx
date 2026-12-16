@@ -9,9 +9,7 @@ import { Heading } from "#/components/Heading";
 import { TextLink } from "#/components/TextLink";
 import { getPracticeVerbs } from "#/server/practice";
 
-// conjugations_ keeps the URL under /grammar/conjugations without nesting the
-// page inside the tables page's layout.
-export const Route = createFileRoute("/grammar/conjugations_/practice")({
+export const Route = createFileRoute("/practice/conjugations")({
 	loader: async () => ({ verbs: await getPracticeVerbs() }),
 	staleTime: 60_000,
 	component: RouteComponent,

@@ -19,7 +19,7 @@ function numeral(lemma: string, partOfSpeech = "numeral") {
 test("ūnus, duo and trēs link to their table on the numbers page", () => {
 	for (const lemma of ["ūnus", "duo", "trēs"]) {
 		assert.deepEqual(fullTableFor(numeral(lemma)), {
-			to: "/numbers",
+			to: "/grammar/numbers",
 			hash: "declining-one-two-three",
 		});
 	}
@@ -27,14 +27,14 @@ test("ūnus, duo and trēs link to their table on the numbers page", () => {
 
 test("ūnus filed as an adjective still links to the numbers page", () => {
 	assert.deepEqual(fullTableFor(numeral("ūnus", "adjective")), {
-		to: "/numbers",
+		to: "/grammar/numbers",
 		hash: "declining-one-two-three",
 	});
 });
 
 test("mīlle links to its own table on the numbers page", () => {
 	assert.deepEqual(fullTableFor(numeral("mīlle")), {
-		to: "/numbers",
+		to: "/grammar/numbers",
 		hash: "declining-mille",
 	});
 });

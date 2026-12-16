@@ -190,7 +190,7 @@ function EditLink({ entry }: { entry: EntryWithSenses }) {
 
 /**
  * The admin's mark on a word they find hard to remember, gathered on
- * /word-list?difficult=true. Hidden from everyone else as EditLink is.
+ * /practice/word-list?difficult=true. Hidden from everyone else as EditLink is.
  */
 function DifficultToggle({
 	entry,

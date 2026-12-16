@@ -346,7 +346,7 @@ No link to `entries` yet. Showing "proverbs using this word" on a word's page wo
 
 The admin's own study list: words they find hard to remember. One row per marked word, `entry_id` as primary key (FK → `entries.id`, `ON DELETE CASCADE`), plus `created_at`.
 
-A table rather than a column on `entries`, because it is private. No public read joins it, so no public read can leak it. Only `getIsDifficult`, `setDifficult` (`src/server/difficult.ts`) and `listDifficultEntries` (`src/server/wordlist.ts`) touch it, and all three carry `authMiddleware`. Marked from the detail page (*Difficile*), listed on `/word-list?difficult=true`.
+A table rather than a column on `entries`, because it is private. No public read joins it, so no public read can leak it. Only `getIsDifficult`, `setDifficult` (`src/server/difficult.ts`) and `listDifficultEntries` (`src/server/wordlist.ts`) touch it, and all three carry `authMiddleware`. Marked from the detail page (*Difficile*), listed on `/practice/word-list?difficult=true`.
 
 ## `accepted_disagreements`
 

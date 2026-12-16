@@ -240,6 +240,20 @@ header nav {
     padding-block-end: 0.5rem;
   }
 
+  /* em follows the browser's font size, so this stacks once logo and button no longer fit side by side. */
+  @media (max-width: 21em) {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "logo"
+      "resources"
+      "admin";
+
+    .resources {
+      justify-self: end;
+      padding-block-end: 0.5rem;
+    }
+  }
+
   @media (min-width: 1024px) {
     grid-template-columns: 1fr auto auto;
     grid-template-areas: "logo admin resources";

@@ -40,7 +40,7 @@ const GENDER_ROWS = GENDER_RULES.map(
 );
 
 // The declension is the row header, so the Latin it names is the cell that
-// carries the gold — the same split the numeral tables on /numbers use.
+// carries the gold — the same split the numeral tables on /grammar/numbers use.
 const GENITIVE_ROWS = GENITIVE_ENDINGS.map(
 	({ declension, ending, example, stem }) => ({
 		id: declension,

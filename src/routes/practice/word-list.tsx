@@ -9,7 +9,7 @@ import { WordListBuilder } from "#/components/wordlist/WordListBuilder";
 import { listDifficultEntries, listEntries } from "#/server/wordlist";
 import { parseWordListSearch } from "#/utils/wordlist/rules";
 
-export const Route = createFileRoute("/word-list")({
+export const Route = createFileRoute("/practice/word-list")({
 	// The same parser the RPC validates with, so the URL never holds a filter
 	// the server would throw away.
 	validateSearch: parseWordListSearch,

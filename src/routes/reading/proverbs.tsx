@@ -9,7 +9,7 @@ import type { Proverb } from "#/db/schema";
 import { listProverbs } from "#/server/proverbs";
 import { ANONYMOUS } from "#/utils/proverbs/rules";
 
-export const Route = createFileRoute("/proverbs")({
+export const Route = createFileRoute("/reading/proverbs")({
 	loader: async () => ({ proverbs: await listProverbs() }),
 	staleTime: 60_000,
 	component: RouteComponent,

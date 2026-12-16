@@ -12,17 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as NumbersRouteImport } from './routes/numbers'
-import { Route as ProverbsRouteImport } from './routes/proverbs'
-import { Route as WordListRouteImport } from './routes/word-list'
 import { Route as AdminHealthRouteImport } from './routes/admin_.health'
 import { Route as AdminStatsRouteImport } from './routes/admin_.stats'
 import { Route as GrammarIndexRouteImport } from './routes/grammar/index'
 import { Route as GrammarConjugationsRouteImport } from './routes/grammar/conjugations'
 import { Route as GrammarDeclensionsRouteImport } from './routes/grammar/declensions'
 import { Route as GrammarIrregularVerbsRouteImport } from './routes/grammar/irregular-verbs'
+import { Route as GrammarNumbersRouteImport } from './routes/grammar/numbers'
 import { Route as GrammarPronounsRouteImport } from './routes/grammar/pronouns'
-import { Route as GrammarConjugationsPracticeRouteImport } from './routes/grammar/conjugations_.practice'
+import { Route as PracticeConjugationsRouteImport } from './routes/practice/conjugations'
+import { Route as PracticeWordListRouteImport } from './routes/practice/word-list'
+import { Route as ReadingProverbsRouteImport } from './routes/reading/proverbs'
 import { Route as VerbumLemmaChar123HomonymChar125RouteImport } from './routes/verbum.$lemma.{-$homonym}'
 
 const IndexRoute = IndexRouteImport.update({
@@ -38,21 +38,6 @@ const AdminRoute = AdminRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NumbersRoute = NumbersRouteImport.update({
-  id: '/numbers',
-  path: '/numbers',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProverbsRoute = ProverbsRouteImport.update({
-  id: '/proverbs',
-  path: '/proverbs',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WordListRoute = WordListRouteImport.update({
-  id: '/word-list',
-  path: '/word-list',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminHealthRoute = AdminHealthRouteImport.update({
@@ -85,17 +70,31 @@ const GrammarIrregularVerbsRoute = GrammarIrregularVerbsRouteImport.update({
   path: '/grammar/irregular-verbs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GrammarNumbersRoute = GrammarNumbersRouteImport.update({
+  id: '/grammar/numbers',
+  path: '/grammar/numbers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GrammarPronounsRoute = GrammarPronounsRouteImport.update({
   id: '/grammar/pronouns',
   path: '/grammar/pronouns',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GrammarConjugationsPracticeRoute =
-  GrammarConjugationsPracticeRouteImport.update({
-    id: '/grammar/conjugations_/practice',
-    path: '/grammar/conjugations/practice',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const PracticeConjugationsRoute = PracticeConjugationsRouteImport.update({
+  id: '/practice/conjugations',
+  path: '/practice/conjugations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticeWordListRoute = PracticeWordListRouteImport.update({
+  id: '/practice/word-list',
+  path: '/practice/word-list',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReadingProverbsRoute = ReadingProverbsRouteImport.update({
+  id: '/reading/proverbs',
+  path: '/reading/proverbs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerbumLemmaChar123HomonymChar125Route =
   VerbumLemmaChar123HomonymChar125RouteImport.update({
     id: '/verbum/$lemma/{-$homonym}',
@@ -107,34 +106,34 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
-  '/numbers': typeof NumbersRoute
-  '/proverbs': typeof ProverbsRoute
-  '/word-list': typeof WordListRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/stats': typeof AdminStatsRoute
   '/grammar/conjugations': typeof GrammarConjugationsRoute
   '/grammar/declensions': typeof GrammarDeclensionsRoute
   '/grammar/irregular-verbs': typeof GrammarIrregularVerbsRoute
+  '/grammar/numbers': typeof GrammarNumbersRoute
   '/grammar/pronouns': typeof GrammarPronounsRoute
+  '/practice/conjugations': typeof PracticeConjugationsRoute
+  '/practice/word-list': typeof PracticeWordListRoute
+  '/reading/proverbs': typeof ReadingProverbsRoute
   '/grammar/': typeof GrammarIndexRoute
-  '/grammar/conjugations/practice': typeof GrammarConjugationsPracticeRoute
   '/verbum/$lemma/{-$homonym}': typeof VerbumLemmaChar123HomonymChar125Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
-  '/numbers': typeof NumbersRoute
-  '/proverbs': typeof ProverbsRoute
-  '/word-list': typeof WordListRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/stats': typeof AdminStatsRoute
   '/grammar/conjugations': typeof GrammarConjugationsRoute
   '/grammar/declensions': typeof GrammarDeclensionsRoute
   '/grammar/irregular-verbs': typeof GrammarIrregularVerbsRoute
+  '/grammar/numbers': typeof GrammarNumbersRoute
   '/grammar/pronouns': typeof GrammarPronounsRoute
+  '/practice/conjugations': typeof PracticeConjugationsRoute
+  '/practice/word-list': typeof PracticeWordListRoute
+  '/reading/proverbs': typeof ReadingProverbsRoute
   '/grammar': typeof GrammarIndexRoute
-  '/grammar/conjugations/practice': typeof GrammarConjugationsPracticeRoute
   '/verbum/$lemma/{-$homonym}': typeof VerbumLemmaChar123HomonymChar125Route
 }
 export interface FileRoutesById {
@@ -142,17 +141,17 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
-  '/numbers': typeof NumbersRoute
-  '/proverbs': typeof ProverbsRoute
-  '/word-list': typeof WordListRoute
   '/admin_/health': typeof AdminHealthRoute
   '/admin_/stats': typeof AdminStatsRoute
   '/grammar/conjugations': typeof GrammarConjugationsRoute
   '/grammar/declensions': typeof GrammarDeclensionsRoute
   '/grammar/irregular-verbs': typeof GrammarIrregularVerbsRoute
+  '/grammar/numbers': typeof GrammarNumbersRoute
   '/grammar/pronouns': typeof GrammarPronounsRoute
+  '/practice/conjugations': typeof PracticeConjugationsRoute
+  '/practice/word-list': typeof PracticeWordListRoute
+  '/reading/proverbs': typeof ReadingProverbsRoute
   '/grammar/': typeof GrammarIndexRoute
-  '/grammar/conjugations_/practice': typeof GrammarConjugationsPracticeRoute
   '/verbum/$lemma/{-$homonym}': typeof VerbumLemmaChar123HomonymChar125Route
 }
 export interface FileRouteTypes {
@@ -161,51 +160,51 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/login'
-    | '/numbers'
-    | '/proverbs'
-    | '/word-list'
     | '/admin/health'
     | '/admin/stats'
     | '/grammar/conjugations'
     | '/grammar/declensions'
     | '/grammar/irregular-verbs'
+    | '/grammar/numbers'
     | '/grammar/pronouns'
+    | '/practice/conjugations'
+    | '/practice/word-list'
+    | '/reading/proverbs'
     | '/grammar/'
-    | '/grammar/conjugations/practice'
     | '/verbum/$lemma/{-$homonym}'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/login'
-    | '/numbers'
-    | '/proverbs'
-    | '/word-list'
     | '/admin/health'
     | '/admin/stats'
     | '/grammar/conjugations'
     | '/grammar/declensions'
     | '/grammar/irregular-verbs'
+    | '/grammar/numbers'
     | '/grammar/pronouns'
+    | '/practice/conjugations'
+    | '/practice/word-list'
+    | '/reading/proverbs'
     | '/grammar'
-    | '/grammar/conjugations/practice'
     | '/verbum/$lemma/{-$homonym}'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/login'
-    | '/numbers'
-    | '/proverbs'
-    | '/word-list'
     | '/admin_/health'
     | '/admin_/stats'
     | '/grammar/conjugations'
     | '/grammar/declensions'
     | '/grammar/irregular-verbs'
+    | '/grammar/numbers'
     | '/grammar/pronouns'
+    | '/practice/conjugations'
+    | '/practice/word-list'
+    | '/reading/proverbs'
     | '/grammar/'
-    | '/grammar/conjugations_/practice'
     | '/verbum/$lemma/{-$homonym}'
   fileRoutesById: FileRoutesById
 }
@@ -213,17 +212,17 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   LoginRoute: typeof LoginRoute
-  NumbersRoute: typeof NumbersRoute
-  ProverbsRoute: typeof ProverbsRoute
-  WordListRoute: typeof WordListRoute
   AdminHealthRoute: typeof AdminHealthRoute
   AdminStatsRoute: typeof AdminStatsRoute
   GrammarConjugationsRoute: typeof GrammarConjugationsRoute
   GrammarDeclensionsRoute: typeof GrammarDeclensionsRoute
   GrammarIrregularVerbsRoute: typeof GrammarIrregularVerbsRoute
+  GrammarNumbersRoute: typeof GrammarNumbersRoute
   GrammarPronounsRoute: typeof GrammarPronounsRoute
+  PracticeConjugationsRoute: typeof PracticeConjugationsRoute
+  PracticeWordListRoute: typeof PracticeWordListRoute
+  ReadingProverbsRoute: typeof ReadingProverbsRoute
   GrammarIndexRoute: typeof GrammarIndexRoute
-  GrammarConjugationsPracticeRoute: typeof GrammarConjugationsPracticeRoute
   VerbumLemmaChar123HomonymChar125Route: typeof VerbumLemmaChar123HomonymChar125Route
 }
 
@@ -248,27 +247,6 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/numbers': {
-      id: '/numbers'
-      path: '/numbers'
-      fullPath: '/numbers'
-      preLoaderRoute: typeof NumbersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/proverbs': {
-      id: '/proverbs'
-      path: '/proverbs'
-      fullPath: '/proverbs'
-      preLoaderRoute: typeof ProverbsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/word-list': {
-      id: '/word-list'
-      path: '/word-list'
-      fullPath: '/word-list'
-      preLoaderRoute: typeof WordListRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin_/health': {
@@ -313,6 +291,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GrammarIrregularVerbsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/grammar/numbers': {
+      id: '/grammar/numbers'
+      path: '/grammar/numbers'
+      fullPath: '/grammar/numbers'
+      preLoaderRoute: typeof GrammarNumbersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/grammar/pronouns': {
       id: '/grammar/pronouns'
       path: '/grammar/pronouns'
@@ -320,11 +305,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GrammarPronounsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/grammar/conjugations_/practice': {
-      id: '/grammar/conjugations_/practice'
-      path: '/grammar/conjugations/practice'
-      fullPath: '/grammar/conjugations/practice'
-      preLoaderRoute: typeof GrammarConjugationsPracticeRouteImport
+    '/practice/conjugations': {
+      id: '/practice/conjugations'
+      path: '/practice/conjugations'
+      fullPath: '/practice/conjugations'
+      preLoaderRoute: typeof PracticeConjugationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice/word-list': {
+      id: '/practice/word-list'
+      path: '/practice/word-list'
+      fullPath: '/practice/word-list'
+      preLoaderRoute: typeof PracticeWordListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reading/proverbs': {
+      id: '/reading/proverbs'
+      path: '/reading/proverbs'
+      fullPath: '/reading/proverbs'
+      preLoaderRoute: typeof ReadingProverbsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verbum/$lemma/{-$homonym}': {
@@ -341,17 +340,17 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   LoginRoute: LoginRoute,
-  NumbersRoute: NumbersRoute,
-  ProverbsRoute: ProverbsRoute,
-  WordListRoute: WordListRoute,
   AdminHealthRoute: AdminHealthRoute,
   AdminStatsRoute: AdminStatsRoute,
   GrammarConjugationsRoute: GrammarConjugationsRoute,
   GrammarDeclensionsRoute: GrammarDeclensionsRoute,
   GrammarIrregularVerbsRoute: GrammarIrregularVerbsRoute,
+  GrammarNumbersRoute: GrammarNumbersRoute,
   GrammarPronounsRoute: GrammarPronounsRoute,
+  PracticeConjugationsRoute: PracticeConjugationsRoute,
+  PracticeWordListRoute: PracticeWordListRoute,
+  ReadingProverbsRoute: ReadingProverbsRoute,
   GrammarIndexRoute: GrammarIndexRoute,
-  GrammarConjugationsPracticeRoute: GrammarConjugationsPracticeRoute,
   VerbumLemmaChar123HomonymChar125Route: VerbumLemmaChar123HomonymChar125Route,
 }
 export const routeTree = rootRouteImport

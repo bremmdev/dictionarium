@@ -74,7 +74,7 @@ function ConjugationsBanner() {
 						in the dictionary.
 					</p>
 					<p className="mt-4 text-lg">
-						<TextLink to="/grammar/conjugations/practice">
+						<TextLink to="/practice/conjugations">
 							Test yourself in the conjugation practice
 						</TextLink>
 					</p>

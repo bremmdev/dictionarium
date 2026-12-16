@@ -14,7 +14,7 @@ type BannerProps = {
 
 // A pair of illustrations splits the column and leans away from itself, so it
 // reads as a spread rather than a row. Pages that hand over more than a couple
-// of images size them themselves — see the numerals on /numbers.
+// of images size them themselves — see the numerals on /grammar/numbers.
 const DEFAULT_ILLUSTRATION = [
 	"flex-1 -translate-y-4 -rotate-8",
 	"flex-1 translate-y-4 rotate-7",

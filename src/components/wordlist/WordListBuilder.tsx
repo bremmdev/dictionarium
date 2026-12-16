@@ -23,7 +23,7 @@ import {
 } from "#/utils/wordlist/rules";
 import { WordCard } from "./WordCard";
 
-const route = getRouteApi("/word-list");
+const route = getRouteApi("/practice/word-list");
 
 const LABEL =
 	"block font-semibold text-gold-600 text-sm uppercase tracking-[0.18em]";
@@ -321,7 +321,7 @@ function CaseChipGroup({
 export function WordListBuilder() {
 	const root = useLoaderData({ from: "__root__" });
 	const search = route.useSearch();
-	const navigate = useNavigate({ from: "/word-list" });
+	const navigate = useNavigate({ from: "/practice/word-list" });
 	const { entries, truncated } = route.useLoaderData();
 	// See Search: each filter set is a new match, so isFetching on the match on
 	// screen never flips — the router's own loading flag does.

@@ -12,7 +12,7 @@ import { bandFor, matchLexeme } from "#/utils/entries/frequency";
 import { fixedInflection } from "#/utils/inflection/fixed";
 import { paradigm } from "#/utils/inflection/paradigm";
 
-/** Every filed regular Core verb with forms to ask about, for /grammar/conjugations/practice. */
+/** Every filed regular Core verb with forms to ask about, for /practice/conjugations. */
 export const getPracticeVerbs = createServerFn({ method: "GET" }).handler(
 	async (): Promise<Array<PracticeVerb>> => {
 		const verbs = await db

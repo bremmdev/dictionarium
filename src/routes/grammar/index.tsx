@@ -4,7 +4,7 @@ import { Info } from "lucide-react";
 import acanthus from "#/assets/acanthus-sketch.svg";
 import arch from "#/assets/arch-sketch.svg";
 import { Banner } from "#/components/Banner";
-import { GRAMMAR_TOPICS } from "#/components/grammar/topics";
+import { GRAMMAR } from "#/components/resources";
 import { Heading } from "#/components/Heading";
 
 export const Route = createFileRoute("/grammar/")({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/grammar/")({
 			{
 				name: "description",
 				content:
-					"Latin grammar with macrons: the declensions, the conjugations, the irregular verbs and the pronouns.",
+					"Latin grammar with macrons: the declensions, the conjugations, the irregular verbs, the pronouns and the numbers.",
 			},
 		],
 	}),
@@ -70,7 +70,7 @@ function RouteComponent() {
 			<GrammarBanner />
 			<div className="mx-auto max-w-page-width px-4 sm:px-8 py-16 md:py-24">
 				<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{GRAMMAR_TOPICS.map(({ to, label, description, Icon }) => (
+					{GRAMMAR.resources.map(({ to, label, description, Icon }) => (
 						<li key={to}>
 							<Link
 								to={to}

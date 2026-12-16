@@ -1,4 +1,4 @@
-// Data and logic for /grammar/conjugations/practice — no JSX, so the tests can import it.
+// Data and logic for /practice/conjugations — no JSX, so the tests can import it.
 
 import { IRREGULAR_VERBS } from "#/components/irregular-verbs/IrregularVerbs.utils";
 import { PERFECT_PASSIVE_AUXILIARY } from "#/utils/inflection/endings";

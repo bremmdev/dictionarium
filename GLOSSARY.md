@@ -30,6 +30,30 @@ A passive in every person, made by turning the active's direct object into the s
 A passive with no subject, 3rd singular only, used by verbs with no direct object: *venītur*, *ventum est*, "people come, came". Filed as `impersonal`.
 _Avoid_: intransitive (a verb's construction, not its passive)
 
+### Resources
+
+**Resource**:
+Any page beside the dictionary itself that a learner can open from the resources menu; every resource belongs to exactly one group.
+
+**Grammar** (group):
+Resources that explain how forms are built: conjugations, declensions, irregular verbs, pronouns, numbers.
+
+**Practice** (group):
+Resources you do rather than read: drills and your own word lists.
+_Avoid_: tools, exercises (for the group)
+
+**Reading** (group):
+Resources made of Latin texts to read, such as proverbs.
+_Avoid_: more, other, extras
+
+**Hub**:
+The page that lists every resource in one group; the menu may show only some of them, the hub never leaves one out.
+_Avoid_: overview, landing page, index
+
+**Featured**:
+A resource the editor has chosen to show in the resources menu for its group; the rest are reached through the group's hub.
+_Avoid_: popular, top
+
 ### Frequency
 
 **Core**:
