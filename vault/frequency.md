@@ -6,8 +6,8 @@ Each entry shows **Core**, **Common**, **Uncommon** or **Rare**, from one source
 | -------- | ----------- | ------------------ |
 | Core     | 1–1,000     | about 270+ times   |
 | Common   | 1,001–3,000 | about 62–270 times |
-| Uncommon | 3,001–8,000 | about 7–62 times   |
-| Rare     | 8,001+      | fewer than 7 times |
+| Uncommon | 3,001–8,000 | about 8–62 times   |
+| Rare     | 8,001+      | fewer than 8 times |
 
 The thresholds are `BANDS` in `src/utils/entries/frequency.ts`. Changing them needs nothing else.
 
