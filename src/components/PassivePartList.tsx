@@ -1,3 +1,4 @@
+import { PersonLabel } from "#/components/conjugations/Labels";
 import type { PassiveParts } from "#/utils/inflection/passive";
 
 const LABEL =
@@ -34,11 +35,18 @@ export function PassivePartList({
 	const impersonal = passive.use === "impersonal";
 	const parts = [
 		{
-			label: impersonal ? "present, 3rd sg. only" : "present",
+			id: "present",
+			label: impersonal ? (
+				<>
+					present, <PersonLabel person="3sg" /> only
+				</>
+			) : (
+				"present"
+			),
 			form: passive.present,
 		},
-		{ label: "infinitive", form: passive.infinitive },
-		{ label: "perfect", form: passive.perfect },
+		{ id: "infinitive", label: "infinitive", form: passive.infinitive },
+		{ id: "perfect", label: "perfect", form: passive.perfect },
 	].filter((part) => part.form !== null);
 
 	return (
@@ -49,7 +57,7 @@ export function PassivePartList({
 			<ol className="mt-2 grid gap-3 sm:grid-cols-3">
 				{parts.map((part) => (
 					<li
-						key={part.label}
+						key={part.id}
 						className="rounded-lg border border-parchment-200 bg-parchment-100 px-4 py-3"
 					>
 						<p className={LABEL}>{part.label}</p>

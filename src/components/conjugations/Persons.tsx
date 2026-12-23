@@ -38,7 +38,12 @@ export function Persons() {
 				set of its own; every other active tense uses these six.
 			</p>
 			<Table
-				caption="The six persons, their endings, and the present of salūtō."
+				caption={
+					<>
+						The six persons, their endings, and the present of{" "}
+						<span lang="la">salūtō</span>.
+					</>
+				}
 				columns={COLUMNS}
 				rows={ROWS}
 			/>
