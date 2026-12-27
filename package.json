@@ -33,7 +33,7 @@
     "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
-    "@bremmdev/m7kit": "^0.67.0",
+    "@bremmdev/m7kit": "^0.67.1",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-devtools": "^0.10.12",
     "@tanstack/react-router": "^1.170.35",
