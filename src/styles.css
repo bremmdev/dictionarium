@@ -221,51 +221,81 @@ body {
 header nav {
   display: grid;
   align-items: center;
-  grid-template-columns: 1fr auto;
+  column-gap: 0.75rem;
+  /* The middle column is shared, so neither row's widths push the other's. */
+  grid-template-columns: auto 1fr auto;
   grid-template-areas:
-    "logo resources"
-    "admin admin";
+    "logo logo language"
+    "admin resources resources";
 
   .logo {
     grid-area: logo;
   }
 
-  .resources {
-    grid-area: resources;
+  .ui-language {
+    grid-area: language;
+    justify-self: end;
   }
 
-  .admin-controls {
+  .admin {
     grid-area: admin;
-    justify-self: center;
+    justify-self: start;
     padding-block-end: 0.5rem;
   }
 
-  /* em follows the browser's font size, so this stacks once logo and button no longer fit side by side. */
-  @media (max-width: 21em) {
+  .resources {
+    grid-area: resources;
+    justify-self: end;
+    padding-block-end: 0.5rem;
+  }
+
+  /* em follows the browser's font size, so this stacks once two no longer fit side by side. */
+  @media (max-width: 19em) {
     grid-template-columns: 1fr;
     grid-template-areas:
       "logo"
-      "resources"
-      "admin";
+      "language"
+      "admin"
+      "resources";
 
-    .resources {
-      justify-self: end;
-      padding-block-end: 0.5rem;
+    .ui-language {
+      margin-block-end: 0.5rem;
     }
   }
 
-  @media (min-width: 1024px) {
-    grid-template-columns: 1fr auto auto;
-    grid-template-areas: "logo admin resources";
+  /* One row once it fits without crowding; the admin's has one menu more. */
+  @media (min-width: 32em) {
+    &:not([data-admin]) {
+      grid-template-columns: 1fr auto auto;
+      grid-template-areas: "logo resources language";
 
-    .admin-controls {
-      justify-self: end;
-      padding-block-end: 0;
-      margin-inline-start: 1.5rem;
+      .resources {
+        padding-block-end: 0;
+      }
+    }
+  }
+
+  @media (min-width: 52em) {
+    &[data-admin] {
+      grid-template-columns: 1fr auto auto auto;
+      grid-template-areas: "logo admin resources language";
+
+      .admin,
+      .resources {
+        padding-block-end: 0;
+      }
     }
   }
 }
 
+/* The chosen language is a fill, which forced colours would drop. */
+@media (forced-colors: active) {
+  .ui-language-option:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
 
 button {
   cursor: pointer;

@@ -8,6 +8,7 @@ import { Search as SearchIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { Heading } from "#/components/Heading";
 import { Results } from "./Results";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 const route = getRouteApi("/");
 
@@ -87,7 +88,6 @@ export function Search() {
 					{value !== "" && (
 						<button
 							type="button"
-							lang="la"
 							onClick={() => {
 								setValue("");
 								runSearch("");
@@ -97,22 +97,15 @@ export function Search() {
 							}}
 							className="focus-ring shrink-0 rounded-sm px-2 py-2 font-semibold text-ink-600 text-sm uppercase tracking-[0.12em] hover:text-accent sm:text-base"
 						>
-							dēlē
-							<span className="sr-only" lang="en">
-								{" (clear)"}
-							</span>
+							<UiLabel la="dēlē" en="Clear" />
 						</button>
 					)}
 					<Button
 						type="submit"
 						variant="primary"
 						className="shrink-0 uppercase max-sm:px-3 max-sm:text-base"
-						lang="la"
 					>
-						Quaere
-						<span className="sr-only" lang="en">
-							{" (search)"}
-						</span>
+						<UiLabel la="Quaere" en="Search" />
 					</Button>
 				</form>
 			</search>

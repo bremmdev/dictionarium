@@ -43,10 +43,13 @@ const NUMERALS = [
 }));
 
 const SECTIONS: Section[] = [
-	{ id: "numerals", label: "Numerī", gloss: "numerals" },
+	{ id: "numerals", label: { la: "Numerī", en: "Numerals" } },
 	{ id: "counting", label: "Counting" },
 	{ id: "ordinals", label: "Ordinals" },
-	{ id: "abacus", label: "Abacus", gloss: "counting board" },
+	{
+		id: "abacus",
+		label: { la: "Abacus", en: "Abacus", gloss: "counting board" },
+	},
 ];
 
 export const Route = createFileRoute("/grammar/numbers")({

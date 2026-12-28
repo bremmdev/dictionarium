@@ -6,6 +6,8 @@ Correcting a word already on file is the same desk, not a second one: `/admin?id
 
 Proverbs have a desk of their own beside it — see [The proverb desk](#the-proverb-desk).
 
+The labels below are the Latin ones (*Quaere*, *Adde*, *Ēmenda*). With the UI language in English they read Search, Add and Save, see [ui-language.md](./ui-language.md).
+
 Two consequences worth naming up front:
 
 - **Nothing in the form decides what is valid.** `parseEntryDraft` does, and the form calls it for the messages only.

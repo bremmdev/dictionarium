@@ -7,6 +7,7 @@ import { Banner } from "#/components/Banner";
 import { Heading } from "#/components/Heading";
 import { SEARCH_TITLE_ID, Search } from "#/components/search/Search";
 import { searchEntries } from "#/server/search";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 export const Route = createFileRoute("/")({
 	// q is optional so that a bare "/" stays a bare "/". If this always returned
@@ -96,9 +97,12 @@ function Home() {
 					variant="h2"
 					id={SEARCH_TITLE_ID}
 					className="mx-auto scroll-mt-4 text-center uppercase tracking-wide"
-					lang="la"
 				>
-					Quaere verba latīna
+					<UiLabel
+						la="Quaere verba latīna"
+						en="Search Latin words"
+						gloss={null}
+					/>
 				</Heading>
 				<Search />
 			</section>

@@ -1,0 +1,58 @@
+# UI language
+
+Decided 2026-12-28. The site's own labels are English by default, and a switcher in the header sets them to Latin. Before this, buttons and headings were always Latin, with English only for screen readers. That kept novices out: someone who can't read *Quaere* can't find the search button, and the hidden gloss helped nobody who could see the page.
+
+The term is in `GLOSSARY.md` under *Interface*.
+
+## What follows it
+
+| Text | English | Latin |
+| --- | --- | --- |
+| Buttons and links | Search | *Quaere*, with the hidden gloss "(search)" |
+| Short messages | Nothing found. | *Nihil inventum.* |
+| Section titles and jump links | Cases | *Cāsūs* |
+| Tense, mood, voice and part of speech | Present | *Praesēns* |
+| Admin screens | Add word | *Scrībe* |
+| Announcements and help text that name a label | Not saved. | *Nōn licet.* |
+
+## What never does
+
+- **The dictionary's content:** lemmas, forms, examples, senses.
+- **Explanations, form labels and page titles in the tab.** They are English in both. That is why the document stays `lang="en"` whatever is chosen.
+- **Banner titles** (*Verba sub manū*, *Grammatica*). They are the brand, and each has a tooltip that explains it.
+- **Headings that name Latin words** (*Ipse et īdem*, *sum*). The words are the subject.
+
+## How to write a label
+
+On screen, `<UiLabel>` (`src/components/ui-language/UiLabel.tsx`). It sets `lang="la"` and the gloss, so the element around it carries neither:
+
+```tsx
+<Button type="submit"><UiLabel la="Quaere" en="Search" /></Button>
+<UiLabel la="Adde" en="Add" gloss="add entry" />
+<UiLabel la="Nihil inventum." en="Nothing found." gloss={null} />
+```
+
+`gloss` defaults to the English in lower case. Pass `null` only when English beside the label already explains it. In English there is no Latin and no gloss.
+
+For a flat string, such as an announcement, `useUiText()`. Call it inside an effect event, so that switching the language doesn't announce an old message again.
+
+A new Latin label always comes with its English. Latin on its own is only for the exceptions above.
+
+## Where the choice is kept
+
+In a cookie, `dictionarium-ui-language`, for a year. The root loader reads it, so the first render is already right. Anything but `la` is English.
+
+The server sets it (`saveUiLanguage`), because Safari drops a cookie written by a script after seven days. The page switches at once and doesn't wait for the save; if that fails, the choice lasts until the next load.
+
+## The header
+
+On phones the switcher takes the top right, and Resources moves to a second row, with the Admin menu on its left for the editor. It is one row from 32em for a visitor and 52em for the editor. Below 19em, which is mostly enlarged text, everything stacks.
+
+Both menus are a `HeaderMenu`, which has the keyboard and focus behaviour.
+
+## Rejected
+
+- **Always Latin with a hidden gloss.** The rule until now. It solved the problem for screen reader users only.
+- **localStorage.** The server can't read it, so a reader who chose Latin would see English flip to Latin on every full page load.
+- **Visible English subtitles under the Latin.** Rejected earlier, and still: twice the text on every button.
+- **Following the browser's language.** Nobody's browser asks for Latin.

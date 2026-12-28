@@ -6,11 +6,13 @@ import {
 	type Mood,
 	SYSTEMS,
 	type VerbParadigm,
+	upperFirst,
 	VOICE_LABELS,
 	type Voice,
 } from "./Conjugations.utils";
 import { Cetera } from "./Cetera";
 import { SystemTable } from "./SystemTable";
+import { UiLabel, type UiLabelProps } from "#/components/ui-language/UiLabel";
 
 type System = keyof typeof SYSTEMS;
 
@@ -37,7 +39,7 @@ const PANELS: Panel[] = [
 
 const SYSTEMS_IN_ORDER: System[] = ["present", "perfect"];
 
-type Tab = { id: string; la: string; en: string; content: React.ReactNode };
+type Tab = UiLabelProps & { id: string; content: React.ReactNode };
 
 /**
  * A tab per mood and voice that has forms, then Cētera where the verb has it.
@@ -50,7 +52,7 @@ export function Verb({ verb, notes, headingAs = "h4" }: VerbProps) {
 	).map(({ mood, voice }) => ({
 		id: `${mood}-${voice}`,
 		la: `${MOOD_LABELS[mood].la} ${VOICE_LABELS[voice].la.toLowerCase()}`,
-		en: `${MOOD_LABELS[mood].en} ${VOICE_LABELS[voice].en}`,
+		en: `${upperFirst(MOOD_LABELS[mood].en)} ${VOICE_LABELS[voice].en}`,
 		content: (
 			<MoodTables
 				verb={verb}
@@ -64,7 +66,8 @@ export function Verb({ verb, notes, headingAs = "h4" }: VerbProps) {
 		tabs.push({
 			id: "cetera",
 			la: "Cētera",
-			en: "imperative, infinitives and participles",
+			en: "Other forms",
+			gloss: "imperative, infinitives and participles",
 			content: <Cetera lemma={lemma} cetera={verb.cetera} />,
 		});
 	}
@@ -82,17 +85,13 @@ export function Verb({ verb, notes, headingAs = "h4" }: VerbProps) {
 			{tabs.length > 1 ? (
 				<Tabs>
 					<Tabs.List className="flex flex-wrap justify-center">
-						{tabs.map(({ id, la, en }) => (
+						{tabs.map(({ id, content: _, ...label }) => (
 							<Tabs.Tab
 								key={id}
 								label={id}
-								lang="la"
 								className="px-2 py-1.5 text-sm uppercase sm:px-4 sm:py-2 sm:text-base sm:tracking-wide"
 							>
-								{la}
-								<span className="sr-only" lang="en">
-									{` (${en})`}
-								</span>
+								<UiLabel {...label} />
 							</Tabs.Tab>
 						))}
 					</Tabs.List>

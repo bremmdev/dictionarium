@@ -144,7 +144,7 @@ m7kit `Tabs` (0.66.0) details, read from its built source:
 
 **Banner**: H1 *Coniugātiōnēs.* with an Info tooltip: "Conjugations." Literally a *yoking together*: the endings are yoked onto the stem. Use two unused `*-sketch.svg` illustrations, for example `scroll-sketch` and `wreath-sketch`; check that neither is used on another page. `head`: "Conjugations — Dictionarium Latinum" plus a one-line description.
 
-Tab visible labels: *Indicātīvus āctīvum*, *Indicātīvus passīvum*, *Coniūnctīvus āctīvum*, *Coniūnctīvus passīvum*, *Cētera* (gloss: "imperative, infinitives and participles"). Table tense headers: *Praesēns*, *Imperfectum*, *Futūrum*, *Perfectum*, *Plūperfectum* (shortened from *Plūsquamperfectum* for column width, at the user's request), *Futūrum exāctum*.
+Tab and tense names follow the UI language ([ui-language.md](./ui-language.md)); these are the Latin ones. Tab labels: *Indicātīvus āctīvum*, *Indicātīvus passīvum*, *Coniūnctīvus āctīvum*, *Coniūnctīvus passīvum*, *Cētera* (gloss: "imperative, infinitives and participles"). Table tense headers: *Praesēns*, *Imperfectum*, *Futūrum*, *Perfectum*, *Plūperfectum* (shortened from *Plūsquamperfectum* for column width, at the user's request), *Futūrum exāctum*.
 
 ## Phases
 

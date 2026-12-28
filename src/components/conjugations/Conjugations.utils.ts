@@ -33,21 +33,29 @@ export const TENSES = [
 ] as const;
 export type Tense = (typeof TENSES)[number];
 
-/** The Latin name a table header shows, and the English it is glossed with. */
+/** The names are lower case for running text; upperFirst makes one a label. */
+export const upperFirst = (text: string) =>
+	text[0].toUpperCase() + text.slice(1);
+
+/** Each tense in both UI languages. */
 export const TENSE_LABELS: Record<
 	Tense,
-	{ la: string; en: string; short?: string }
+	{ la: string; en: string; short?: { la: string; en: string } }
 > = {
 	present: { la: "Praesēns", en: "present" },
 	imperfect: { la: "Imperfectum", en: "imperfect" },
 	future: { la: "Futūrum", en: "future" },
 	perfect: { la: "Perfectum", en: "perfect" },
 	// Short for Plūsquamperfectum, which made the column too wide.
-	pluperfect: { la: "Plūperfectum", en: "pluperfect", short: "Plūperf." },
+	pluperfect: {
+		la: "Plūperfectum",
+		en: "pluperfect",
+		short: { la: "Plūperf.", en: "Pluperf." },
+	},
 	futurePerfect: {
 		la: "Futūrum exāctum",
 		en: "future perfect",
-		short: "Fut. exāct.",
+		short: { la: "Fut. exāct.", en: "Fut. perf." },
 	},
 };
 
@@ -65,7 +73,7 @@ export const MOOD_TENSES = {
 
 export type Mood = keyof typeof MOOD_TENSES;
 
-/** The Latin name on a verb's tab, and its English gloss. */
+/** Each mood in both UI languages. */
 export const MOOD_LABELS: Record<Mood, { la: string; en: string }> = {
 	indicative: { la: "Indicātīvus", en: "indicative" },
 	subjunctive: { la: "Coniūnctīvus", en: "subjunctive" },

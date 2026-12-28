@@ -7,6 +7,7 @@ import {
 	CONJUGATION_GROUPS,
 	type RegularConjugation,
 } from "./Conjugations.utils";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 // Checked against Allen & Greenough §§ 154, 157, 439, 441–447, 483–484,
 // 515–517, 531, 533, 537–538, 545–547, 549 and 574.
@@ -169,7 +170,10 @@ const SEQUENCE_ROWS = [
 
 export function Subjunctive() {
 	return (
-		<GrammarSection id="subjunctive" title="Coniūnctīvus" lang="la">
+		<GrammarSection
+			id="subjunctive"
+			title={<UiLabel la="Coniūnctīvus" en="The subjunctive" gloss={null} />}
+		>
 			<p>
 				A Latin verb has three moods that take personal endings. The indicative
 				states things and asks about them, the imperative gives orders, and the

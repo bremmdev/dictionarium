@@ -3,6 +3,7 @@ import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import { PERSONAL_ENDINGS, PERSONS } from "./Conjugations.utils";
 import { PersonLabel } from "./Labels";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 const COLUMNS = [
 	{ key: "person", label: "Person" },
@@ -28,7 +29,10 @@ const ROWS = PERSONS.map((person) => {
 
 export function Persons() {
 	return (
-		<GrammarSection id="persons" title="Persōnae" lang="la">
+		<GrammarSection
+			id="persons"
+			title={<UiLabel la="Persōnae" en="Persons" gloss={null} />}
+		>
 			<p>
 				A Latin verb carries its subject in its ending.{" "}
 				<LatinWord>salūtō</LatinWord> is a whole sentence, <em>I greet</em>, so

@@ -12,6 +12,7 @@ import {
 	THIRD,
 } from "./Adjectives.utils";
 import { GenderedParadigm } from "./GenderedParadigm";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 const FILING_ROWS = ADJECTIVE_FILING.map(({ entry, className, tells }) => ({
 	id: entry,
@@ -171,7 +172,10 @@ function Paradigm({ paradigm }: { paradigm: AdjectiveParadigm }) {
 
 export function Adjectives() {
 	return (
-		<GrammarSection id="adjectives" title="Adiectīva" lang="la">
+		<GrammarSection
+			id="adjectives"
+			title={<UiLabel la="Adiectīva" en="Adjectives" gloss={null} />}
+		>
 			<p>
 				An adjective agrees with its noun in case, number and gender, but not in
 				declension. It borrows nothing from the noun beside it except those

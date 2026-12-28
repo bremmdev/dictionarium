@@ -12,6 +12,7 @@ import {
 	TENSE_LABELS,
 	TENSES,
 	type Tense,
+	upperFirst,
 	VOICE_LABELS,
 	VOICES,
 	type Voice,
@@ -37,6 +38,8 @@ import {
 	savePracticeState,
 	type Score,
 } from "./Practice.utils";
+import { UiLabel } from "#/components/ui-language/UiLabel";
+import { useUiLanguage } from "#/components/ui-language/UiLanguage";
 
 const PART_LABELS: Record<Part, string> = {
 	mood: "Mood",
@@ -257,10 +260,10 @@ export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 							value={answer.mood}
 							onChange={(mood) => choose("mood", mood)}
 							renderLabel={(mood) => (
-								<>
-									<span lang="la">{MOOD_LABELS[mood].la}</span>
-									<span className="sr-only">{` (${MOOD_LABELS[mood].en})`}</span>
-								</>
+								<UiLabel
+									la={MOOD_LABELS[mood].la}
+									en={upperFirst(MOOD_LABELS[mood].en)}
+								/>
 							)}
 						/>
 						<ChipGroup
@@ -278,10 +281,10 @@ export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 							value={answer.voice}
 							onChange={(voice) => choose("voice", voice)}
 							renderLabel={(voice) => (
-								<>
-									<span lang="la">{VOICE_LABELS[voice].la}</span>
-									<span className="sr-only">{` (${VOICE_LABELS[voice].en})`}</span>
-								</>
+								<UiLabel
+									la={VOICE_LABELS[voice].la}
+									en={upperFirst(VOICE_LABELS[voice].en)}
+								/>
 							)}
 						/>
 
@@ -354,9 +357,11 @@ function ChipGroup<T extends string>({
 	);
 }
 
-/** The Latin name with its English, as the choices show them. */
+/** The name as the choices show it; the Latin keeps its English in sight. */
 function ValueLabel({ part, value }: { part: Part; value: string }) {
+	const { language } = useUiLanguage();
 	const { la, en } = labelsFor(part, value);
+	if (language === "en") return <>{en}</>;
 	return (
 		<>
 			<span lang="la">{la}</span> ({en})

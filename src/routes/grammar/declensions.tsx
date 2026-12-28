@@ -12,10 +12,10 @@ import { Heading } from "#/components/Heading";
 import { type Section, SectionNav } from "#/components/SectionNav";
 
 const SECTIONS: Section[] = [
-	{ id: "cases", label: "Cāsūs", gloss: "cases" },
+	{ id: "cases", label: { la: "Cāsūs", en: "Cases" } },
 	{ id: "filing", label: "Filing a noun" },
 	{ id: "declensions", label: "The five declensions" },
-	{ id: "adjectives", label: "Adiectīva", gloss: "adjectives" },
+	{ id: "adjectives", label: { la: "Adiectīva", en: "Adjectives" } },
 ];
 
 export const Route = createFileRoute("/grammar/declensions")({

@@ -14,10 +14,10 @@ import { type Section, SectionNav } from "#/components/SectionNav";
 import { TextLink } from "#/components/TextLink";
 
 const SECTIONS: Section[] = [
-	{ id: "persons", label: "Persōnae", gloss: "persons" },
+	{ id: "persons", label: { la: "Persōnae", en: "Persons" } },
 	{ id: "filing", label: "Filing a verb" },
 	{ id: "translating", label: "Translating" },
-	{ id: "subjunctive", label: "Coniūnctīvus", gloss: "the subjunctive" },
+	{ id: "subjunctive", label: { la: "Coniūnctīvus", en: "The subjunctive" } },
 	{ id: "conjugations", label: "The conjugations" },
 ];
 

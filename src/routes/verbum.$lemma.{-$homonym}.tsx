@@ -48,6 +48,7 @@ import { getIsDifficult, setDifficult } from "#/server/difficult";
 import { type EntryPage, getEntry } from "#/server/search";
 import { bandLabel } from "#/utils/entries/frequency";
 import { entryLink, homonymLabel, parseHomonym } from "#/utils/entries/links";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 export const Route = createFileRoute("/verbum/$lemma/{-$homonym}")({
 	// q is only carried so the back link can restore the search the user came
@@ -129,9 +130,8 @@ const ILLUSTRATIONS: Record<string, string> = {
 };
 
 /**
- * The part of speech in the language the page is about. It fills the eyebrow
- * slot the banner on the home page uses, and a Latin dictionary may as well
- * name its own parts of speech in Latin.
+ * The part of speech for the eyebrow slot above the lemma, when the UI
+ * language is Latin.
  */
 const LATIN_PART_OF_SPEECH: Record<string, string> = {
 	adjective: "adiectīvum",
@@ -177,13 +177,9 @@ function EditLink({ entry }: { entry: EntryWithSenses }) {
 			to="/admin"
 			search={{ id: entry.id }}
 			className="focus-ring inline-flex items-center gap-2 rounded-full border border-parchment-300 bg-parchment-50 px-4 py-1.5 font-semibold text-gold-600 text-label uppercase tracking-[0.18em] hover:border-accent hover:text-accent"
-			lang="la"
 		>
 			<Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-			Ēmendā
-			<span className="sr-only" lang="en">
-				{" (edit this entry)"}
-			</span>
+			<UiLabel la="Ēmendā" en="Edit" gloss="edit this entry" />
 		</Link>
 	);
 }
@@ -239,17 +235,13 @@ function DifficultToggle({
 					? "border-accent bg-accent text-parchment-50 hover:bg-accent/90"
 					: "border-parchment-300 bg-parchment-50 text-gold-600 hover:border-accent hover:text-accent"
 			}`}
-			lang="la"
 		>
 			<Bookmark
 				className="h-3.5 w-3.5"
 				fill={entry.difficult ? "currentColor" : "none"}
 				aria-hidden="true"
 			/>
-			Difficile
-			<span className="sr-only" lang="en">
-				{" (hard to remember)"}
-			</span>
+			<UiLabel la="Difficile" en="Difficult" gloss="hard to remember" />
 		</button>
 	);
 }
@@ -355,11 +347,14 @@ function WordBanner({
 						<DifficultToggle entry={entry} />
 					</div>
 
-					<p
-						className="mt-6 font-medium text-gold-600 text-sm uppercase tracking-[0.32em] md:text-base"
-						lang="la"
-					>
-						{LATIN_PART_OF_SPEECH[entry.partOfSpeech] ?? entry.partOfSpeech}
+					<p className="mt-6 font-medium text-gold-600 text-sm uppercase tracking-[0.32em] md:text-base">
+						<UiLabel
+							la={
+								LATIN_PART_OF_SPEECH[entry.partOfSpeech] ?? entry.partOfSpeech
+							}
+							en={entry.partOfSpeech}
+							gloss={null}
+						/>
 					</p>
 
 					{/* The lemma is the page's h1 and now sits in a banner, so it takes

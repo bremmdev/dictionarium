@@ -22,6 +22,7 @@ import {
 	type WordListSearch,
 } from "#/utils/wordlist/rules";
 import { WordCard } from "./WordCard";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 const route = getRouteApi("/practice/word-list");
 
@@ -478,11 +479,8 @@ export function WordListBuilder() {
 					)}
 				</div>
 
-				<Button type="submit" variant="primary" className="uppercase" lang="la">
-					Collige
-					<span className="sr-only" lang="en">
-						{" (build list)"}
-					</span>
+				<Button type="submit" variant="primary" className="uppercase">
+					<UiLabel la="Collige" en="Build list" />
 				</Button>
 			</form>
 
@@ -511,8 +509,8 @@ export function WordListBuilder() {
 
 				{entries.length === 0 && !isFetching && (
 					<p className="text-center text-lg">
-						<span className="font-bold text-accent" lang="la">
-							Nihil inventum.
+						<span className="font-bold text-accent">
+							<UiLabel la="Nihil inventum." en="Nothing found." gloss={null} />
 						</span>{" "}
 						<span className="text-ink-600">No words match these filters.</span>
 					</p>

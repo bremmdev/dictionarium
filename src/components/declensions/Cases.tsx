@@ -2,6 +2,7 @@ import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import { CASE_COLUMNS, CASE_ROLES } from "./Declensions.utils";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 const CASE_ROWS = CASE_ROLES.map(({ grammaticalCase, role, example }) => ({
 	id: grammaticalCase,
@@ -10,7 +11,10 @@ const CASE_ROWS = CASE_ROLES.map(({ grammaticalCase, role, example }) => ({
 
 export function Cases() {
 	return (
-		<GrammarSection id="cases" title="Cāsūs" lang="la">
+		<GrammarSection
+			id="cases"
+			title={<UiLabel la="Cāsūs" en="Cases" gloss={null} />}
+		>
 			<p>
 				English tells you what a word is doing by where it stands:{" "}
 				<em>the daughter sees the master</em> and{" "}

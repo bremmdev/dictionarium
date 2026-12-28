@@ -23,6 +23,10 @@ Every resource is listed once, in `RESOURCE_GROUPS` (`src/components/resources.t
 2. If the group has a hub, feature it only by unfeaturing another.
 3. If the group has no hub and is already at its share, either feature something else less, or build the group's hub at `/<group>` (copy `src/routes/grammar/index.tsx`), give the group its `hub`, and unfeature at least one resource.
 
+## Beside it in the header
+
+The Admin menu and the switcher for the UI language, laid out in [ui-language.md](./ui-language.md#the-header). The Admin menu shares this menu's behaviour (`HeaderMenu`) but not its budget.
+
 ## Rejected
 
 - **A scrolling panel.** A capped height hides what's below it with no sign that more is there. At 200–400% zoom it shrinks to one or two rows, and swipes run on into the page behind it.

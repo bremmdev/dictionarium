@@ -12,7 +12,7 @@ The answer is sealed into a cookie and reduced to one boolean, `isAdmin`. Everyt
 | `src/server/auth.ts`       | `login`, `logout`, `getIsAdmin`, `authMiddleware`.                    |
 | `src/routes/login.tsx`     | The form. One password field, no username.                            |
 | `src/routes/__root.tsx`    | Reads the session once per page load, for the header.                 |
-| `src/components/Header.tsx`| Shows `exī` and performs the logout.                                  |
+| `src/components/Header.tsx`| Shows the Admin menu and performs the logout.                         |
 | `src/routes/admin.tsx`     | The editor. One of three guarded pages, with `/admin/stats` and `/admin/health`. |
 
 ## Two secrets
@@ -101,17 +101,17 @@ Logging in:
 /login form submit
   ↓  login({ data: password })     POST — throws on a bad password
   ↓  session.save()                Set-Cookie, sealed
-  ↓  router.invalidate()           root loader re-runs; header gains exī
+  ↓  router.invalidate()           root loader re-runs; header gains the Admin menu
   ↓  navigate({ to: "/admin" })
 ```
 
 Logging out, from anywhere:
 
 ```
-exī click
+Log out (Exī) in the Admin menu
   ↓  logout()                      POST — session.destroy()
   ↓  navigate({ to: "/" })         leave /admin before its guard notices
-  ↓  router.invalidate()           root loader re-runs; header loses exī
+  ↓  router.invalidate()           root loader re-runs; header loses the Admin menu
 ```
 
 The navigation comes before the invalidation on purpose. Invalidating while still on `/admin` would re-run that route's guard and bounce the user to `/login`, which is a confusing place to land after choosing to log out.
@@ -129,12 +129,12 @@ Note the double check. The guard is for the human; the middleware is for the end
 
 ## Failure messages say nothing
 
-`login` throws a bare `Error` on failure, and the form does not surface it — it shows a fixed line: *Nōn licet. That password is not right.* There is one account and its name is not a secret, so enumeration is not the concern; the point is simply that no server-side detail (missing env var, malformed input, thrown stack) reaches the page. The only thing a visitor can act on is the password.
+`login` throws a bare `Error` on failure, and the form does not surface it — it shows a fixed line: *Not allowed. That password is not right.* There is one account and its name is not a secret, so enumeration is not the concern; the point is simply that no server-side detail (missing env var, malformed input, thrown stack) reaches the page. The only thing a visitor can act on is the password.
 
 ## Gotchas
 
 - **A new admin server function needs `authMiddleware` explicitly.** Nothing infers it from the route it happens to be called from.
 - **Never import `#/server/session` from a route or component.** The build fails with the import-protection error above. Go through a server function.
-- **`staleTime: Infinity` means the header trusts its answer for the life of the page.** If the cookie is cleared in another tab, `exī` keeps showing until a reload or the next `invalidate()`. Harmless — the middleware still refuses the data — but it is why the header is not a security surface.
+- **`staleTime: Infinity` means the header trusts its answer for the life of the page.** If the cookie is cleared in another tab, the Admin menu keeps showing until a reload or the next `invalidate()`. Harmless — the middleware still refuses the data — but it is why the header is not a security surface.
 - **`getAppSession()` throws when `ADMIN_SESSION_SECRET` is short or unset.** In dev that surfaces as a failing request, not a boot error, because it is checked on use.
 - **The dev and production cookies differ.** `secure` is off in dev, so a cookie set on `localhost` will not be sent to an HTTPS deployment, and vice versa.
