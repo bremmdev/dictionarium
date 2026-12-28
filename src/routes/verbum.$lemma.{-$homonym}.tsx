@@ -49,6 +49,7 @@ import { type EntryPage, getEntry } from "#/server/search";
 import { bandLabel } from "#/utils/entries/frequency";
 import { entryLink, homonymLabel, parseHomonym } from "#/utils/entries/links";
 import { UiLabel } from "#/components/ui-language/UiLabel";
+import { useUiText } from "#/components/ui-language/UiLanguage";
 
 export const Route = createFileRoute("/verbum/$lemma/{-$homonym}")({
 	// q is only carried so the back link can restore the search the user came
@@ -195,6 +196,7 @@ function DifficultToggle({
 }) {
 	const router = useRouter();
 	const announce = useAnnounce();
+	const uiText = useUiText();
 	const [isPending, setIsPending] = useState(false);
 
 	if (entry.difficult === null) {
@@ -212,7 +214,7 @@ function DifficultToggle({
 			await router.invalidate();
 			announce(
 				difficult
-					? `Notātum. ${word} is on your hard-to-remember list.`
+					? `${uiText("Notātum.", "Marked.")} ${word} is on your hard-to-remember list.`
 					: `${word} is off your hard-to-remember list.`,
 			);
 		} catch {

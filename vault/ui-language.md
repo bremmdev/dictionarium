@@ -20,6 +20,7 @@ The term is in `GLOSSARY.md` under *Interface*.
 - **The dictionary's content:** lemmas, forms, examples, senses.
 - **Explanations, form labels and page titles in the tab.** They are English in both. That is why the document stays `lang="en"` whatever is chosen.
 - **Banner titles** (*Verba sub manū*, *Grammatica*). They are the brand, and each has a tooltip that explains it.
+- **The menu names** *Resources* and *Admin*, and the grammar line on a search result (noun, 3rd declension). They were English before, and stay so.
 - **Headings that name Latin words** (*Ipse et īdem*, *sum*). The words are the subject.
 
 ## How to write a label
@@ -32,7 +33,7 @@ On screen, `<UiLabel>` (`src/components/ui-language/UiLabel.tsx`). It sets `lang
 <UiLabel la="Nihil inventum." en="Nothing found." gloss={null} />
 ```
 
-`gloss` defaults to the English in lower case. Pass `null` only when English beside the label already explains it. In English there is no Latin and no gloss.
+`gloss` defaults to the English in lower case. Pass `null` only when English beside the label already explains it: a message with its sentence, a section title with its text and its glossed jump link. In English there is no Latin and no gloss.
 
 For a flat string, such as an announcement, `useUiText()`. Call it inside an effect event, so that switching the language doesn't announce an old message again.
 

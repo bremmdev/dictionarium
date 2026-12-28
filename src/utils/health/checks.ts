@@ -416,14 +416,14 @@ export function checkGoverns(rows: ReadonlyArray<EntryWithSenses>) {
 
 /** The checks the health page runs, in the order it shows them. */
 export const CHECKS = [
-	{ id: "lemmas", la: "Clāvēs quaerendī", en: "search keys", run: checkLemmas },
-	{ id: "homonyms", la: "Homōnyma", en: "homonym numbers", run: checkHomonyms },
-	{ id: "senses", la: "Significātiōnēs", en: "senses", run: checkSenses },
-	{ id: "inflection", la: "Flexiō", en: "inflection", run: checkInflection },
+	{ id: "lemmas", la: "Clāvēs quaerendī", en: "Search keys", run: checkLemmas },
+	{ id: "homonyms", la: "Homōnyma", en: "Homonym numbers", run: checkHomonyms },
+	{ id: "senses", la: "Significātiōnēs", en: "Senses", run: checkSenses },
+	{ id: "inflection", la: "Flexiō", en: "Inflection", run: checkInflection },
 	{
 		id: "governs",
 		la: "Cāsūs",
-		en: "the case a word takes",
+		en: "The case a word takes",
 		run: checkGoverns,
 	},
 ] as const;

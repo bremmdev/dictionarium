@@ -31,7 +31,7 @@ export const Route = createFileRoute("/admin_/health")({
 	component: Health,
 });
 
-/** A heading in Latin with its English gloss, as on /admin/stats. */
+/** A heading in the UI language, as on /admin/stats. */
 function PanelHeading({ la, en }: { la: string; en: string }) {
 	return (
 		<Heading variant="h4" as="h2">
