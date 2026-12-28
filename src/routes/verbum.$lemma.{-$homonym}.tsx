@@ -48,7 +48,8 @@ import { getIsDifficult, setDifficult } from "#/server/difficult";
 import { type EntryPage, getEntry } from "#/server/search";
 import { bandLabel } from "#/utils/entries/frequency";
 import { entryLink, homonymLabel, parseHomonym } from "#/utils/entries/links";
-import { UiLabel } from "#/components/ui-language/UiLabel";
+import { partOfSpeechLabel, TERMS } from "#/components/ui-language/terms";
+import { AnyLabel, labelKey, UiLabel } from "#/components/ui-language/UiLabel";
 import { useUiText } from "#/components/ui-language/UiLanguage";
 
 export const Route = createFileRoute("/verbum/$lemma/{-$homonym}")({
@@ -128,24 +129,6 @@ const ILLUSTRATIONS: Record<string, string> = {
 	pronoun: bust,
 	"proper noun": temple,
 	verb: sundial,
-};
-
-/**
- * The part of speech for the eyebrow slot above the lemma, when the UI
- * language is Latin.
- */
-const LATIN_PART_OF_SPEECH: Record<string, string> = {
-	adjective: "adiectīvum",
-	adverb: "adverbium",
-	conjunction: "coniūnctiō",
-	interjection: "interiectiō",
-	noun: "nōmen",
-	numeral: "numerus",
-	particle: "particula",
-	preposition: "praepositiō",
-	pronoun: "prōnōmen",
-	"proper noun": "nōmen proprium",
-	verb: "verbum",
 };
 
 function BackLink() {
@@ -256,8 +239,8 @@ function GrammarChips({ entry }: { entry: ShownEntry }) {
 	return (
 		<ul className="mt-5 flex flex-wrap justify-center gap-2 md:justify-start">
 			{grammarFacts(entry).map((fact) => (
-				<li key={fact} className={CHIP}>
-					{fact}
+				<li key={labelKey(fact)} className={CHIP}>
+					<AnyLabel label={fact} />
 				</li>
 			))}
 			<FrequencyChip entry={entry} />
@@ -350,13 +333,7 @@ function WordBanner({
 					</div>
 
 					<p className="mt-6 font-medium text-gold-600 text-sm uppercase tracking-[0.32em] md:text-base">
-						<UiLabel
-							la={
-								LATIN_PART_OF_SPEECH[entry.partOfSpeech] ?? entry.partOfSpeech
-							}
-							en={entry.partOfSpeech}
-							gloss={null}
-						/>
+						<AnyLabel label={partOfSpeechLabel(entry.partOfSpeech)} />
 					</p>
 
 					{/* The lemma is the page's h1 and now sits in a banner, so it takes
@@ -418,7 +395,7 @@ function PrincipalParts({ entry }: { entry: EntryPage }) {
 	return (
 		<section>
 			<Heading variant="h3" as="h2" weight="normal">
-				Principal parts
+				<UiLabel la="Partēs prīncipālēs" en="Principal parts" />
 			</Heading>
 			<div className="mt-6 space-y-4">
 				<PrincipalPartList entry={entry} />
@@ -461,7 +438,7 @@ function Meanings({ entry }: { entry: EntryWithSenses }) {
 	return (
 		<section>
 			<Heading variant="h3" as="h2" weight="normal">
-				Meanings
+				<UiLabel la="Significātiōnēs" en="Meanings" />
 			</Heading>
 
 			<div className="mt-6">
@@ -489,7 +466,7 @@ function WordDetail() {
 					{entry.notes && (
 						<section>
 							<Heading variant="h3" as="h2" weight="normal">
-								Notes
+								<UiLabel {...TERMS.notes} />
 							</Heading>
 							<p className="mt-3 border-accent border-l-2 bg-parchment-100 px-4 py-3 text-ink-700">
 								{entry.notes}

@@ -2,6 +2,7 @@ import { FormCell } from "../FormCell";
 import { Table } from "../Table";
 import { PERSONS, type Tense, type TenseForms } from "./Conjugations.utils";
 import { PersonLabel, TenseLabel } from "./Labels";
+import { TERMS } from "#/components/ui-language/terms";
 
 type SystemTableProps = {
 	caption: React.ReactNode;
@@ -18,7 +19,7 @@ export function SystemTable({ caption, tenses, forms }: SystemTableProps) {
 	});
 
 	const columns = [
-		{ key: "person", label: "Person" },
+		{ key: "person", label: TERMS.person },
 		...filled.map(({ tense }) => ({
 			key: tense,
 			label: <TenseLabel tense={tense} abbreviate />,

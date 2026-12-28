@@ -8,6 +8,7 @@
 
 import type { AdjectiveCase } from "#/components/declensions/Adjectives.utils";
 import type { Form } from "#/components/declensions/Declensions.utils";
+import { TERMS, titled } from "#/components/ui-language/terms";
 
 export type Cell = Form & {
 	/** Not stem + the pattern's ending, so the check skips it. */
@@ -130,11 +131,11 @@ export const DEIXIS = [
 ];
 
 export const DEIXIS_COLUMNS = [
-	{ key: "pronoun", label: "Pronoun" },
+	{ key: "pronoun", label: titled(TERMS.pronoun) },
 	{ key: "near", label: "Points at" },
-	{ key: "where", label: "Where" },
-	{ key: "whither", label: "Where to" },
-	{ key: "whence", label: "Where from" },
+	{ key: "where", label: { la: "Ubi", en: "Where" } },
+	{ key: "whither", label: { la: "Quō", en: "Where to" } },
+	{ key: "whence", label: { la: "Unde", en: "Where from" } },
 ];
 
 const HIC: GenderedPronoun = {
@@ -726,10 +727,13 @@ export const PRONOMINAL_ADJECTIVES: Array<PronominalAdjective> = [
 export const PRONOMINAL_COMPOUNDS = ["uterque, utraque, utrumque"];
 
 export const PRONOMINAL_ADJECTIVE_COLUMNS = [
-	{ key: "lemma", label: "Adjective" },
-	{ key: "english", label: "Meaning" },
-	{ key: "genitive", label: "Genitive singular" },
-	{ key: "dative", label: "Dative singular" },
+	{ key: "lemma", label: titled(TERMS.adjective) },
+	{ key: "english", label: TERMS.meaning },
+	{
+		key: "genitive",
+		label: { la: "Genetīvus singulāris", en: "Genitive singular" },
+	},
+	{ key: "dative", label: { la: "Datīvus singulāris", en: "Dative singular" } },
 ];
 
 // ille's endings, except where the nominative keeps bonus's -us and -um.

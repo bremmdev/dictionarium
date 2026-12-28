@@ -6,6 +6,7 @@ import arch from "#/assets/arch-sketch.svg";
 import { Banner } from "#/components/Banner";
 import { GRAMMAR } from "#/components/resources";
 import { Heading } from "#/components/Heading";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 export const Route = createFileRoute("/grammar/")({
 	component: RouteComponent,
@@ -81,7 +82,7 @@ function RouteComponent() {
 								</span>
 								<span>
 									<span className="block font-semibold text-accent text-lg leading-snug">
-										{label}
+										<UiLabel {...label} />
 									</span>
 									<span className="block text-ink-700 italic leading-snug">
 										{description}

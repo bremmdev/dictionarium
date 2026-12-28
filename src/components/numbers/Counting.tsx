@@ -14,6 +14,8 @@ import {
 	MILLE_ID,
 	TENS,
 } from "./NumberTheory.utils";
+import { TERMS } from "#/components/ui-language/terms";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 // The numeral is Latin too, but the word keeps the gold.
 const toCardinalRows = (cardinals: typeof CARDINALS_1_10) =>
@@ -33,7 +35,7 @@ const HUNDREDS_ROWS = toCardinalRows(HUNDREDS);
 
 const DECLENSION_ROWS = DECLENSIONS.map(
 	({ grammaticalCase, one, two, three }) => ({
-		id: grammaticalCase,
+		id: grammaticalCase.en,
 		cells: {
 			grammaticalCase,
 			one: <LatinWord>{one}</LatinWord>,
@@ -44,7 +46,7 @@ const DECLENSION_ROWS = DECLENSIONS.map(
 );
 
 const MILLE_ROWS = MILLE.map(({ grammaticalCase, singular, plural }) => ({
-	id: grammaticalCase,
+	id: grammaticalCase.en,
 	cells: {
 		grammaticalCase,
 		singular: <LatinWord>{singular}</LatinWord>,
@@ -54,7 +56,10 @@ const MILLE_ROWS = MILLE.map(({ grammaticalCase, singular, plural }) => ({
 
 export function Counting() {
 	return (
-		<GrammarSection id="counting" title="Counting">
+		<GrammarSection
+			id="counting"
+			title={<UiLabel {...TERMS.counting} gloss={null} />}
+		>
 			<p>
 				You do not learn a thousand numbers. Instead, you learn a few dozen, and
 				then you build up from there.

@@ -4,13 +4,14 @@ import { Table } from "#/components/Table";
 import { PERSONAL_ENDINGS, PERSONS } from "./Conjugations.utils";
 import { PersonLabel } from "./Labels";
 import { UiLabel } from "#/components/ui-language/UiLabel";
+import { TERMS } from "#/components/ui-language/terms";
 
 const COLUMNS = [
-	{ key: "person", label: "Person" },
-	{ key: "ending", label: "Active" },
-	{ key: "passive", label: "Passive" },
-	{ key: "example", label: "Example" },
-	{ key: "english", label: "English" },
+	{ key: "person", label: TERMS.person },
+	{ key: "ending", label: TERMS.active },
+	{ key: "passive", label: TERMS.passive },
+	{ key: "example", label: TERMS.example },
+	{ key: "english", label: TERMS.english },
 ];
 
 const ROWS = PERSONS.map((person) => {

@@ -210,7 +210,10 @@ export function Adjectives() {
 				id="adjectives-first-second"
 				className="scroll-mt-8 mx-auto pt-4 text-center uppercase tracking-wide"
 			>
-				First and second declension{" "}
+				<UiLabel
+					la="Dēclīnātiō prīma et secunda"
+					en="First and second declension"
+				/>{" "}
 				<span className="font-normal text-ink-600 normal-case">
 					(the 1-2 adjectives)
 				</span>
@@ -230,7 +233,7 @@ export function Adjectives() {
 				id="adjectives-third"
 				className="scroll-mt-8 mx-auto pt-4 text-center uppercase tracking-wide"
 			>
-				Third declension{" "}
+				<UiLabel la="Dēclīnātiō tertia" en="Third declension" />{" "}
 				<span className="font-normal text-ink-600 normal-case">
 					(one, two or three terminations)
 				</span>

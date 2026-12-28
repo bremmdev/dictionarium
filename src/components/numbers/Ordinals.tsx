@@ -8,6 +8,8 @@ import {
 	ORDINALS_1_10,
 	ORDINALS_11_20,
 } from "./NumberTheory.utils";
+import { TERMS } from "#/components/ui-language/terms";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 const toOrdinalRows = (ordinals: typeof ORDINALS_1_10) =>
 	ordinals.map(({ number, word, english }) => ({
@@ -22,7 +24,10 @@ const HUNDREDS_ROWS = toOrdinalRows(ORDINAL_HUNDREDS);
 
 export function Ordinals() {
 	return (
-		<GrammarSection id="ordinals" title="Ordinals">
+		<GrammarSection
+			id="ordinals"
+			title={<UiLabel {...TERMS.ordinals} gloss={null} />}
+		>
 			<p>
 				The cardinals count; the ordinals rank: <em>first</em>, <em>second</em>,{" "}
 				<em>third</em>. Unlike most of the cardinals, every ordinal is a

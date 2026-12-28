@@ -5,15 +5,18 @@ import {
 	type Person,
 	TENSE_LABELS,
 	type Tense,
-	upperFirst,
 } from "./Conjugations.utils";
+import { upperFirst } from "#/components/ui-language/terms";
 
-/** "1st sg." on screen, the whole name for a screen reader. */
+/** "1st sg." or "I sg." on screen, the whole English name for a screen reader. */
 export function PersonLabel({ person }: { person: Person }) {
-	const { short, full } = PERSON_LABELS[person];
+	const { language } = useUiLanguage();
+	const { short, shortLa, full } = PERSON_LABELS[person];
 	return (
 		<>
-			<span aria-hidden="true">{short}</span>
+			<span aria-hidden="true" lang={language === "la" ? "la" : undefined}>
+				{language === "la" ? shortLa : short}
+			</span>
 			<span className="sr-only">{full}</span>
 		</>
 	);

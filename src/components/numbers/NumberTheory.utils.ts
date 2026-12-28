@@ -1,10 +1,14 @@
 // Data only — no JSX, so this stays a .ts module. NumberTheory wraps the Latin
 // in <LatinWord> when it builds the table rows.
+import { TERMS, titled } from "#/components/ui-language/terms";
 
 export const NUMERAL_COLUMNS = [
-	{ key: "symbol", label: "Symbol" },
-	{ key: "value", label: "Value" },
-	{ key: "word", label: "Latin word" },
+	{ key: "symbol", label: { la: "Signum", en: "Symbol" } },
+	{ key: "value", label: { la: "Valet", en: "Value" } },
+	{
+		key: "word",
+		label: { la: "Verbum Latīnum", en: "Latin word", gloss: "Latin word" },
+	},
 ];
 
 export const NUMERALS = [
@@ -18,9 +22,9 @@ export const NUMERALS = [
 ];
 
 export const SUBTRACTIVE_COLUMNS = [
-	{ key: "form", label: "Form" },
+	{ key: "form", label: TERMS.form },
 	{ key: "reads", label: "Reads as" },
-	{ key: "value", label: "Value" },
+	{ key: "value", label: { la: "Valet", en: "Value" } },
 	{ key: "instead", label: "Instead of" },
 ];
 
@@ -34,9 +38,9 @@ export const SUBTRACTIVE_FORMS = [
 ];
 
 export const SUBTRACTIVE_WORD_COLUMNS = [
-	{ key: "number", label: "Number" },
-	{ key: "word", label: "Latin" },
-	{ key: "literally", label: "Literally" },
+	{ key: "number", label: TERMS.number },
+	{ key: "word", label: TERMS.latin },
+	{ key: "literally", label: { la: "Ad verbum", en: "Literally" } },
 ];
 
 export const SUBTRACTIVE_WORDS = [
@@ -47,9 +51,9 @@ export const SUBTRACTIVE_WORDS = [
 ];
 
 export const CARDINAL_COLUMNS = [
-	{ key: "number", label: "Number" },
-	{ key: "numeral", label: "Numeral" },
-	{ key: "word", label: "Latin" },
+	{ key: "number", label: TERMS.number },
+	{ key: "numeral", label: { la: "Nota", en: "Numeral" } },
+	{ key: "word", label: TERMS.latin },
 ];
 
 // Below a hundred only the first three have gender, so they list their
@@ -84,10 +88,10 @@ export const CARDINALS_11_20 = [
 // order — masculine, feminine, neuter — collapsed where the genders share
 // a form. NumberTheory sets the Latin; the case is the row header.
 export const DECLENSION_COLUMNS = [
-	{ key: "grammaticalCase", label: "Case" },
-	{ key: "one", label: "One" },
-	{ key: "two", label: "Two" },
-	{ key: "three", label: "Three" },
+	{ key: "grammaticalCase", label: TERMS.case },
+	{ key: "one", label: { la: "Ūnus", en: "One" } },
+	{ key: "two", label: { la: "Duo", en: "Two" } },
+	{ key: "three", label: { la: "Trēs", en: "Three" } },
 ];
 
 /** Anchor for the ūnus, duo, trēs table; /verbum links land on it. */
@@ -95,31 +99,31 @@ export const DECLENSION_ID = "declining-one-two-three";
 
 export const DECLENSIONS = [
 	{
-		grammaticalCase: "Nominative",
+		grammaticalCase: titled(TERMS.nominative),
 		one: "ūnus, ūna, ūnum",
 		two: "duo, duae, duo",
 		three: "trēs, tria",
 	},
 	{
-		grammaticalCase: "Genitive",
+		grammaticalCase: titled(TERMS.genitive),
 		one: "ūnīus",
 		two: "duōrum, duārum, duōrum",
 		three: "trium",
 	},
 	{
-		grammaticalCase: "Dative",
+		grammaticalCase: titled(TERMS.dative),
 		one: "ūnī",
 		two: "duōbus, duābus, duōbus",
 		three: "tribus",
 	},
 	{
-		grammaticalCase: "Accusative",
+		grammaticalCase: titled(TERMS.accusative),
 		one: "ūnum, ūnam, ūnum",
 		two: "duōs, duās, duo",
 		three: "trēs, tria",
 	},
 	{
-		grammaticalCase: "Ablative",
+		grammaticalCase: titled(TERMS.ablative),
 		one: "ūnō, ūnā, ūnō",
 		two: "duōbus, duābus, duōbus",
 		three: "tribus",
@@ -127,9 +131,9 @@ export const DECLENSIONS = [
 ];
 
 export const MILLE_COLUMNS = [
-	{ key: "grammaticalCase", label: "Case" },
-	{ key: "singular", label: "Singular" },
-	{ key: "plural", label: "Plural" },
+	{ key: "grammaticalCase", label: TERMS.case },
+	{ key: "singular", label: TERMS.singular },
+	{ key: "plural", label: TERMS.plural },
 ];
 
 /** Anchor for the mīlle table; /verbum links land on it. */
@@ -137,11 +141,31 @@ export const MILLE_ID = "declining-mille";
 
 // One thousand never changes; the thousands are a third-declension neuter noun.
 export const MILLE = [
-	{ grammaticalCase: "Nominative", singular: "mīlle", plural: "mīlia" },
-	{ grammaticalCase: "Genitive", singular: "mīlle", plural: "mīlium" },
-	{ grammaticalCase: "Dative", singular: "mīlle", plural: "mīlibus" },
-	{ grammaticalCase: "Accusative", singular: "mīlle", plural: "mīlia" },
-	{ grammaticalCase: "Ablative", singular: "mīlle", plural: "mīlibus" },
+	{
+		grammaticalCase: titled(TERMS.nominative),
+		singular: "mīlle",
+		plural: "mīlia",
+	},
+	{
+		grammaticalCase: titled(TERMS.genitive),
+		singular: "mīlle",
+		plural: "mīlium",
+	},
+	{
+		grammaticalCase: titled(TERMS.dative),
+		singular: "mīlle",
+		plural: "mīlibus",
+	},
+	{
+		grammaticalCase: titled(TERMS.accusative),
+		singular: "mīlle",
+		plural: "mīlia",
+	},
+	{
+		grammaticalCase: titled(TERMS.ablative),
+		singular: "mīlle",
+		plural: "mīlibus",
+	},
 ];
 
 export const TENS = [
@@ -173,9 +197,9 @@ export const HUNDREDS = [
 ];
 
 export const ORDINAL_COLUMNS = [
-	{ key: "number", label: "Number" },
-	{ key: "word", label: "Latin" },
-	{ key: "english", label: "In English" },
+	{ key: "number", label: TERMS.number },
+	{ key: "word", label: TERMS.latin },
+	{ key: "english", label: { ...TERMS.english, en: "In English" } },
 ];
 
 // Every ordinal is a plain -us, -a, -um adjective, so only the masculine is

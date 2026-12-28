@@ -6,6 +6,8 @@ import {
 	type ConjugationGroup,
 } from "./Conjugations.utils";
 import { Verb } from "./Verb";
+import { TERMS } from "#/components/ui-language/terms";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 // JSX rather than strings for the reason Paradigms.tsx on /grammar/declensions gives:
 // nearly every sentence names a Latin form, and each needs lang="la".
@@ -241,10 +243,10 @@ function Group({ id, title, stem, verbs }: ConjugationGroup) {
 				as="h3"
 				className="mx-auto text-center uppercase tracking-wide"
 			>
-				{title}{" "}
+				<UiLabel {...title} />{" "}
 				<span className="font-normal text-ink-600 normal-case">({stem})</span>
 			</Heading>
-			<p className="mx-auto max-w-reading text-center">{BLURBS[title]}</p>
+			<p className="mx-auto max-w-reading text-center">{BLURBS[title.en]}</p>
 			{verbs.map((verb) => {
 				const [lemma] = verb.principalParts;
 				return (
@@ -275,9 +277,13 @@ function Group({ id, title, stem, verbs }: ConjugationGroup) {
 
 export function Paradigms() {
 	return (
-		<GrammarSection id="conjugations" title="The conjugations" spacing="loose">
+		<GrammarSection
+			id="conjugations"
+			title={<UiLabel {...TERMS.conjugations} gloss={null} />}
+			spacing="loose"
+		>
 			{CONJUGATION_GROUPS.map((group) => (
-				<Group key={group.title} {...group} />
+				<Group key={group.id} {...group} />
 			))}
 		</GrammarSection>
 	);

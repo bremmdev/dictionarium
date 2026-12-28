@@ -5,14 +5,15 @@ import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import { TenseLabel } from "./Labels";
+import { TERMS } from "#/components/ui-language/terms";
 
 // Checked against Allen & Greenough §§ 160–161, 205, 449 b, 465–466, 470–473,
 // 477–478, 543 and Gildersleeve & Lodge §§ 227, 235–241, 244, 561.
 
 const COLUMNS = [
-	{ key: "tense", label: "Tense" },
-	{ key: "latin", label: "Latin" },
-	{ key: "english", label: "English" },
+	{ key: "tense", label: TERMS.tense },
+	{ key: "latin", label: TERMS.latin },
+	{ key: "english", label: TERMS.english },
 	{ key: "when", label: "When" },
 ];
 

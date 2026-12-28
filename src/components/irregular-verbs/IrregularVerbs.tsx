@@ -4,6 +4,7 @@ import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import { IRREGULAR_VERBS, type IrregularVerb } from "./IrregularVerbs.utils";
+import { TERMS } from "#/components/ui-language/terms";
 
 // Keyed by lemma, like the notes in conjugations/Paradigms.tsx.
 const BLURBS: Record<string, React.ReactNode> = {
@@ -292,8 +293,8 @@ const COMPOUND_NOTES: Record<string, React.ReactNode> = {
 };
 
 const COMPOUND_COLUMNS = [
-	{ key: "compound", label: "Compound" },
-	{ key: "english", label: "Meaning" },
+	{ key: "compound", label: { la: "Compositum", en: "Compound" } },
+	{ key: "english", label: TERMS.meaning },
 ];
 
 function Compounds({ verb }: { verb: IrregularVerb }) {

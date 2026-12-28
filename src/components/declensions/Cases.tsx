@@ -3,10 +3,11 @@ import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import { CASE_COLUMNS, CASE_ROLES } from "./Declensions.utils";
 import { UiLabel } from "#/components/ui-language/UiLabel";
+import { TERMS } from "#/components/ui-language/terms";
 
 const CASE_ROWS = CASE_ROLES.map(({ grammaticalCase, role, example }) => ({
 	id: grammaticalCase,
-	cells: { grammaticalCase, role, example },
+	cells: { grammaticalCase: TERMS[grammaticalCase], role, example },
 }));
 
 export function Cases() {

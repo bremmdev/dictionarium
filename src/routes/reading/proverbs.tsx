@@ -1,3 +1,5 @@
+import { TERMS } from "#/components/ui-language/terms";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bremmdev/m7kit";
 import { createFileRoute } from "@tanstack/react-router";
 import { Info } from "lucide-react";
@@ -119,7 +121,7 @@ function ProverbCard({ proverb }: { proverb: Proverb }) {
 					{proverb.source && (
 						<div>
 							<dt className="inline font-semibold text-gold-600 text-label uppercase tracking-[0.18em]">
-								Source
+								<UiLabel la="Fōns" en="Source" />
 							</dt>{" "}
 							<dd className="inline text-ink-700">{proverb.source}</dd>
 						</div>
@@ -127,7 +129,7 @@ function ProverbCard({ proverb }: { proverb: Proverb }) {
 					{proverb.notes && (
 						<div>
 							<dt className="inline font-semibold text-gold-600 text-label uppercase tracking-[0.18em]">
-								Notes
+								<UiLabel {...TERMS.notes} />
 							</dt>{" "}
 							<dd className="inline text-ink-600">{proverb.notes}</dd>
 						</div>

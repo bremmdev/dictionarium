@@ -26,6 +26,7 @@ import {
 	PRONOMINAL_COLUMNS,
 } from "./Pronouns.utils";
 import { UiLabel } from "#/components/ui-language/UiLabel";
+import { TERMS } from "#/components/ui-language/terms";
 
 // Checked against Allen & Greenough §§ 113, 142–146, 295–302, and the forms
 // against Wiktionary.
@@ -273,7 +274,7 @@ function Personal({ pronoun }: { pronoun: PersonalPronoun }) {
 	const rows = ADJECTIVE_CASES.map((grammaticalCase) => ({
 		id: grammaticalCase,
 		cells: {
-			grammaticalCase,
+			grammaticalCase: TERMS[grammaticalCase],
 			singular: <PersonalCell cell={singular[grammaticalCase]} />,
 			plural: <PersonalCell cell={plural[grammaticalCase]} />,
 		},

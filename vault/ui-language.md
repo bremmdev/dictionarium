@@ -6,21 +6,28 @@ The term is in `GLOSSARY.md` under *Interface*.
 
 ## What follows it
 
+**Short labels switch, sentences don't.** Until later on 2026-12-28 only the labels that had always been Latin switched, so *Next* or *Start over* stayed English beside *Praesēns*. A reader who chooses Latin should not meet a half-translated page.
+
 | Text | English | Latin |
 | --- | --- | --- |
 | Buttons and links | Search | *Quaere*, with the hidden gloss "(search)" |
 | Short messages | Nothing found. | *Nihil inventum.* |
 | Section titles and jump links | Cases | *Cāsūs* |
 | Tense, mood, voice and part of speech | Present | *Praesēns* |
+| Grammar terms in tables and chips: case, number, gender, person | Nominative | *Nōminātīvus* |
+| Declensions and conjugations by number | 2nd | *II* |
+| The menus and their pages | Resources | *Subsidia* |
+| The grammar line on a search result | noun · 2nd decl. | *nōmen · dēcl. II* |
 | Admin screens | Add word | *Scrībe* |
 | Announcements and help text that name a label | Not saved. | *Nōn licet.* |
 
 ## What never does
 
 - **The dictionary's content:** lemmas, forms, examples, senses.
-- **Explanations, form labels and page titles in the tab.** They are English in both. That is why the document stays `lang="en"` whatever is chosen.
+- **Sentences:** explanations, captions, descriptions, feedback on an answer, and column headings that describe (*What it marks*, *Watch out for*). Page titles in the tab too. They are English in both. That is why the document stays `lang="en"` whatever is chosen.
 - **Banner titles** (*Verba sub manū*, *Grammatica*). They are the brand, and each has a tooltip that explains it.
-- **The menu names** *Resources* and *Admin*, and the grammar line on a search result (noun, 3rd declension). They were English before, and stay so.
+- **The editor's forms:** field labels on the admin screens, the password field, the figures on Stats, and the menu name *Admin*.
+- **The frequency bands** (Core, Common, Uncommon, Rare), and the line that says why a form matched a search.
 - **Headings that name Latin words** (*Ipse et īdem*, *sum*). The words are the subject.
 
 ## How to write a label
@@ -36,6 +43,8 @@ On screen, `<UiLabel>` (`src/components/ui-language/UiLabel.tsx`). It sets `lang
 `gloss` defaults to the English in lower case. Pass `null` only when English beside the label already explains it: a message with its sentence, a section title with its text and its glossed jump link. In English there is no Latin and no gloss.
 
 For a flat string, such as an announcement, `useUiText()`. Call it inside an effect event, so that switching the language doesn't announce an old message again.
+
+A term used in more than one place goes in `src/components/ui-language/terms.ts`, so it is never translated two ways. Table columns and cells, jump links and the grammar line take such a pair as it is; `<AnyLabel>` renders either a pair or plain text.
 
 A new Latin label always comes with its English. Latin on its own is only for the exceptions above.
 

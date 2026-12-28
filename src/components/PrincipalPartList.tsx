@@ -1,3 +1,5 @@
+import { TERMS } from "#/components/ui-language/terms";
+import { UiLabel, type UiLabelProps } from "#/components/ui-language/UiLabel";
 import type { Entry } from "#/db/schema";
 
 /** The four verb parts in the order every dictionary files them. */
@@ -81,6 +83,21 @@ function partLabels(entry: Entry, parts: Array<string>) {
 	return null;
 }
 
+const PART_LABELS: Record<string, UiLabelProps> = {
+	present: TERMS.present,
+	infinitive: TERMS.infinitive,
+	perfect: TERMS.perfect,
+	supine: TERMS.supine,
+	"future participle": TERMS.futureParticiple,
+	masculine: { la: "masculīnum", en: "masculine" },
+	feminine: { la: "fēminīnum", en: "feminine" },
+	neuter: { la: "neutrum", en: "neuter" },
+	"masc. & fem.": { la: "masc. et fem.", en: "masc. & fem." },
+	nominative: TERMS.nominative,
+	genitive: TERMS.genitive,
+	form: { la: "fōrma", en: "form" },
+};
+
 type PrincipalPartListProps = {
 	entry: Entry;
 	/** Smaller type and padding, for parts tucked inside a card. */
@@ -125,7 +142,7 @@ export function PrincipalPartList({
 					}`}
 				>
 					<p className="font-semibold text-gold-600 text-label uppercase tracking-[0.18em]">
-						{labels?.[i] ?? "form"}
+						<UiLabel {...PART_LABELS[labels?.[i] ?? "form"]} />
 					</p>
 					<p
 						className={`mt-1 text-ink-900 italic ${compact ? "text-lg" : "text-xl"}`}

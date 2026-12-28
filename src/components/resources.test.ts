@@ -19,9 +19,9 @@ test("a group without a hub features every resource", () => {
 		if (group.hub) continue;
 		const hidden = group.resources.filter((resource) => !resource.featured);
 		assert.deepEqual(
-			hidden.map((resource) => resource.label),
+			hidden.map((resource) => resource.label.en),
 			[],
-			`${group.label} hides resources but has no hub to reach them`,
+			`${group.label.en} hides resources but has no hub to reach them`,
 		);
 	}
 });
@@ -32,22 +32,25 @@ test("a group with a hub hides at least one resource", () => {
 		if (!group.hub) continue;
 		assert.ok(
 			group.resources.some((resource) => !resource.featured),
-			`${group.label} features everything, so its hub row would mislead`,
+			`${group.label.en} features everything, so its hub row would mislead`,
 		);
 	}
 });
 
-test("no two menu links share a name", () => {
-	const names = [
+test("no two menu links share a name in either language", () => {
+	const labels = [
 		...featured.map((resource) => resource.label),
 		...RESOURCE_GROUPS.flatMap((group) => (group.hub ? [group.hub.label] : [])),
 	];
-	assert.deepEqual(names, [...new Set(names)]);
+	for (const language of ["en", "la"] as const) {
+		const names = labels.map((label) => label[language]);
+		assert.deepEqual(names, [...new Set(names)]);
+	}
 });
 
 test("every resource's URL sits under its group", () => {
 	for (const group of RESOURCE_GROUPS) {
-		const prefix = `/${group.label.toLowerCase()}/`;
+		const prefix = `/${group.label.en.toLowerCase()}/`;
 		for (const resource of group.resources) {
 			assert.ok(
 				resource.to.startsWith(prefix),

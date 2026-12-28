@@ -26,3 +26,22 @@ export function UiLabel({ la, en, gloss = lowerFirst(en) }: UiLabelProps) {
 		</span>
 	);
 }
+
+/** Text that is the same in both languages, or a pair that follows the choice. */
+export type Label = string | UiLabelProps;
+
+/** A React key that stays put when the language changes. */
+export const labelKey = (label: Label) =>
+	typeof label === "string" ? label : label.en;
+
+const isPair = (label: object): label is UiLabelProps =>
+	"la" in label && "en" in label;
+
+/** For a place that takes a pair or anything else, such as a table cell. */
+export function AnyLabel({ label }: { label: React.ReactNode | UiLabelProps }) {
+	return typeof label === "object" && label !== null && isPair(label) ? (
+		<UiLabel {...label} />
+	) : (
+		label
+	);
+}

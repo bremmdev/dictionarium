@@ -10,7 +10,7 @@ export type MenuItemProps = {
 };
 
 type HeaderMenuProps = {
-	label: string;
+	label: React.ReactNode;
 	/** Places the menu in the header's grid. */
 	className: string;
 	/** Which edge the panel hangs from, and its width. */

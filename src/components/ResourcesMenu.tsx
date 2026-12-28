@@ -12,10 +12,11 @@ import {
 	type Resource,
 	type ResourceGroup,
 } from "#/components/resources";
+import { UiLabel, type UiLabelProps } from "#/components/ui-language/UiLabel";
 
 type ResourceItemProps = {
 	to: Resource["to"] | NonNullable<ResourceGroup["hub"]>["to"];
-	label: string;
+	label: UiLabelProps;
 	description: string;
 	Icon: LucideIcon;
 	// A hub is a parent path, so it would light up on every page under it.
@@ -46,7 +47,7 @@ function ResourceItem({
 				<MenuIcon Icon={Icon} />
 				<span>
 					<span className="block font-semibold text-accent leading-snug">
-						{label}
+						<UiLabel {...label} />
 					</span>
 					<span className="block text-ink-700 text-sm italic leading-snug">
 						{description}
@@ -62,14 +63,14 @@ export function ResourcesMenu() {
 
 	return (
 		<HeaderMenu
-			label="Resources"
+			label={<UiLabel la="Subsidia" en="Resources" />}
 			className="resources"
 			panelClassName="end-0 w-80"
 		>
 			{(item) => (
 				<>
 					{RESOURCE_GROUPS.map((group, i) => (
-						<Fragment key={group.label}>
+						<Fragment key={group.label.en}>
 							{i > 0 && (
 								<div className="mx-3 my-2 border-parchment-200 border-t" />
 							)}
@@ -77,7 +78,7 @@ export function ResourcesMenu() {
 								id={`${groupId}-${i}`}
 								className={`${GROUP_LABEL} block px-3 pt-1 pb-1.5`}
 							>
-								{group.label}
+								<UiLabel {...group.label} />
 							</span>
 							<ul aria-labelledby={`${groupId}-${i}`} className="space-y-1">
 								{group.resources

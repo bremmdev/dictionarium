@@ -1,10 +1,10 @@
-import { UiLabel, type UiLabelProps } from "#/components/ui-language/UiLabel";
+import { AnyLabel, type Label } from "#/components/ui-language/UiLabel";
 
 /** A jump list for a page that is several long sections deep. */
 export type Section = {
 	id: string;
 	/** A label with a Latin side follows the UI language. */
-	label: string | UiLabelProps;
+	label: Label;
 	/** English for a label that is itself a Latin word (sum), Latin in either language. */
 	gloss?: string;
 };
@@ -26,7 +26,7 @@ export function SectionNav({ sections }: { sections: Section[] }) {
 							className="nav-link focus-ring"
 							lang={gloss ? "la" : undefined}
 						>
-							{typeof label === "string" ? label : <UiLabel {...label} />}
+							<AnyLabel label={label} />
 							{gloss && (
 								<span className="sr-only" lang="en">
 									{` (${gloss})`}

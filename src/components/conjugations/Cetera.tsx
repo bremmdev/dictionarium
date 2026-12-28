@@ -1,18 +1,33 @@
 import { FormCell } from "../FormCell";
 import { Table } from "../Table";
-import type {
-	Cetera as CeteraForms,
-	Form,
-	ImperativePerson,
-	Voice,
+import {
+	type Cetera as CeteraForms,
+	type Form,
+	type ImperativePerson,
+	TENSE_LABELS,
+	VOICE_LABELS,
+	type Voice,
 } from "./Conjugations.utils";
 import { PersonLabel } from "./Labels";
+import { TERMS, titled, upperFirst } from "#/components/ui-language/terms";
 
 const IMPERATIVE_PERSONS: ImperativePerson[] = ["2sg", "3sg", "2pl", "3pl"];
 const VOICES: Voice[] = ["active", "passive"];
 const INFINITIVE_TENSES = ["present", "perfect", "future"] as const;
 
-const capitalised = (text: string) => text[0].toUpperCase() + text.slice(1);
+const tenseVoice = (tense: "present" | "future", voice: Voice) => ({
+	la: `${TENSE_LABELS[tense].la} ${VOICE_LABELS[voice].la.toLowerCase()}`,
+	en: `${upperFirst(tense)} ${voice}`,
+});
+
+const withCase = (
+	la: string,
+	en: string,
+	grammaticalCase: "genitive" | "dative" | "accusative" | "ablative",
+) => ({
+	la: `${la}, ${TERMS[grammaticalCase].la}`,
+	en: `${en}, ${grammaticalCase}`,
+});
 
 /** An empty slot: the present has no third person, the future passive no second plural. */
 function Slot({ form }: { form?: Form }) {
@@ -46,7 +61,7 @@ export function Cetera({
 				? [
 						{
 							key: `${tense}-${voice}`,
-							label: `${capitalised(tense)} ${voice}`,
+							label: tenseVoice(tense, voice),
 							row,
 						},
 					]
@@ -76,7 +91,7 @@ export function Cetera({
 	).map((tense) => ({
 		id: tense,
 		cells: {
-			tense: capitalised(tense),
+			tense: { la: TENSE_LABELS[tense].la, en: upperFirst(tense) },
 			...Object.fromEntries(
 				infinitiveVoices.map((voice) => [
 					voice,
@@ -88,16 +103,48 @@ export function Cetera({
 
 	const declined = (
 		[
-			["present", "Present participle", participle.present],
-			["perfect", "Perfect participle", participle.perfect],
-			["future", "Future participle", participle.future],
-			["gerundive", "Gerundive", cetera.gerundive],
-			["gerundGenitive", "Gerund, genitive", cetera.gerund?.genitive],
-			["gerundDative", "Gerund, dative", cetera.gerund?.dative],
-			["gerundAccusative", "Gerund, accusative", cetera.gerund?.accusative],
-			["gerundAblative", "Gerund, ablative", cetera.gerund?.ablative],
-			["supineAccusative", "Supine, accusative", cetera.supine?.accusative],
-			["supineAblative", "Supine, ablative", cetera.supine?.ablative],
+			[
+				"present",
+				{ la: "Participium praesēns", en: "Present participle" },
+				participle.present,
+			],
+			[
+				"perfect",
+				{ la: "Participium perfectum", en: "Perfect participle" },
+				participle.perfect,
+			],
+			["future", titled(TERMS.futureParticiple), participle.future],
+			["gerundive", { la: "Gerundīvum", en: "Gerundive" }, cetera.gerundive],
+			[
+				"gerundGenitive",
+				withCase("Gerundium", "Gerund", "genitive"),
+				cetera.gerund?.genitive,
+			],
+			[
+				"gerundDative",
+				withCase("Gerundium", "Gerund", "dative"),
+				cetera.gerund?.dative,
+			],
+			[
+				"gerundAccusative",
+				withCase("Gerundium", "Gerund", "accusative"),
+				cetera.gerund?.accusative,
+			],
+			[
+				"gerundAblative",
+				withCase("Gerundium", "Gerund", "ablative"),
+				cetera.gerund?.ablative,
+			],
+			[
+				"supineAccusative",
+				withCase("Supīnum", "Supine", "accusative"),
+				cetera.supine?.accusative,
+			],
+			[
+				"supineAblative",
+				withCase("Supīnum", "Supine", "ablative"),
+				cetera.supine?.ablative,
+			],
 		] as const
 	).flatMap(([id, label, form]) =>
 		form ? [{ id, cells: { name: label, latin: <FormCell {...form} /> } }] : [],
@@ -109,7 +156,7 @@ export function Cetera({
 				<Table
 					caption={<>{name}, imperative</>}
 					columns={[
-						{ key: "person", label: "Person" },
+						{ key: "person", label: TERMS.person },
 						...imperativeColumns.map(({ key, label }) => ({ key, label })),
 					]}
 					rows={imperativeRows}
@@ -120,10 +167,10 @@ export function Cetera({
 				<Table
 					caption={<>{name}, infinitives</>}
 					columns={[
-						{ key: "tense", label: "Tense" },
+						{ key: "tense", label: TERMS.tense },
 						...infinitiveVoices.map((voice) => ({
 							key: voice,
-							label: capitalised(voice),
+							label: TERMS[voice],
 						})),
 					]}
 					rows={infinitiveRows}
@@ -134,8 +181,8 @@ export function Cetera({
 				<Table
 					caption={<>{name}, participles, gerundive, gerund and supine</>}
 					columns={[
-						{ key: "name", label: "Form" },
-						{ key: "latin", label: "Latin" },
+						{ key: "name", label: TERMS.form },
+						{ key: "latin", label: TERMS.latin },
 					]}
 					rows={declined}
 					nowrap

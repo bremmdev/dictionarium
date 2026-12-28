@@ -12,13 +12,14 @@ import { Translating } from "#/components/conjugations/Translating";
 import { Heading } from "#/components/Heading";
 import { type Section, SectionNav } from "#/components/SectionNav";
 import { TextLink } from "#/components/TextLink";
+import { TERMS } from "#/components/ui-language/terms";
 
 const SECTIONS: Section[] = [
 	{ id: "persons", label: { la: "Persōnae", en: "Persons" } },
 	{ id: "filing", label: "Filing a verb" },
 	{ id: "translating", label: "Translating" },
 	{ id: "subjunctive", label: { la: "Coniūnctīvus", en: "The subjunctive" } },
-	{ id: "conjugations", label: "The conjugations" },
+	{ id: "conjugations", label: TERMS.conjugations },
 ];
 
 export const Route = createFileRoute("/grammar/conjugations")({

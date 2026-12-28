@@ -7,6 +7,7 @@
 // that has to be decoded before it can be read, and the cells that collapse are
 // exactly the ones a reader needs to be sure about.
 import { type Case, CASES } from "./Declensions.utils";
+import { TERMS } from "#/components/ui-language/terms";
 
 /**
  * The five cases these tables print. The vocative is left out on purpose: for
@@ -43,15 +44,15 @@ export type AdjectiveParadigm = {
 };
 
 export const ADJECTIVE_COLUMNS = [
-	{ key: "grammaticalCase", label: "Case" },
-	{ key: "m", label: "Masculine" },
-	{ key: "f", label: "Feminine" },
-	{ key: "n", label: "Neuter" },
+	{ key: "grammaticalCase", label: TERMS.case },
+	{ key: "m", label: TERMS.masculine },
+	{ key: "f", label: TERMS.feminine },
+	{ key: "n", label: TERMS.neuter },
 ];
 
 export const FILING_COLUMNS = [
 	{ key: "entry", label: "Dictionary entry" },
-	{ key: "className", label: "Class" },
+	{ key: "className", label: { la: "Classis", en: "Class" } },
 	{ key: "tells", label: "What the second form is" },
 ];
 
@@ -83,7 +84,7 @@ export const ADJECTIVE_FILING = [
 ];
 
 export const EXAMPLE_COLUMNS = [
-	{ key: "phrase", label: "Phrase" },
+	{ key: "phrase", label: { la: "Locūtiō", en: "Phrase" } },
 	{ key: "english", label: "Reads as" },
 	{ key: "agreeing", label: "What is agreeing" },
 ];

@@ -2,20 +2,25 @@ import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { Table } from "#/components/Table";
 import { CONJUGATION_KEYS, PRINCIPAL_PARTS } from "./Conjugations.utils";
+import { TERMS, titled, ORDINAL_LABELS } from "#/components/ui-language/terms";
 
 const PART_COLUMNS = [
-	{ key: "part", label: "Part" },
-	{ key: "example", label: "Example" },
+	{ key: "part", label: { la: "Pars", en: "Part" } },
+	{ key: "example", label: TERMS.example },
 	{ key: "gives", label: "What it gives you" },
 ];
 
 const PART_ROWS = PRINCIPAL_PARTS.map(({ part, example, gives }) => ({
 	id: part,
-	cells: { part, example: <LatinWord>{example}</LatinWord>, gives },
+	cells: {
+		part: TERMS[part],
+		example: <LatinWord>{example}</LatinWord>,
+		gives,
+	},
 }));
 
 const KEY_COLUMNS = [
-	{ key: "conjugation", label: "Conjugation" },
+	{ key: "conjugation", label: TERMS.conjugation },
 	{ key: "entry", label: "Dictionary entry" },
 	{ key: "infinitive", label: "Look for" },
 	{ key: "stemVowel", label: "Stem vowel" },
@@ -25,7 +30,7 @@ const KEY_ROWS = CONJUGATION_KEYS.map(
 	({ conjugation, entry, infinitive, stemVowel }) => ({
 		id: conjugation,
 		cells: {
-			conjugation,
+			conjugation: ORDINAL_LABELS[conjugation],
 			entry: <LatinWord>{entry}</LatinWord>,
 			infinitive: <LatinWord>{infinitive}</LatinWord>,
 			stemVowel: stemVowel ? (
@@ -41,9 +46,9 @@ const KEY_ROWS = CONJUGATION_KEYS.map(
 );
 
 const STEM_COLUMNS = [
-	{ key: "conjugation", label: "Conjugation" },
-	{ key: "perfect", label: "Perfect" },
-	{ key: "stem", label: "Stem" },
+	{ key: "conjugation", label: TERMS.conjugation },
+	{ key: "perfect", label: titled(TERMS.perfect) },
+	{ key: "stem", label: TERMS.stem },
 	{ key: "how", label: "How it is made" },
 ];
 
@@ -101,7 +106,7 @@ const STEM_ROWS = [
 ].map(({ conjugation, perfect, stem, how }) => ({
 	id: conjugation,
 	cells: {
-		conjugation,
+		conjugation: ORDINAL_LABELS[conjugation],
 		perfect: <LatinWord>{perfect}</LatinWord>,
 		stem: <LatinWord>{stem}</LatinWord>,
 		how,

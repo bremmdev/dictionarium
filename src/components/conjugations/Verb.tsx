@@ -6,13 +6,13 @@ import {
 	type Mood,
 	SYSTEMS,
 	type VerbParadigm,
-	upperFirst,
 	VOICE_LABELS,
 	type Voice,
 } from "./Conjugations.utils";
 import { Cetera } from "./Cetera";
 import { SystemTable } from "./SystemTable";
 import { UiLabel, type UiLabelProps } from "#/components/ui-language/UiLabel";
+import { upperFirst } from "#/components/ui-language/terms";
 
 type System = keyof typeof SYSTEMS;
 
