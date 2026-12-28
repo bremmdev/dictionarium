@@ -51,7 +51,7 @@ Example verbs (dūcō replaces mittō, at the user's request):
 
 Decisions already made by the user:
 - **Layout:** one m7kit `Tabs` per verb (Ind. active / Ind. passive / Subj. active / Subj. passive / Cētera). Each panel shows a present-system table and a perfect-system table.
-- **Labels:** Latin tense, mood and voice names with a hidden English gloss, using the existing SectionNav pattern (`lang="la"` + `sr-only lang="en"`).
+- **Labels:** tense, mood and voice names in the UI language, through `UiLabel` (changed 2026-12-28, see [ui-language.md](./ui-language.md)).
 
 ## Files
 
@@ -135,7 +135,7 @@ Everything except the present indicative active is optional. A phase adds data, 
 
 m7kit `Tabs` (0.66.0) details, read from its built source:
 - Ids are scoped per instance (`useId` + the encoded label), so every verb can use the same plain labels: `indicative-active`, `indicative-passive`, `subjunctive-active`, `subjunctive-passive`, `cetera`.
-- `Tab` spreads its other props onto the button, so `lang="la"` goes on the `Tabs.Tab` itself. The English gloss is a nested `sr-only lang="en"` span.
+- `Tab` spreads its other props onto the button, but the label is a `UiLabel` inside it, which sets `lang` and the gloss.
 - Inactive panels are `display: none`. That is acceptable because the endings sheet stays visible.
 - The tablist needs `flex-wrap` or `overflow-x-auto` so five tabs fit on a phone.
 - Optional: controlled mode could keep all five verbs on the same tab. One `useState` in `Paradigms.tsx` is passed as `value`/`onValueChange` to every `Verb`, so switching dūcō to the subjunctive passive switches the others too. Decide when Tabs first appear in Phase 2.
@@ -144,7 +144,7 @@ m7kit `Tabs` (0.66.0) details, read from its built source:
 
 **Banner**: H1 *Coniugātiōnēs.* with an Info tooltip: "Conjugations." Literally a *yoking together*: the endings are yoked onto the stem. Use two unused `*-sketch.svg` illustrations, for example `scroll-sketch` and `wreath-sketch`; check that neither is used on another page. `head`: "Conjugations — Dictionarium Latinum" plus a one-line description.
 
-Tab visible labels: *Indicātīvus āctīvum*, *Indicātīvus passīvum*, *Coniūnctīvus āctīvum*, *Coniūnctīvus passīvum*, *Cētera* (gloss: "imperative, infinitives and participles"). Table tense headers: *Praesēns*, *Imperfectum*, *Futūrum*, *Perfectum*, *Plūperfectum* (shortened from *Plūsquamperfectum* for column width, at the user's request), *Futūrum exāctum*.
+Tab and tense names follow the UI language ([ui-language.md](./ui-language.md)); these are the Latin ones. Tab labels: *Indicātīvus āctīvum*, *Indicātīvus passīvum*, *Coniūnctīvus āctīvum*, *Coniūnctīvus passīvum*, *Cētera* (gloss: "imperative, infinitives and participles"). Table tense headers: *Praesēns*, *Imperfectum*, *Futūrum*, *Perfectum*, *Plūperfectum* (shortened from *Plūsquamperfectum* for column width, at the user's request), *Futūrum exāctum*.
 
 ## Phases
 

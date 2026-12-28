@@ -37,12 +37,9 @@ import {
 	savePracticeState,
 	type Score,
 } from "./Practice.utils";
-
-const PART_LABELS: Record<Part, string> = {
-	mood: "Mood",
-	tense: "Tense",
-	voice: "Voice",
-};
+import { UiLabel, type UiLabelProps } from "#/components/ui-language/UiLabel";
+import { useUiLanguage } from "#/components/ui-language/UiLanguage";
+import { TERMS, upperFirst } from "#/components/ui-language/terms";
 
 /** "pluperfect indicative active, 1st sg." — the person spelled out for a screen reader. */
 const analysis = (reading: Reading, spoken = false) =>
@@ -75,7 +72,7 @@ function feedbackMessage(
 	const { reading } = result;
 	const wrong = PARTS.filter((part) => !result.parts[part]).map(
 		(part) =>
-			`${PART_LABELS[part]}: you chose ${englishFor(part, answer[part] ?? "")}, it is ${englishFor(part, reading[part])}.`,
+			`${TERMS[part].en}: you chose ${englishFor(part, answer[part] ?? "")}, it is ${englishFor(part, reading[part])}.`,
 	);
 	return [
 		result.correct ? "Right." : "Not quite.",
@@ -209,7 +206,7 @@ export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 				variant="h2"
 				className="mx-auto text-center uppercase tracking-wide"
 			>
-				Parse the form
+				<UiLabel la="Fōrmam agnōsce" en="Parse the form" />
 			</Heading>
 
 			{/* Once lifted, a screen of room below keeps the card at the top. */}
@@ -221,14 +218,17 @@ export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 					<div className="flex flex-wrap items-center justify-between gap-4">
 						{question ? (
 							<p className="font-bold text-gold-600">
-								{score.correct} of {score.total} correct
+								<UiLabel
+									la={`${score.correct} ex ${score.total} rēctē`}
+									en={`${score.correct} of ${score.total} correct`}
+								/>
 							</p>
 						) : (
 							// Holds the button on the right until the score is known.
 							<span aria-hidden="true" />
 						)}
 						<Button type="button" variant="secondary" onClick={startOver}>
-							Start over
+							<UiLabel la="Dēnuō" en="Start over" />
 						</Button>
 					</div>
 
@@ -251,20 +251,20 @@ export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 						}}
 					>
 						<ChipGroup
-							legend="Mood"
+							legend={TERMS.mood}
 							name="mood"
 							options={PRACTICE_MOODS}
 							value={answer.mood}
 							onChange={(mood) => choose("mood", mood)}
 							renderLabel={(mood) => (
-								<>
-									<span lang="la">{MOOD_LABELS[mood].la}</span>
-									<span className="sr-only">{` (${MOOD_LABELS[mood].en})`}</span>
-								</>
+								<UiLabel
+									la={MOOD_LABELS[mood].la}
+									en={upperFirst(MOOD_LABELS[mood].en)}
+								/>
 							)}
 						/>
 						<ChipGroup
-							legend="Tense"
+							legend={TERMS.tense}
 							name="tense"
 							options={TENSES}
 							value={answer.tense}
@@ -272,16 +272,16 @@ export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 							renderLabel={(tense) => <TenseLabel tense={tense} />}
 						/>
 						<ChipGroup
-							legend="Voice"
+							legend={TERMS.voice}
 							name="voice"
 							options={VOICES}
 							value={answer.voice}
 							onChange={(voice) => choose("voice", voice)}
 							renderLabel={(voice) => (
-								<>
-									<span lang="la">{VOICE_LABELS[voice].la}</span>
-									<span className="sr-only">{` (${VOICE_LABELS[voice].en})`}</span>
-								</>
+								<UiLabel
+									la={VOICE_LABELS[voice].la}
+									en={upperFirst(VOICE_LABELS[voice].en)}
+								/>
 							)}
 						/>
 
@@ -291,7 +291,11 @@ export function Practice({ verbs }: { verbs: ReadonlyArray<PracticeVerb> }) {
 								variant="primary"
 								aria-describedby={missing.length > 0 ? missingId : undefined}
 							>
-								{result ? "Next" : "Check"}
+								{result ? (
+									<UiLabel la="Perge" en="Next" />
+								) : (
+									<UiLabel la="Probā" en="Check" />
+								)}
 							</Button>
 							{missing.length > 0 && (
 								<p id={missingId} className="font-semibold text-accent">
@@ -325,7 +329,7 @@ function ChipGroup<T extends string>({
 	onChange,
 	renderLabel,
 }: {
-	legend: string;
+	legend: UiLabelProps;
 	name: string;
 	options: ReadonlyArray<T>;
 	value: T | null;
@@ -334,7 +338,9 @@ function ChipGroup<T extends string>({
 }) {
 	return (
 		<fieldset>
-			<legend className={LABEL}>{legend}</legend>
+			<legend className={LABEL}>
+				<UiLabel {...legend} />
+			</legend>
 			<div className="mt-1.5 flex flex-wrap gap-1.5 sm:mt-2 sm:gap-2">
 				{options.map((option) => (
 					<label key={option} className={CHIP}>
@@ -354,9 +360,11 @@ function ChipGroup<T extends string>({
 	);
 }
 
-/** The Latin name with its English, as the choices show them. */
+/** The name as the choices show it; the Latin keeps its English in sight. */
 function ValueLabel({ part, value }: { part: Part; value: string }) {
+	const { language } = useUiLanguage();
 	const { la, en } = labelsFor(part, value);
+	if (language === "en") return <>{en}</>;
 	return (
 		<>
 			<span lang="la">{la}</span> ({en})
@@ -382,7 +390,11 @@ function Feedback({
 				) : (
 					<X aria-hidden="true" className="h-6 w-6 text-accent" />
 				)}
-				{result.correct ? "Right." : "Not quite."}
+				{result.correct ? (
+					<UiLabel la="Rēctē." en="Right." gloss="right" />
+				) : (
+					<UiLabel la="Nōn rēctē." en="Not quite." gloss="not quite" />
+				)}
 			</p>
 
 			<ul className="space-y-1">
@@ -400,7 +412,9 @@ function Feedback({
 							/>
 						)}
 						<span>
-							<span className="font-semibold">{PART_LABELS[part]}:</span>{" "}
+							<span className="font-semibold">
+								<UiLabel {...TERMS[part]} />:
+							</span>{" "}
 							{result.parts[part] ? (
 								<ValueLabel part={part} value={reading[part]} />
 							) : (

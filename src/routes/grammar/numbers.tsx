@@ -16,6 +16,7 @@ import { Counting } from "#/components/numbers/Counting";
 import { NumberTheory } from "#/components/numbers/NumberTheory";
 import { Ordinals } from "#/components/numbers/Ordinals";
 import { type Section, SectionNav } from "#/components/SectionNav";
+import { TERMS } from "#/components/ui-language/terms";
 
 // Three to a row at a third of the column each, so the seven letters keep their
 // columns at every width instead of being pinned to a pixel size — M ends up
@@ -43,10 +44,13 @@ const NUMERALS = [
 }));
 
 const SECTIONS: Section[] = [
-	{ id: "numerals", label: "Numerī", gloss: "numerals" },
-	{ id: "counting", label: "Counting" },
-	{ id: "ordinals", label: "Ordinals" },
-	{ id: "abacus", label: "Abacus", gloss: "counting board" },
+	{ id: "numerals", label: { la: "Numerī", en: "Numerals" } },
+	{ id: "counting", label: TERMS.counting },
+	{ id: "ordinals", label: TERMS.ordinals },
+	{
+		id: "abacus",
+		label: { la: "Abacus", en: "Abacus", gloss: "counting board" },
+	},
 ];
 
 export const Route = createFileRoute("/grammar/numbers")({

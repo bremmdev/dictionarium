@@ -10,19 +10,28 @@ import type { Entry, ShownEntry } from "#/db/schema";
 import { entryLink } from "#/utils/entries/links";
 import { caseLabel } from "#/utils/entries/rules";
 import type { FormLine } from "#/utils/inflection/describe";
+import { partOfSpeechLabel } from "#/components/ui-language/terms";
+import {
+	AnyLabel,
+	type Label,
+	labelKey,
+	type UiLabelProps,
+} from "#/components/ui-language/UiLabel";
+import { useUiLanguage } from "#/components/ui-language/UiLanguage";
 
-const ORDINALS: Record<string, string> = {
-	"1": "1st",
-	"2": "2nd",
-	"3": "3rd",
-	"4": "4th",
-	"5": "5th",
+const ORDINALS: Record<string, { la: string; en: string }> = {
+	"1": { la: "I", en: "1st" },
+	"2": { la: "II", en: "2nd" },
+	"3": { la: "III", en: "3rd" },
+	"3io": { la: "III -iō", en: "3io" },
+	"4": { la: "IV", en: "4th" },
+	"5": { la: "V", en: "5th" },
 };
 
-const TERMINATION_WORDS: Record<string, string> = {
-	"1": "one",
-	"2": "two",
-	"3": "three",
+const TERMINATIONS: Record<string, UiLabelProps> = {
+	"1": { la: "ūnīus terminātiōnis", en: "one-termination" },
+	"2": { la: "duārum terminātiōnum", en: "two-termination" },
+	"3": { la: "trium terminātiōnum", en: "three-termination" },
 };
 
 const GENDERS: Record<string, string> = {
@@ -31,12 +40,14 @@ const GENDERS: Record<string, string> = {
 	n: "neut.",
 };
 
+const numbered = (filed: string) => ORDINALS[filed] ?? { la: filed, en: filed };
+
 /**
  * The grammar of an entry as separate facts — ["noun", "2nd decl.", "masc."].
  * The detail page sets each one as its own chip; the card runs them together.
  */
-export function grammarFacts(entry: Entry) {
-	const parts = [entry.partOfSpeech];
+export function grammarFacts(entry: Entry): Array<Label> {
+	const parts: Array<Label> = [partOfSpeechLabel(entry.partOfSpeech)];
 
 	// A preposition's case is the first thing a dictionary says after the word
 	// class: "in, prep. + acc./abl.". One fact, because the set is alternatives.
@@ -47,9 +58,10 @@ export function grammarFacts(entry: Entry) {
 
 	if (entry.declension) {
 		if (entry.declension === "indeclinable") {
-			parts.push("indeclinable");
+			parts.push({ la: "indēclīnābile", en: "indeclinable" });
 		} else {
-			parts.push(`${ORDINALS[entry.declension] ?? entry.declension} decl.`);
+			const n = numbered(entry.declension);
+			parts.push({ la: `dēcl. ${n.la}`, en: `${n.en} decl.` });
 		}
 	}
 
@@ -57,15 +69,16 @@ export function grammarFacts(entry: Entry) {
 	// beside "3rd decl." reads as a second, contradictory declension.
 	if (entry.terminations) {
 		parts.push(
-			`${TERMINATION_WORDS[entry.terminations] ?? entry.terminations}-termination`,
+			TERMINATIONS[entry.terminations] ?? `${entry.terminations}-termination`,
 		);
 	}
 
 	if (entry.conjugation) {
+		const n = numbered(entry.conjugation);
 		parts.push(
 			entry.conjugation === "irregular"
-				? "irregular"
-				: `${ORDINALS[entry.conjugation] ?? entry.conjugation} conj.`,
+				? { la: "anōmalum", en: "irregular" }
+				: { la: `coniug. ${n.la}`, en: `${n.en} conj.` },
 		);
 	}
 
@@ -76,16 +89,19 @@ export function grammarFacts(entry: Entry) {
 	return parts;
 }
 
-type Fact = { short: string; full: string };
-
 /** Only the exceptions: a personal passive is what a verb is expected to have. */
-function passiveFact({ lemma, passive }: Entry): Fact | null {
+function passiveFact({ lemma, passive }: Entry): UiLabelProps | null {
 	if (passive === "impersonal") {
-		return { short: "impers. passive", full: "impersonal passive" };
+		return {
+			la: "passīvum impers.",
+			en: "impers. passive",
+			gloss: "impersonal passive",
+		};
 	}
 	if (passive === "none") {
-		const fact = lemma.endsWith("r") ? "deponent" : "no passive";
-		return { short: fact, full: fact };
+		return lemma.endsWith("r")
+			? { la: "dēpōnēns", en: "deponent" }
+			: { la: "sine passīvō", en: "no passive" };
 	}
 	return null;
 }
@@ -96,22 +112,20 @@ function passiveFact({ lemma, passive }: Entry): Fact | null {
  * Unlike the verb page's chips it names an unusual passive; the page has passive parts.
  */
 export function GrammarLine({ entry }: { entry: ShownEntry }) {
+	const { language } = useUiLanguage();
 	const passive = passiveFact(entry);
-	const facts: Array<Fact> = [
-		...grammarFacts(entry).map((fact) => ({ short: fact, full: fact })),
-		...(passive ? [passive] : []),
-	];
+	const facts = [...grammarFacts(entry), ...(passive ? [passive] : [])];
 	return (
 		<span className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
-			{facts.map(({ short, full }, i) => (
-				<span key={full} className="whitespace-nowrap">
-					{short === full ? (
-						short
-					) : (
+			{facts.map((fact, i) => (
+				<span key={labelKey(fact)} className="whitespace-nowrap">
+					{fact === passive && language === "en" && passive.gloss ? (
 						<>
-							<span aria-hidden="true">{short}</span>
-							<span className="sr-only">{full}</span>
+							<span aria-hidden="true">{passive.en}</span>
+							<span className="sr-only">{passive.gloss}</span>
 						</>
+					) : (
+						<AnyLabel label={fact} />
 					)}
 					{i < facts.length - 1 && "\u00a0·"}
 				</span>

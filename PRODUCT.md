@@ -60,7 +60,7 @@ Built for learners and for the editor equally: what serves a stranger looking a 
 ## Brand Commitments
 
 - **Name:** Dictionarium Latinum. Tagline: *Verba sub manū.* Banner eyebrow: "A dictionary for the Latin student."
-- **The chrome speaks English, the words speak Latin.** Latin labels on controls (*Quaere*, *dēlē*, *scrībe*, *exī*) stay as the visible text. English glosses are appended as sr-only content with `lang="en"` and never replace the label (`vault/a11y.md`). Visible English subtitles were considered and rejected.
+- **English first, Latin by choice.** The site's own labels are English by default, so a novice can use it, and a switcher in the header sets them to Latin (*Quaere*, *dēlē*, *Collige*). In Latin, English glosses are appended as sr-only content with `lang="en"`. The banner titles and the dictionary's own words are Latin in both. The rules are in `vault/ui-language.md`.
 
 ## Evidence on Hand
 

@@ -19,17 +19,18 @@ import { type Section, SectionNav } from "#/components/SectionNav";
 const SECTIONS: Section[] = [
 	{
 		id: "pronominal",
-		label: "Dēclīnātiō prōnōminālis",
-		gloss: "the pronominal declension",
+		label: { la: "Dēclīnātiō prōnōminālis", en: "The pronominal declension" },
 	},
-	{ id: "personal", label: "Persōnālia", gloss: "personal pronouns" },
-	{ id: "possessives", label: "Possessīva", gloss: "possessives" },
-	{ id: "demonstratives", label: "Dēmōnstrātīva", gloss: "demonstratives" },
+	{ id: "personal", label: { la: "Persōnālia", en: "Personal pronouns" } },
+	{ id: "possessives", label: { la: "Possessīva", en: "Possessives" } },
+	{
+		id: "demonstratives",
+		label: { la: "Dēmōnstrātīva", en: "Demonstratives" },
+	},
 	{ id: "identity", label: "Ipse et īdem", gloss: "self and same" },
 	{
 		id: "pronominal-adjectives",
-		label: "Adiectīva prōnōminālia",
-		gloss: "pronominal adjectives",
+		label: { la: "Adiectīva prōnōminālia", en: "Pronominal adjectives" },
 	},
 ];
 

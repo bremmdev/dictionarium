@@ -12,40 +12,44 @@ import {
 // Read by the resources menu and the hubs; the rules are in vault/navigation.md.
 export const RESOURCE_GROUPS = [
 	{
-		label: "Grammar",
-		hub: { to: "/grammar", label: "All grammar topics", noun: "topics" },
+		label: { la: "Grammatica", en: "Grammar" },
+		hub: {
+			to: "/grammar",
+			label: { la: "Tōta grammatica", en: "All grammar topics" },
+			noun: "topics",
+		},
 		resources: [
 			{
 				to: "/grammar/conjugations",
-				label: "Conjugations",
+				label: { la: "Coniugātiōnēs", en: "Conjugations" },
 				description: "Verbs by person and tense",
 				Icon: TableProperties,
 				featured: true,
 			},
 			{
 				to: "/grammar/declensions",
-				label: "Declensions",
+				label: { la: "Dēclīnātiōnēs", en: "Declensions" },
 				description: "Nouns and adjectives by case",
 				Icon: Table2,
 				featured: true,
 			},
 			{
 				to: "/grammar/irregular-verbs",
-				label: "Irregular verbs",
+				label: { la: "Verba anōmala", en: "Irregular verbs" },
 				description: "Verbs that break the pattern",
 				Icon: Shuffle,
 				featured: true,
 			},
 			{
 				to: "/grammar/pronouns",
-				label: "Pronouns",
+				label: { la: "Prōnōmina", en: "Pronouns" },
 				description: "Words that point and stand in",
 				Icon: Pointer,
 				featured: true,
 			},
 			{
 				to: "/grammar/numbers",
-				label: "Numbers",
+				label: { la: "Numerī", en: "Numbers" },
 				description: "Numerals and counting",
 				Icon: Hash,
 				featured: false,
@@ -53,19 +57,19 @@ export const RESOURCE_GROUPS = [
 		],
 	},
 	{
-		label: "Practice",
+		label: { la: "Exercitātiō", en: "Practice" },
 		hub: null,
 		resources: [
 			{
 				to: "/practice/conjugations",
-				label: "Conjugation practice",
+				label: { la: "Exercitātiō coniugātiōnum", en: "Conjugation practice" },
 				description: "Name the mood, tense and voice",
 				Icon: Target,
 				featured: true,
 			},
 			{
 				to: "/practice/word-list",
-				label: "Word lists",
+				label: { la: "Index verbōrum", en: "Word lists" },
 				description: "Build your own list of words",
 				Icon: ListFilter,
 				featured: true,
@@ -73,12 +77,12 @@ export const RESOURCE_GROUPS = [
 		],
 	},
 	{
-		label: "Reading",
+		label: { la: "Lēctiō", en: "Reading" },
 		hub: null,
 		resources: [
 			{
 				to: "/reading/proverbs",
-				label: "Proverbs",
+				label: { la: "Prōverbia", en: "Proverbs" },
 				description: "Sayings and their sources, by author",
 				Icon: Quote,
 				featured: true,

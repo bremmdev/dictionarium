@@ -1,7 +1,7 @@
 import { Button, useAnnounce } from "@bremmdev/m7kit";
 import { useRouter } from "@tanstack/react-router";
 import { Plus, X } from "lucide-react";
-import { useEffect, useId, useReducer, useRef } from "react";
+import { useEffect, useEffectEvent, useId, useReducer, useRef } from "react";
 import { flushSync } from "react-dom";
 import { Lemma } from "#/components/Lemma";
 import type { EntryWithSenses } from "#/db/schema";
@@ -47,6 +47,8 @@ import {
 	LABEL,
 } from "#/components/admin/Fields";
 import { TextLink } from "#/components/TextLink";
+import { UiLabel } from "#/components/ui-language/UiLabel";
+import { useUiText } from "#/components/ui-language/UiLanguage";
 
 /** The small per-sense buttons that reveal an optional pair of fields. */
 const TOGGLE =
@@ -298,16 +300,21 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 	// lookup is a new object, so each outcome is announced once.
 	const announce = useAnnounce();
 
-	useEffect(() => {
+	const uiText = useUiText();
+	// Effect events, so switching the UI language does not announce again.
+	const announceSaved = useEffectEvent(() => {
 		if (status.kind !== "saved") return;
 		announce(
 			status.created
-				? `Additum. ${homonymLabel(status.entry)} is in the dictionary.`
-				: `Ēmendātum. ${homonymLabel(status.entry)} is filed as it now reads.`,
+				? `${uiText("Additum.", "Added.")} ${homonymLabel(status.entry)} is in the dictionary.`
+				: `${uiText("Ēmendātum.", "Updated.")} ${homonymLabel(status.entry)} is filed as it now reads.`,
 		);
-	}, [status, announce]);
-
+	});
 	useEffect(() => {
+		if (status.kind === "saved") announceSaved();
+	}, [status]);
+
+	const announceLookup = useEffectEvent(() => {
 		if (lookup.kind === "filled") {
 			// The filled fields are the confirmation, and they are right there —
 			// but only to someone looking at them.
@@ -324,12 +331,17 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 			);
 		} else if (lookup.kind === "exists") {
 			announce(
-				`Iam inest. Already in the dictionary: ${spokenList(lookup.entries)}.`,
+				`${uiText("Iam inest.", "Already filed.")} Already in the dictionary: ${spokenList(lookup.entries)}.`,
 			);
 		} else if (lookup.kind === "failed") {
-			announce(`Nihil inventum. ${lookup.message}`);
+			announce(
+				`${uiText("Nihil inventum.", "Nothing found.")} ${lookup.message}`,
+			);
 		}
-	}, [lookup, announce]);
+	});
+	useEffect(() => {
+		if (lookup.kind !== "idle") announceLookup();
+	}, [lookup]);
 
 	const asks = isPartOfSpeech(draft.partOfSpeech)
 		? INFLECTS[draft.partOfSpeech]
@@ -512,8 +524,12 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 			<div ref={summaryRef} tabIndex={-1} className="focus-ring space-y-4">
 				{status.kind === "saved" && (
 					<div className="rounded-lg border border-parchment-300 bg-parchment-100 px-4 py-3">
-						<span className="font-bold text-accent" lang="la">
-							{status.created ? "Additum." : "Ēmendātum."}
+						<span className="font-bold text-accent">
+							{status.created ? (
+								<UiLabel la="Additum." en="Added." gloss={null} />
+							) : (
+								<UiLabel la="Ēmendātum." en="Updated." gloss={null} />
+							)}
 						</span>{" "}
 						<TextLink {...entryLink(status.entry)} lang="la">
 							<Lemma entry={status.entry} />
@@ -528,8 +544,8 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 
 				{status.kind === "unconfirmed" && (
 					<div className="rounded-lg border border-accent bg-parchment-100 px-4 py-3">
-						<p className="font-bold text-accent" lang="la">
-							Iam inest.
+						<p className="font-bold text-accent">
+							<UiLabel la="Iam inest." en="Already filed." gloss={null} />
 						</p>
 						<p className="mt-2 text-ink-700 text-sm">
 							<span lang="la">{status.siblings[0]?.lemma}</span> is already
@@ -563,8 +579,8 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 
 				{(problems.length > 0 || status.kind === "failed") && (
 					<div className="rounded-lg border border-accent bg-parchment-100 px-4 py-3">
-						<p className="font-bold text-accent" lang="la">
-							Nōn licet.
+						<p className="font-bold text-accent">
+							<UiLabel la="Nōn licet." en="Not saved." gloss={null} />
 						</p>
 						<ul className="mt-2 list-disc space-y-1 pl-5 text-ink-700 text-sm">
 							{status.kind === "failed" && <li>{status.message}</li>}
@@ -600,8 +616,14 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 						</ul>
 						{!keepsNumber && (
 							<p className="mt-2">
-								<span lang="la">{editing ? "Ēmenda" : "Adde"}</span> files this
-								one as{" "}
+								<strong className="font-semibold">
+									{editing ? (
+										<UiLabel la="Ēmenda" en="Save" gloss={null} />
+									) : (
+										<UiLabel la="Adde" en="Add" gloss={null} />
+									)}
+								</strong>{" "}
+								files this one as{" "}
 								<span lang="la" className="font-bold">
 									{nextLabel(lookup.homographOf)}
 								</span>
@@ -613,8 +635,8 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 
 				{lookup.kind === "exists" && (
 					<div className="rounded-lg border border-accent bg-parchment-100 px-4 py-3">
-						<p className="font-bold text-accent" lang="la">
-							Iam inest.
+						<p className="font-bold text-accent">
+							<UiLabel la="Iam inest." en="Already filed." gloss={null} />
 						</p>
 						<p className="mt-2 text-ink-700 text-sm">
 							Already in the dictionary under this spelling:
@@ -631,8 +653,8 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 
 				{lookup.kind === "failed" && (
 					<div className="rounded-lg border border-accent bg-parchment-100 px-4 py-3">
-						<p className="font-bold text-accent" lang="la">
-							Nihil inventum.
+						<p className="font-bold text-accent">
+							<UiLabel la="Nihil inventum." en="Nothing found." gloss={null} />
 						</p>
 						<p className="mt-2 text-ink-700 text-sm">{lookup.message}</p>
 					</div>
@@ -645,8 +667,12 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 				</label>
 				<p className="text-ink-600 text-sm">
 					The headword with its macrons: the first principal part of a verb, the
-					nominative of a noun, the word itself otherwise. Quaere fills the rest
-					of the form from Wiktionary, replacing whatever is in it.
+					nominative of a noun, the word itself otherwise.{" "}
+					<strong className="font-semibold">
+						<UiLabel la="Quaere" en="Search" gloss={null} />
+					</strong>{" "}
+					fills the rest of the form from Wiktionary, replacing whatever is in
+					it.
 				</p>
 				<div className="flex flex-wrap items-start gap-3">
 					<input
@@ -681,15 +707,15 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 						className={`uppercase disabled:hover:bg-accent/5 [&_svg]:text-accent ${
 							lookup.kind === "pending" ? "disabled:opacity-100" : ""
 						}`}
-						lang="la"
 						isLoading={lookup.kind === "pending"}
 						disabled={draft.lemma.trim() === "" || lookup.kind === "pending"}
 						onClick={handleLookup}
 					>
-						Quaere
-						<span className="sr-only" lang="en">
-							{" (look this word up on Wiktionary and fill the form)"}
-						</span>
+						<UiLabel
+							la="Quaere"
+							en="Search"
+							gloss="look this word up on Wiktionary and fill the form"
+						/>
 					</Button>
 				</div>
 				{/* lemma_plain is derived, never typed — showing it is the cheapest way
@@ -1188,13 +1214,13 @@ export function EntryForm({ entry }: { entry?: EntryWithSenses | null }) {
 					type="submit"
 					variant="primary"
 					className="uppercase"
-					lang="la"
 					isLoading={status.kind === "pending"}
 				>
-					{editing ? "Ēmenda" : "Adde"}
-					<span className="sr-only" lang="en">
-						{editing ? " (save changes)" : " (add entry)"}
-					</span>
+					{editing ? (
+						<UiLabel la="Ēmenda" en="Save" gloss="save changes" />
+					) : (
+						<UiLabel la="Adde" en="Add" gloss="add entry" />
+					)}
 				</Button>
 
 				{/* The way back out of an edit without making one. A create has no

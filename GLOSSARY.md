@@ -55,6 +55,12 @@ _Avoid_: overview, landing page, index
 A resource the editor has chosen to show in the resources menu for its group; the rest are reached through the group's hub.
 _Avoid_: popular, top
 
+### Interface
+
+**UI language**:
+The language of the site's own labels: English by default, Latin by choice. It never changes the dictionary's content or the explanations.
+_Avoid_: locale, translation, theme
+
 ### Frequency
 
 **Core**:

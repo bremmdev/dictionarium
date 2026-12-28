@@ -7,14 +7,16 @@ import {
 	CONJUGATION_GROUPS,
 	type RegularConjugation,
 } from "./Conjugations.utils";
+import { UiLabel } from "#/components/ui-language/UiLabel";
+import { TERMS, ORDINAL_LABELS } from "#/components/ui-language/terms";
 
 // Checked against Allen & Greenough §§ 154, 157, 439, 441–447, 483–484,
 // 515–517, 531, 533, 537–538, 545–547, 549 and 574.
 
 const MOOD_COLUMNS = [
-	{ key: "mood", label: "Mood" },
+	{ key: "mood", label: TERMS.mood },
 	{ key: "use", label: "Used for" },
-	{ key: "example", label: "Example" },
+	{ key: "example", label: TERMS.example },
 ];
 
 const MOOD_ROWS = [
@@ -72,10 +74,10 @@ const VOWELS: Record<
 };
 
 const VOWEL_COLUMNS = [
-	{ key: "conjugation", label: "Conjugation" },
-	{ key: "indicative", label: "Indicative" },
-	{ key: "subjunctive", label: "Subjunctive" },
-	{ key: "vowel", label: "Vowel" },
+	{ key: "conjugation", label: TERMS.conjugation },
+	{ key: "indicative", label: { la: "Indicātīvus", en: "Indicative" } },
+	{ key: "subjunctive", label: { la: "Coniūnctīvus", en: "Subjunctive" } },
+	{ key: "vowel", label: { la: "Vōcālis", en: "Vowel" } },
 	{ key: "word", label: "Mnemonic" },
 ];
 
@@ -87,7 +89,7 @@ const VOWEL_ROWS = CONJUGATION_GROUPS.map(({ conjugation, verbs }) => {
 	return {
 		id: conjugation,
 		cells: {
-			conjugation: label,
+			conjugation: ORDINAL_LABELS[label],
 			indicative: (
 				<LatinWord>{verb.indicative.active?.present?.["3sg"].form}</LatinWord>
 			),
@@ -169,7 +171,10 @@ const SEQUENCE_ROWS = [
 
 export function Subjunctive() {
 	return (
-		<GrammarSection id="subjunctive" title="Coniūnctīvus" lang="la">
+		<GrammarSection
+			id="subjunctive"
+			title={<UiLabel la="Coniūnctīvus" en="The subjunctive" gloss={null} />}
+		>
 			<p>
 				A Latin verb has three moods that take personal endings. The indicative
 				states things and asks about them, the imperative gives orders, and the

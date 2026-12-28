@@ -13,6 +13,7 @@ import { getIsAdmin } from "#/server/auth";
 import { getProverbs } from "#/server/proverbs";
 import { getEntryById } from "#/server/search";
 import { entryLink, homonymLabel } from "#/utils/entries/links";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 /**
  * The two desks the switcher at the top moves between. Words is the default
@@ -104,12 +105,8 @@ function DeskSwitcher() {
 						search={({ id }) => ({ id })}
 						activeOptions={ACTIVE}
 						className={LINK}
-						lang="la"
 					>
-						Verba
-						<span className="sr-only" lang="en">
-							{" (words)"}
-						</span>
+						<UiLabel la="Verba" en="Words" />
 					</Link>
 				</li>
 				<li>
@@ -119,12 +116,8 @@ function DeskSwitcher() {
 						search={({ id }) => ({ id, desk: "proverbs" as const })}
 						activeOptions={ACTIVE}
 						className={LINK}
-						lang="la"
 					>
-						Prōverbia
-						<span className="sr-only" lang="en">
-							{" (proverbs)"}
-						</span>
+						<UiLabel la="Prōverbia" en="Proverbs" />
 					</Link>
 				</li>
 			</ul>
@@ -145,11 +138,16 @@ function RouteComponent() {
 			    other desk. */}
 			<div hidden={desk !== "words"} className="space-y-10">
 				<div className="space-y-3">
-					<Heading variant="h2" as="h1" lang="la">
-						{entry ? "Verbum ēmendandum" : "Verbum novum"}
-						<span className="sr-only" lang="en">
-							{entry ? " (a word to correct)" : " (a new word)"}
-						</span>
+					<Heading variant="h2" as="h1">
+						{entry ? (
+							<UiLabel
+								la="Verbum ēmendandum"
+								en="Edit word"
+								gloss="a word to correct"
+							/>
+						) : (
+							<UiLabel la="Verbum novum" en="New word" gloss="a new word" />
+						)}
 					</Heading>
 
 					{entry && (
@@ -180,8 +178,8 @@ function RouteComponent() {
 function NotFound() {
 	return (
 		<div className="mx-auto max-w-3xl space-y-4 px-4 sm:px-8 py-16 text-center md:py-24">
-			<Heading variant="h3" as="h1" className="text-accent!" lang="la">
-				Nihil inventum.
+			<Heading variant="h3" as="h1" className="text-accent!">
+				<UiLabel la="Nihil inventum." en="Nothing found." gloss={null} />
 			</Heading>
 			<p className="text-ink-600 text-lg">
 				That entry is no longer in the dictionary.

@@ -6,6 +6,7 @@ import {
 	PARADIGM_COLUMNS,
 	type Paradigm as ParadigmData,
 } from "./Declensions.utils";
+import { TERMS } from "#/components/ui-language/terms";
 
 type ParadigmProps = {
 	paradigm: ParadigmData;
@@ -21,7 +22,7 @@ export function Paradigm({ paradigm, note, className }: ParadigmProps) {
 	const rows = CASES.map((grammaticalCase) => ({
 		id: grammaticalCase,
 		cells: {
-			grammaticalCase,
+			grammaticalCase: TERMS[grammaticalCase],
 			singular: <FormCell {...singular[grammaticalCase]} />,
 			plural: <FormCell {...plural[grammaticalCase]} />,
 		},

@@ -14,6 +14,7 @@ import type { EntryRef } from "#/utils/entries/links";
 import { entryLink, homonymLabel } from "#/utils/entries/links";
 import type { CheckId, Problem } from "#/utils/health/checks";
 import type { Disagreement } from "#/utils/health/lila";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 // "admin_" for the same reason as admin_.stats.tsx: /admin/health without nesting.
 export const Route = createFileRoute("/admin_/health")({
@@ -30,12 +31,11 @@ export const Route = createFileRoute("/admin_/health")({
 	component: Health,
 });
 
-/** A heading in Latin with its English gloss, as on /admin/stats. */
+/** A heading in the UI language, as on /admin/stats. */
 function PanelHeading({ la, en }: { la: string; en: string }) {
 	return (
-		<Heading variant="h4" as="h2" lang="la">
-			{la}
-			<span className="sr-only" lang="en">{` (${en})`}</span>
+		<Heading variant="h4" as="h2">
+			<UiLabel la={la} en={en} />
 		</Heading>
 	);
 }
@@ -168,7 +168,7 @@ function SecondOpinions({
 	return (
 		<section className="space-y-4">
 			<div ref={headingRef} tabIndex={-1} className="outline-none">
-				<PanelHeading la="Alia sententia" en="a second opinion" />
+				<PanelHeading la="Alia sententia" en="A second opinion" />
 			</div>
 			<p className="text-ink-600 text-sm italic">
 				Where LiLa files a word under another class or gender, or LASLA uses a
@@ -233,7 +233,7 @@ function Health() {
 		<section className="mx-auto max-w-4xl space-y-12 px-4 sm:px-8 py-12 md:py-16">
 			<div className="space-y-4">
 				<Heading variant="h2" as="h1">
-					Health
+					<UiLabel la="Valētūdō" en="Health" />
 				</Heading>
 				<p className="text-ink-600">
 					Every check below ran just now, against this server&rsquo;s database:

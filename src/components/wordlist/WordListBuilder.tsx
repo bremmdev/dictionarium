@@ -22,6 +22,8 @@ import {
 	type WordListSearch,
 } from "#/utils/wordlist/rules";
 import { WordCard } from "./WordCard";
+import { ORDINAL_LABELS, TERMS } from "#/components/ui-language/terms";
+import { UiLabel, type UiLabelProps } from "#/components/ui-language/UiLabel";
 
 const route = getRouteApi("/practice/word-list");
 
@@ -36,21 +38,25 @@ const CHIP =
 	"cursor-pointer rounded-full border border-parchment-300 bg-parchment-50 px-3 py-1 font-semibold text-gold-600 text-label uppercase tracking-[0.18em] hover:border-gold-400 has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-parchment-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent has-[:focus-visible]:outline-offset-2";
 
 const POS_OPTIONS = [
-	{ value: "all", label: "All" },
-	{ value: "noun", label: "Nouns" },
-	{ value: "adjective", label: "Adjectives" },
-	{ value: "verb", label: "Verbs" },
-	{ value: "adverb", label: "Adverbs" },
-	{ value: "preposition", label: "Prepositions" },
-	{ value: "other", label: "Other" },
+	{ value: "all", label: { la: "Omnia", en: "All" } },
+	{ value: "noun", label: { la: "Nōmina", en: "Nouns" } },
+	{ value: "adjective", label: { la: "Adiectīva", en: "Adjectives" } },
+	{ value: "verb", label: { la: "Verba", en: "Verbs" } },
+	{ value: "adverb", label: { la: "Adverbia", en: "Adverbs" } },
+	{ value: "preposition", label: { la: "Praepositiōnēs", en: "Prepositions" } },
+	{ value: "other", label: { la: "Cētera", en: "Other" } },
 ] as const;
 
-const ANY = { value: "", label: "Any" };
+/** Feminine: any declension, any conjugation. */
+const ANY = { value: "", label: { la: "Quaelibet", en: "Any" } };
 
 /** Chips pick by URL param, so that is what the draft holds. */
 const toChips = (options: ReadonlyArray<{ param: string; label: string }>) => [
 	ANY,
-	...options.map(({ param, label }) => ({ value: param, label })),
+	...options.map(({ param, label }) => ({
+		value: param,
+		label: ORDINAL_LABELS[label],
+	})),
 ];
 
 const CONJUGATION_CHIPS = toChips(CONJUGATION_OPTIONS);
@@ -239,15 +245,17 @@ function ChipGroup<T extends string>({
 	value,
 	onChange,
 }: {
-	legend: string;
+	legend: UiLabelProps;
 	name: string;
-	options: ReadonlyArray<{ value: T; label: string }>;
+	options: ReadonlyArray<{ value: T; label: UiLabelProps }>;
 	value: T;
 	onChange: (value: T) => void;
 }) {
 	return (
 		<fieldset>
-			<legend className={LABEL}>{legend}</legend>
+			<legend className={LABEL}>
+				<UiLabel {...legend} />
+			</legend>
 			<div className="mt-2 flex flex-wrap gap-2">
 				{options.map((option) => (
 					<label key={option.value} className={CHIP}>
@@ -259,7 +267,7 @@ function ChipGroup<T extends string>({
 							checked={value === option.value}
 							onChange={() => onChange(option.value)}
 						/>
-						{option.label}
+						<UiLabel {...option.label} />
 					</label>
 				))}
 			</div>
@@ -280,7 +288,7 @@ function CaseChipGroup({
 	value,
 	onChange,
 }: {
-	legend: string;
+	legend: UiLabelProps;
 	hint: React.ReactNode;
 	name: string;
 	value: string;
@@ -297,7 +305,9 @@ function CaseChipGroup({
 
 	return (
 		<fieldset>
-			<legend className={LABEL}>{legend}</legend>
+			<legend className={LABEL}>
+				<UiLabel {...legend} />
+			</legend>
 			<p className="mt-1 text-ink-600 text-sm">{hint}</p>
 			<div className="mt-2 flex flex-wrap gap-2">
 				{WORD_LIST_CASES.map((option) => (
@@ -310,7 +320,7 @@ function CaseChipGroup({
 							checked={checked.has(option)}
 							onChange={() => toggle(option)}
 						/>
-						{option}
+						<UiLabel {...TERMS[option]} />
 					</label>
 				))}
 			</div>
@@ -380,7 +390,9 @@ export function WordListBuilder() {
 			>
 				{root?.isAdmin && (
 					<fieldset>
-						<legend className={LABEL}>Just for you</legend>
+						<legend className={LABEL}>
+							<UiLabel la="Tibi sōlī" en="Just for you" />
+						</legend>
 						<div className="mt-2 flex flex-wrap gap-2">
 							<label className={CHIP}>
 								<input
@@ -390,14 +402,14 @@ export function WordListBuilder() {
 									checked={draft.difficult}
 									onChange={(e) => update({ difficult: e.target.checked })}
 								/>
-								Hard to remember
+								<UiLabel la="Difficilia" en="Hard to remember" />
 							</label>
 						</div>
 					</fieldset>
 				)}
 
 				<ChipGroup
-					legend="Part of speech"
+					legend={TERMS.partOfSpeech}
 					name="pos"
 					options={POS_OPTIONS}
 					value={draft.pos}
@@ -408,7 +420,7 @@ export function WordListBuilder() {
 
 				{(draft.pos === "noun" || draft.pos === "adjective") && (
 					<ChipGroup
-						legend="Declension"
+						legend={TERMS.declension}
 						name="decl"
 						options={toChips(DECLENSION_OPTIONS[draft.pos])}
 						value={draft.decl}
@@ -418,7 +430,7 @@ export function WordListBuilder() {
 
 				{draft.pos === "verb" && (
 					<ChipGroup
-						legend="Conjugation"
+						legend={TERMS.conjugation}
 						name="conj"
 						options={CONJUGATION_CHIPS}
 						value={draft.conj}
@@ -428,7 +440,7 @@ export function WordListBuilder() {
 
 				{draft.pos === "preposition" && (
 					<CaseChipGroup
-						legend="Case"
+						legend={TERMS.case}
 						hint={
 							<>
 								Pick one or more: a preposition is listed if it takes any of
@@ -445,7 +457,7 @@ export function WordListBuilder() {
 
 				<div className="space-y-2">
 					<label htmlFor={`${fieldId}-letters`} className={LABEL}>
-						Starting with
+						<UiLabel la="Littera prīma" en="Starting with" />
 					</label>
 					<p id={`${fieldId}-letters-hint`} className="text-ink-600 text-sm">
 						A letter (<kbd>a</kbd>), a range (<kbd>h-l</kbd>) or a list (
@@ -478,11 +490,8 @@ export function WordListBuilder() {
 					)}
 				</div>
 
-				<Button type="submit" variant="primary" className="uppercase" lang="la">
-					Collige
-					<span className="sr-only" lang="en">
-						{" (build list)"}
-					</span>
+				<Button type="submit" variant="primary" className="uppercase">
+					<UiLabel la="Collige" en="Build list" />
 				</Button>
 			</form>
 
@@ -511,8 +520,8 @@ export function WordListBuilder() {
 
 				{entries.length === 0 && !isFetching && (
 					<p className="text-center text-lg">
-						<span className="font-bold text-accent" lang="la">
-							Nihil inventum.
+						<span className="font-bold text-accent">
+							<UiLabel la="Nihil inventum." en="Nothing found." gloss={null} />
 						</span>{" "}
 						<span className="text-ink-600">No words match these filters.</span>
 					</p>

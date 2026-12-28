@@ -155,7 +155,7 @@ for (const [key, lemma] of [
 		fixed(() => {
 			const cells: Array<Cell> = [];
 			for (const row of NUMBER_DECLENSIONS) {
-				const c = row.grammaticalCase.toLowerCase() as AdjectiveCase;
+				const c = row.grammaticalCase.en.toLowerCase() as AdjectiveCase;
 				const forms = row[key].split(", ");
 				const byGender: Record<Gender, string | undefined> =
 					forms.length === 3

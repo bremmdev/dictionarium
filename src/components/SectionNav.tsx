@@ -1,15 +1,11 @@
-/**
- * A jump list for a page that is several long sections deep.
- *
- * The English gloss on the Latin labels is appended rather than substituted,
- * the way the header's own Latin controls do it — see vault/a11y.md: the
- * accessible name has to contain the visible label, or "click Cāsūs" hits
- * nothing.
- */
+import { AnyLabel, type Label } from "#/components/ui-language/UiLabel";
+
+/** A jump list for a page that is several long sections deep. */
 export type Section = {
 	id: string;
-	label: string;
-	/** English for a Latin label. Its presence is what marks the label as Latin. */
+	/** A label with a Latin side follows the UI language. */
+	label: Label;
+	/** English for a label that is itself a Latin word (sum), Latin in either language. */
 	gloss?: string;
 };
 
@@ -30,7 +26,7 @@ export function SectionNav({ sections }: { sections: Section[] }) {
 							className="nav-link focus-ring"
 							lang={gloss ? "la" : undefined}
 						>
-							{label}
+							<AnyLabel label={label} />
 							{gloss && (
 								<span className="sr-only" lang="en">
 									{` (${gloss})`}

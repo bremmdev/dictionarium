@@ -9,18 +9,31 @@
 // paradigms and the endings sheet cannot disagree.
 
 import type { Conjugation } from "#/utils/entries/rules";
+import { TERMS, ORDINAL_LABELS } from "#/components/ui-language/terms";
+import type { UiLabelProps } from "#/components/ui-language/UiLabel";
 
 export const PERSONS = ["1sg", "2sg", "3sg", "1pl", "2pl", "3pl"] as const;
 export type Person = (typeof PERSONS)[number];
 
 /** Short label for the row header, and the full name a screen reader hears. */
-export const PERSON_LABELS: Record<Person, { short: string; full: string }> = {
-	"1sg": { short: "1st sg.", full: "first person singular" },
-	"2sg": { short: "2nd sg.", full: "second person singular" },
-	"3sg": { short: "3rd sg.", full: "third person singular" },
-	"1pl": { short: "1st pl.", full: "first person plural" },
-	"2pl": { short: "2nd pl.", full: "second person plural" },
-	"3pl": { short: "3rd pl.", full: "third person plural" },
+export const PERSON_LABELS: Record<
+	Person,
+	{ short: string; shortLa: string; full: string }
+> = {
+	"1sg": { short: "1st sg.", shortLa: "I sg.", full: "first person singular" },
+	"2sg": {
+		short: "2nd sg.",
+		shortLa: "II sg.",
+		full: "second person singular",
+	},
+	"3sg": {
+		short: "3rd sg.",
+		shortLa: "III sg.",
+		full: "third person singular",
+	},
+	"1pl": { short: "1st pl.", shortLa: "I pl.", full: "first person plural" },
+	"2pl": { short: "2nd pl.", shortLa: "II pl.", full: "second person plural" },
+	"3pl": { short: "3rd pl.", shortLa: "III pl.", full: "third person plural" },
 };
 
 export const TENSES = [
@@ -33,21 +46,25 @@ export const TENSES = [
 ] as const;
 export type Tense = (typeof TENSES)[number];
 
-/** The Latin name a table header shows, and the English it is glossed with. */
+/** Each tense in both UI languages; the English is lower case, for running text. */
 export const TENSE_LABELS: Record<
 	Tense,
-	{ la: string; en: string; short?: string }
+	{ la: string; en: string; short?: { la: string; en: string } }
 > = {
 	present: { la: "Praesēns", en: "present" },
 	imperfect: { la: "Imperfectum", en: "imperfect" },
 	future: { la: "Futūrum", en: "future" },
 	perfect: { la: "Perfectum", en: "perfect" },
 	// Short for Plūsquamperfectum, which made the column too wide.
-	pluperfect: { la: "Plūperfectum", en: "pluperfect", short: "Plūperf." },
+	pluperfect: {
+		la: "Plūperfectum",
+		en: "pluperfect",
+		short: { la: "Plūperf.", en: "Pluperf." },
+	},
 	futurePerfect: {
 		la: "Futūrum exāctum",
 		en: "future perfect",
-		short: "Fut. exāct.",
+		short: { la: "Fut. exāct.", en: "Fut. perf." },
 	},
 };
 
@@ -65,7 +82,7 @@ export const MOOD_TENSES = {
 
 export type Mood = keyof typeof MOOD_TENSES;
 
-/** The Latin name on a verb's tab, and its English gloss. */
+/** Each mood in both UI languages. */
 export const MOOD_LABELS: Record<Mood, { la: string; en: string }> = {
 	indicative: { la: "Indicātīvus", en: "indicative" },
 	subjunctive: { la: "Coniūnctīvus", en: "subjunctive" },
@@ -201,7 +218,11 @@ export const PERSONAL_ENDINGS: Record<
 	},
 };
 
-export const PRINCIPAL_PARTS = [
+export const PRINCIPAL_PARTS: Array<{
+	part: "present" | "infinitive" | "perfect" | "supine";
+	example: string;
+	gives: string;
+}> = [
 	{
 		part: "present",
 		example: "salūtō",
@@ -1422,7 +1443,7 @@ export type ConjugationGroup = {
 	id: string;
 	conjugation: RegularConjugation;
 	/** The heading: "First conjugation". Also keys the blurb in Paradigms.tsx. */
-	title: string;
+	title: UiLabelProps;
 	/** The stem the group is named for — printed beside the heading. */
 	stem: string;
 	verbs: Verb[];
@@ -1433,35 +1454,35 @@ export const CONJUGATION_GROUPS: ConjugationGroup[] = [
 	{
 		id: "first",
 		conjugation: "1",
-		title: "First conjugation",
+		title: { la: "Coniugātiō prīma", en: "First conjugation" },
 		stem: "ā-stems",
 		verbs: [SALUTO],
 	},
 	{
 		id: "second",
 		conjugation: "2",
-		title: "Second conjugation",
+		title: { la: "Coniugātiō secunda", en: "Second conjugation" },
 		stem: "ē-stems",
 		verbs: [MONEO],
 	},
 	{
 		id: "third",
 		conjugation: "3",
-		title: "Third conjugation",
+		title: { la: "Coniugātiō tertia", en: "Third conjugation" },
 		stem: "consonant stems",
 		verbs: [DUCO],
 	},
 	{
 		id: "fourth",
 		conjugation: "4",
-		title: "Fourth conjugation",
+		title: { la: "Coniugātiō quārta", en: "Fourth conjugation" },
 		stem: "ī-stems",
 		verbs: [AUDIO],
 	},
 	{
 		id: "mixed",
 		conjugation: "3io",
-		title: "Mixed conjugation",
+		title: { la: "Coniugātiō mixta", en: "Mixed conjugation" },
 		stem: "third-conjugation -iō verbs",
 		verbs: [CAPIO],
 	},
@@ -1470,12 +1491,12 @@ export const CONJUGATION_GROUPS: ConjugationGroup[] = [
 /** Column order for the endings sheet. */
 export const ENDING_COLUMNS: Array<{
 	key: RegularConjugation | "person";
-	label: string;
+	label: UiLabelProps;
 }> = [
-	{ key: "person", label: "Person" },
-	{ key: "1", label: "1st" },
-	{ key: "2", label: "2nd" },
-	{ key: "3", label: "3rd" },
-	{ key: "4", label: "4th" },
-	{ key: "3io", label: "Mixed" },
+	{ key: "person", label: TERMS.person },
+	{ key: "1", label: ORDINAL_LABELS["1st"] },
+	{ key: "2", label: ORDINAL_LABELS["2nd"] },
+	{ key: "3", label: ORDINAL_LABELS["3rd"] },
+	{ key: "4", label: ORDINAL_LABELS["4th"] },
+	{ key: "3io", label: ORDINAL_LABELS.Mixed },
 ];

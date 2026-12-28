@@ -1,6 +1,6 @@
 import { Button, useAnnounce } from "@bremmdev/m7kit";
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useId, useReducer, useRef } from "react";
+import { useEffect, useEffectEvent, useId, useReducer, useRef } from "react";
 import { flushSync } from "react-dom";
 import {
 	CHIP,
@@ -24,6 +24,8 @@ import {
 	parseProverbDraft,
 } from "#/utils/proverbs/rules";
 import { normalizeLemma } from "#/utils/search/rules";
+import { UiLabel } from "#/components/ui-language/UiLabel";
+import { useUiText } from "#/components/ui-language/UiLanguage";
 
 const MODES = ["add", "edit"] as const;
 
@@ -140,14 +142,19 @@ export function ProverbForm({ proverbs }: { proverbs: Array<Proverb> }) {
 	// focus has just moved to.
 	const announce = useAnnounce();
 
-	useEffect(() => {
+	const uiText = useUiText();
+	// An effect event, so switching the UI language does not announce again.
+	const announceSaved = useEffectEvent(() => {
 		if (status.kind !== "saved") return;
 		announce(
 			status.created
-				? `Additum. ${status.textLa} is filed among the proverbs.`
-				: `Ēmendātum. ${status.textLa} is filed as it now reads.`,
+				? `${uiText("Additum.", "Added.")} ${status.textLa} is filed among the proverbs.`
+				: `${uiText("Ēmendātum.", "Updated.")} ${status.textLa} is filed as it now reads.`,
 		);
-	}, [status, announce]);
+	});
+	useEffect(() => {
+		if (status.kind === "saved") announceSaved();
+	}, [status]);
 
 	const setField = (name: keyof ProverbFields) => (value: string) =>
 		dispatch({ type: "field", name, value });
@@ -223,11 +230,20 @@ export function ProverbForm({ proverbs }: { proverbs: Array<Proverb> }) {
 	return (
 		<div className="space-y-10">
 			<div className="space-y-6">
-				<Heading variant="h2" as="h1" lang="la">
-					{editing ? "Prōverbium ēmendandum" : "Prōverbium novum"}
-					<span className="sr-only" lang="en">
-						{editing ? " (a proverb to correct)" : " (a new proverb)"}
-					</span>
+				<Heading variant="h2" as="h1">
+					{editing ? (
+						<UiLabel
+							la="Prōverbium ēmendandum"
+							en="Edit proverb"
+							gloss="a proverb to correct"
+						/>
+					) : (
+						<UiLabel
+							la="Prōverbium novum"
+							en="New proverb"
+							gloss="a new proverb"
+						/>
+					)}
 				</Heading>
 
 				<ChipGroup
@@ -248,8 +264,12 @@ export function ProverbForm({ proverbs }: { proverbs: Array<Proverb> }) {
 				<div ref={summaryRef} tabIndex={-1} className="focus-ring space-y-4">
 					{status.kind === "saved" && (
 						<div className="rounded-lg border border-parchment-300 bg-parchment-100 px-4 py-3">
-							<span className="font-bold text-accent" lang="la">
-								{status.created ? "Additum." : "Ēmendātum."}
+							<span className="font-bold text-accent">
+								{status.created ? (
+									<UiLabel la="Additum." en="Added." gloss={null} />
+								) : (
+									<UiLabel la="Ēmendātum." en="Updated." gloss={null} />
+								)}
 							</span>{" "}
 							<span className="italic" lang="la">
 								{status.textLa}
@@ -264,8 +284,8 @@ export function ProverbForm({ proverbs }: { proverbs: Array<Proverb> }) {
 
 					{(problems.length > 0 || status.kind === "failed") && (
 						<div className="rounded-lg border border-accent bg-parchment-100 px-4 py-3">
-							<p className="font-bold text-accent" lang="la">
-								Nōn licet.
+							<p className="font-bold text-accent">
+								<UiLabel la="Nōn licet." en="Not saved." gloss={null} />
 							</p>
 							<ul className="mt-2 list-disc space-y-1 pl-5 text-ink-700 text-sm">
 								{status.kind === "failed" && <li>{status.message}</li>}
@@ -466,13 +486,13 @@ export function ProverbForm({ proverbs }: { proverbs: Array<Proverb> }) {
 								type="submit"
 								variant="primary"
 								className="uppercase"
-								lang="la"
 								isLoading={status.kind === "pending"}
 							>
-								{editing ? "Ēmenda" : "Adde"}
-								<span className="sr-only" lang="en">
-									{editing ? " (save changes)" : " (add proverb)"}
-								</span>
+								{editing ? (
+									<UiLabel la="Ēmenda" en="Save" gloss="save changes" />
+								) : (
+									<UiLabel la="Adde" en="Add" gloss="add proverb" />
+								)}
 							</Button>
 
 							{editing && (

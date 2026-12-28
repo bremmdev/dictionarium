@@ -6,6 +6,8 @@ Correcting a word already on file is the same desk, not a second one: `/admin?id
 
 Proverbs have a desk of their own beside it — see [The proverb desk](#the-proverb-desk).
 
+The labels below are the Latin ones (*Quaere*, *Adde*, *Ēmenda*). With the UI language in English they read Search, Add and Save, see [ui-language.md](./ui-language.md).
+
 Two consequences worth naming up front:
 
 - **Nothing in the form decides what is valid.** `parseEntryDraft` does, and the form calls it for the messages only.
@@ -238,7 +240,7 @@ A fill with no warnings still announces "Wiktionary filled the form." The fields
 
 The proverb desk does the same: its saved banner is announced, politely, after focus has moved on to where the next proverb starts, and its problems are read by focus.
 
-Adding a sense leaves the caret in the new row's meaning. Removing one hands focus to **Add sense**, because the row it was in is about to unmount. The Latin button labels each carry an English gloss — see [a11y.md](./a11y.md#english-glosses-on-the-latin-buttons).
+Adding a sense leaves the caret in the new row's meaning. Removing one hands focus to **Add sense**, because the row it was in is about to unmount. In Latin, the button labels each carry an English gloss — see [a11y.md](./a11y.md#english-glosses-on-the-latin-labels).
 
 ## The proverb desk
 

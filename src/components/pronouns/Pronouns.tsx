@@ -25,6 +25,8 @@ import {
 	PRONOMINAL_CELLS,
 	PRONOMINAL_COLUMNS,
 } from "./Pronouns.utils";
+import { UiLabel } from "#/components/ui-language/UiLabel";
+import { TERMS } from "#/components/ui-language/terms";
 
 // Checked against Allen & Greenough §§ 113, 142–146, 295–302, and the forms
 // against Wiktionary.
@@ -272,7 +274,7 @@ function Personal({ pronoun }: { pronoun: PersonalPronoun }) {
 	const rows = ADJECTIVE_CASES.map((grammaticalCase) => ({
 		id: grammaticalCase,
 		cells: {
-			grammaticalCase,
+			grammaticalCase: TERMS[grammaticalCase],
 			singular: <PersonalCell cell={singular[grammaticalCase]} />,
 			plural: <PersonalCell cell={plural[grammaticalCase]} />,
 		},
@@ -408,7 +410,16 @@ const PRONOMINAL_ADJECTIVE_ROWS = PRONOMINAL_ADJECTIVES.map(
 
 export function Pronominal() {
 	return (
-		<GrammarSection id="pronominal" title="Dēclīnātiō prōnōminālis" lang="la">
+		<GrammarSection
+			id="pronominal"
+			title={
+				<UiLabel
+					la="Dēclīnātiō prōnōminālis"
+					en="The pronominal declension"
+					gloss={null}
+				/>
+			}
+		>
 			<p>
 				Most pronouns decline on one pattern, and you know most of it already:
 				it is <LatinWord>bonus, bona, bonum</LatinWord> with a handful of cells
@@ -448,7 +459,10 @@ export function Pronominal() {
 
 export function PersonalPronouns() {
 	return (
-		<GrammarSection id="personal" title="Persōnālia" lang="la">
+		<GrammarSection
+			id="personal"
+			title={<UiLabel la="Persōnālia" en="Personal pronouns" gloss={null} />}
+		>
 			<p>
 				Latin has personal pronouns for the first and second persons only:{" "}
 				<LatinWord>ego</LatinWord>, <em>I</em>, and <LatinWord>tū</LatinWord>,{" "}
@@ -482,7 +496,10 @@ export function PersonalPronouns() {
 
 export function Possessives() {
 	return (
-		<GrammarSection id="possessives" title="Possessīva" lang="la">
+		<GrammarSection
+			id="possessives"
+			title={<UiLabel la="Possessīva" en="Possessives" gloss={null} />}
+		>
 			<p>
 				Each personal pronoun has an adjective for <em>whose</em>:{" "}
 				<LatinWord>meus</LatinWord>, <LatinWord>tuus</LatinWord>,{" "}
@@ -512,7 +529,10 @@ export function Possessives() {
 
 export function Demonstratives() {
 	return (
-		<GrammarSection id="demonstratives" title="Dēmōnstrātīva" lang="la">
+		<GrammarSection
+			id="demonstratives"
+			title={<UiLabel la="Dēmōnstrātīva" en="Demonstratives" gloss={null} />}
+		>
 			<p>
 				A demonstrative points. Latin has one for each person, the way its verbs
 				do: <LatinWord>hic</LatinWord> for what is near me,{" "}
@@ -560,8 +580,13 @@ export function PronominalAdjectives() {
 	return (
 		<GrammarSection
 			id="pronominal-adjectives"
-			title="Adiectīva prōnōminālia"
-			lang="la"
+			title={
+				<UiLabel
+					la="Adiectīva prōnōminālia"
+					en="Pronominal adjectives"
+					gloss={null}
+				/>
+			}
 		>
 			<p>
 				Nine adjectives decline like <LatinWord>bonus</LatinWord> except in the

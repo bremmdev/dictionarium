@@ -7,12 +7,13 @@ import {
 	GENITIVE_COLUMNS,
 	GENITIVE_ENDINGS,
 } from "./Declensions.utils";
+import { ORDINAL_LABELS } from "#/components/ui-language/terms";
 
 const GENDER_ROWS = GENDER_RULES.map(
 	({ declension, usually, examples, exception, exceptionExamples }) => ({
 		id: declension,
 		cells: {
-			declension,
+			declension: ORDINAL_LABELS[declension],
 			usually: (
 				<>
 					{usually}
@@ -45,7 +46,7 @@ const GENITIVE_ROWS = GENITIVE_ENDINGS.map(
 	({ declension, ending, example, stem }) => ({
 		id: declension,
 		cells: {
-			declension,
+			declension: ORDINAL_LABELS[declension],
 			example: <LatinWord>{example}</LatinWord>,
 			ending: <LatinWord>{ending}</LatinWord>,
 			stem: <LatinWord>{stem}</LatinWord>,

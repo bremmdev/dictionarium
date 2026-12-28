@@ -9,6 +9,8 @@ import {
 	numberToRoman,
 	romanToNumber,
 } from "#/utils/numerals/convert";
+import { TERMS } from "#/components/ui-language/terms";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 type Field = "number" | "numeral";
 
@@ -102,7 +104,10 @@ export function Converter() {
 		);
 
 	return (
-		<GrammarSection id="convert" title="Convert">
+		<GrammarSection
+			id="convert"
+			title={<UiLabel la="Converte" en="Convert" gloss={null} />}
+		>
 			<p id={hintId} className="text-center">
 				Type a number from 1 to 3999 or a Roman numeral, and the other one fills
 				in. Older spellings such as <LatinWord>IIII</LatinWord> and{" "}
@@ -111,7 +116,7 @@ export function Converter() {
 			<div className="grid items-start gap-6 md:grid-cols-[1fr_auto_1fr]">
 				<div className="space-y-2">
 					<label htmlFor={ids.number} className={LABEL}>
-						Number
+						<UiLabel {...TERMS.number} />
 					</label>
 					<div className={UNDERLINE}>
 						<input
@@ -129,7 +134,11 @@ export function Converter() {
 				/>
 				<div className="space-y-2">
 					<label htmlFor={ids.numeral} className={LABEL}>
-						Roman numeral
+						<UiLabel
+							la="Numerus Rōmānus"
+							en="Roman numeral"
+							gloss="Roman numeral"
+						/>
 					</label>
 					<div className={UNDERLINE}>
 						<input

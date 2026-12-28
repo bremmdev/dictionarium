@@ -1,14 +1,16 @@
+import { AnyLabel, type UiLabelProps } from "#/components/ui-language/UiLabel";
+
 type TableColumn = {
 	/** Identifies this column in every row's cells. */
 	key: string;
-	label: React.ReactNode;
+	label: React.ReactNode | UiLabelProps;
 };
 
 type TableRow = {
 	/** Stable identity for the row — the numeral, the lemma. */
 	id: string;
 	/** Keyed by column, so reordering the columns cannot shuffle the data. */
-	cells: Record<string, React.ReactNode>;
+	cells: Record<string, React.ReactNode | UiLabelProps>;
 };
 
 type TableProps = {
@@ -72,7 +74,7 @@ export function Table({
 								scope="col"
 								className={`${cell} font-semibold text-gold-600 text-label uppercase tracking-[0.18em] md:text-sm`}
 							>
-								{column.label}
+								<AnyLabel label={column.label} />
 							</th>
 						))}
 					</tr>
@@ -91,11 +93,11 @@ export function Table({
 										scope="row"
 										className={`${cell} font-bold text-ink-900`}
 									>
-										{row.cells[column.key]}
+										<AnyLabel label={row.cells[column.key]} />
 									</th>
 								) : (
 									<td key={column.key} className={`${cell} text-ink-700`}>
-										{row.cells[column.key]}
+										<AnyLabel label={row.cells[column.key]} />
 									</td>
 								),
 							)}

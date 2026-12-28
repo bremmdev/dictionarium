@@ -13,6 +13,7 @@ import {
 	type V1Progress,
 	WEEKLY_TARGET,
 } from "#/utils/progress/rules";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 // "admin_" rather than "admin": the trailing underscore opts this route out of
 // nesting, so it serves /admin/stats without turning the existing /admin page
@@ -46,12 +47,11 @@ export const Route = createFileRoute("/admin_/stats")({
 	component: Stats,
 });
 
-/** A heading in Latin with its English gloss, the way the rest of the app sets them. */
+/** A heading in the UI language. */
 function PanelHeading({ la, en }: { la: string; en: string }) {
 	return (
-		<Heading variant="h4" as="h2" lang="la">
-			{la}
-			<span className="sr-only" lang="en">{` (${en})`}</span>
+		<Heading variant="h4" as="h2">
+			<UiLabel la={la} en={en} />
 		</Heading>
 	);
 }
@@ -147,7 +147,7 @@ function V1Panel({ v1 }: { v1: V1Progress }) {
 	return (
 		<section className="space-y-4">
 			<div className="flex flex-wrap items-center gap-3">
-				<PanelHeading la="Prōgressus" en="progress towards v1" />
+				<PanelHeading la="Prōgressus" en="Progress towards v1" />
 				{v1.behind && (
 					<span className="rounded-full border border-accent px-2 py-0.5 font-semibold text-accent text-label uppercase tracking-[0.18em]">
 						Behind
@@ -207,7 +207,7 @@ function Stats() {
 	return (
 		<section className="mx-auto max-w-4xl space-y-12 px-4 sm:px-8 py-12 md:py-16">
 			<Heading variant="h2" as="h1">
-				Stats
+				<UiLabel la="Ratiōnēs" en="Stats" />
 			</Heading>
 
 			<V1Panel v1={v1} />
@@ -228,7 +228,7 @@ function Stats() {
 			</div>
 
 			<section className="space-y-4">
-				<PanelHeading la="Verba addita" en="words added" />
+				<PanelHeading la="Verba addita" en="Words added" />
 
 				<TopTable
 					label="Part of speech"
@@ -250,7 +250,7 @@ function Stats() {
 			</section>
 
 			<section className="space-y-4">
-				<PanelHeading la="Quaesīta" en="what was searched for" />
+				<PanelHeading la="Quaesīta" en="What was searched for" />
 				<p className="text-ink-600 text-sm">
 					{searches.total.toLocaleString()} searches over{" "}
 					{searches.distinct.toLocaleString()} distinct terms. A repeat of the
@@ -266,7 +266,7 @@ function Stats() {
 			</section>
 
 			<section className="space-y-4">
-				<PanelHeading la="Verba dēsīderāta" en="words wanted but missing" />
+				<PanelHeading la="Verba dēsīderāta" en="Words wanted but missing" />
 				<p className="text-ink-600 text-sm">
 					Searches that came back empty — a list of words to file, in the order
 					people asked for them.
@@ -280,7 +280,7 @@ function Stats() {
 			</section>
 
 			<section className="space-y-4">
-				<PanelHeading la="Verba lecta" en="words read" />
+				<PanelHeading la="Verba lecta" en="Words read" />
 				<TopTable
 					label="Word"
 					lang="la"

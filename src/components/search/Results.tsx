@@ -7,6 +7,7 @@ import type { SearchOutcome, SearchResult } from "#/server/search";
 import type { Suggestion } from "#/utils/search/suggestions";
 import { MIN_QUERY_LENGTH } from "#/utils/search/rules";
 import { EntryCard } from "./EntryCard";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 type ResultsProps = {
 	outcome: SearchOutcome;
@@ -98,8 +99,8 @@ export function Results({
 			{outcome.state === "miss" && !isFetching && (
 				<>
 					<p className="text-center text-lg">
-						<span className="font-bold text-accent" lang="la">
-							Nihil inventum.
+						<span className="font-bold text-accent">
+							<UiLabel la="Nihil inventum." en="Nothing found." gloss={null} />
 						</span>{" "}
 						<span className="text-ink-600">
 							No entries match &ldquo;{trimmed}&rdquo;.

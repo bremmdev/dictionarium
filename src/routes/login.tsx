@@ -9,6 +9,8 @@ import { useRef, useState } from "react";
 import scutum from "#/assets/scutum-sketch.svg";
 import { Heading } from "#/components/Heading";
 import { login } from "#/server/auth";
+import { UiLabel } from "#/components/ui-language/UiLabel";
+import { useUiText } from "#/components/ui-language/UiLanguage";
 
 export const Route = createFileRoute("/login")({
 	component: RouteComponent,
@@ -27,6 +29,7 @@ function RouteComponent() {
 	const [error, setError] = useState("");
 	const [isPending, setIsPending] = useState(false);
 	const announce = useAnnounce();
+	const uiText = useUiText();
 
 	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -50,7 +53,9 @@ function RouteComponent() {
 			// Announced rather than left to focus: a submit with Enter never left
 			// the field, so focusing it again reads nothing, and the error below
 			// is rendered with its message, which a live region routinely misses.
-			announce(`Nōn licet. ${message}`, { politeness: "assertive" });
+			announce(`${uiText("Nōn licet.", "Not allowed.")} ${message}`, {
+				politeness: "assertive",
+			});
 		}
 	};
 
@@ -64,11 +69,12 @@ function RouteComponent() {
 					className="-rotate-6 mx-auto h-24 select-none md:h-28"
 				/>
 
-				<Heading variant="h2" className="uppercase tracking-wide" lang="la">
-					Sistē, viātor
-					<span className="sr-only" lang="en">
-						{" (halt, traveller)"}
-					</span>
+				<Heading variant="h2" className="uppercase tracking-wide">
+					<UiLabel
+						la="Sistē, viātor"
+						en="Editor login"
+						gloss="halt, traveller"
+					/>
 				</Heading>
 
 				<p className="text-ink-600 text-lg">
@@ -121,17 +127,17 @@ function RouteComponent() {
 						{password !== "" && (
 							<button
 								type="button"
-								lang="la"
 								onClick={() => {
 									setIsVisible((visible) => !visible);
 									inputRef.current?.focus();
 								}}
 								className="focus-ring font-bold text-accent uppercase"
 							>
-								{isVisible ? "cēlā" : "mōnstrā"}
-								<span className="sr-only" lang="en">
-									{isVisible ? " (hide password)" : " (show password)"}
-								</span>
+								{isVisible ? (
+									<UiLabel la="cēlā" en="Hide" gloss="hide password" />
+								) : (
+									<UiLabel la="mōnstrā" en="Show" gloss="show password" />
+								)}
 							</button>
 						)}
 					</div>
@@ -139,8 +145,8 @@ function RouteComponent() {
 
 				{error !== "" && (
 					<p id="password-error" className="text-lg">
-						<span className="font-bold text-accent" lang="la">
-							Nōn licet.
+						<span className="font-bold text-accent">
+							<UiLabel la="Nōn licet." en="Not allowed." gloss={null} />
 						</span>{" "}
 						<span className="text-ink-600">{error}</span>
 					</p>
@@ -150,13 +156,9 @@ function RouteComponent() {
 					type="submit"
 					variant="primary"
 					className="self-center uppercase"
-					lang="la"
 					isLoading={isPending}
 				>
-					Intrā
-					<span className="sr-only" lang="en">
-						{" (log in)"}
-					</span>
+					<UiLabel la="Intrā" en="Log in" />
 				</Button>
 			</form>
 		</section>

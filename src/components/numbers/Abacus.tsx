@@ -3,10 +3,14 @@ import abacus79 from "#/assets/abacus-showing-seventynine.svg";
 import abacusSketch from "#/assets/abacus-sketch.svg";
 import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 export function Abacus() {
 	return (
-		<GrammarSection id="abacus" title="Abacus" lang="la">
+		<GrammarSection
+			id="abacus"
+			title={<UiLabel la="Abacus" en="Abacus" gloss={null} />}
+		>
 			<p>
 				The Roman hand <LatinWord>abacus</LatinWord> was one of the earliest
 				portable calculating devices, used in ancient Rome. It was a simple

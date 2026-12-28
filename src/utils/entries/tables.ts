@@ -4,6 +4,7 @@
  * conjugation, /verbum/servus and /verbum/laetus to their models. Built from the pages' own data, so a table added there is
  * linked here with nothing else to do.
  */
+import type { UiLabelProps } from "#/components/ui-language/UiLabel";
 import {
 	type AdjectiveParadigm,
 	FIRST_SECOND,
@@ -47,8 +48,8 @@ export type FullTable = {
 
 const firstForm = (filing: string) => filing.split(", ")[0];
 
-const patternOf = (group: { title: string; stem: string }) =>
-	`${group.title.toLowerCase()} (${group.stem})`;
+const patternOf = (group: { title: UiLabelProps; stem: string }) =>
+	`${group.title.en.toLowerCase()} (${group.stem})`;
 
 // uter, nūllus and the rest point at tōtus; a table of their own wins.
 const LIKE_TOTUS = [

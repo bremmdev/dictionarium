@@ -3,6 +3,8 @@ import { Heading } from "#/components/Heading";
 import { Table } from "#/components/Table";
 import { ADJECTIVE_CASES, ADJECTIVE_COLUMNS } from "./Adjectives.utils";
 import type { Form } from "./Declensions.utils";
+import { TERMS } from "#/components/ui-language/terms";
+import { UiLabel, type UiLabelProps } from "#/components/ui-language/UiLabel";
 
 type Cell = string | Form;
 
@@ -28,12 +30,14 @@ type GenderedParadigmProps = {
 	abbreviate?: boolean;
 };
 
-const short = (abbreviation: string, label: string) => (
+const short = (abbreviation: string, label: UiLabelProps) => (
 	<>
 		<span aria-hidden="true" className="md:hidden">
 			{abbreviation}
 		</span>
-		<span className="max-md:sr-only">{label}</span>
+		<span className="max-md:sr-only">
+			<UiLabel {...label} />
+		</span>
 	</>
 );
 
@@ -67,7 +71,7 @@ export function GenderedParadigm({
 		ADJECTIVE_CASES.map((grammaticalCase) => ({
 			id: grammaticalCase,
 			cells: {
-				grammaticalCase,
+				grammaticalCase: TERMS[grammaticalCase],
 				m: <FormCell {...asForm(forms[grammaticalCase].m)} />,
 				f: <FormCell {...asForm(forms[grammaticalCase].f)} />,
 				n: <FormCell {...asForm(forms[grammaticalCase].n)} />,
@@ -87,7 +91,7 @@ export function GenderedParadigm({
 			    the Table header is a single row, so a six-column version would
 			    have to label a column "M" twice and leave the reader to work out
 			    which half is which. */}
-			<div className="grid items-start gap-8 lg:grid-cols-2">
+			<div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
 				<Table
 					caption={
 						<>

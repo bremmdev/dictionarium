@@ -10,6 +10,7 @@ import {
 	SUBTRACTIVE_WORD_COLUMNS,
 	SUBTRACTIVE_WORDS,
 } from "./NumberTheory.utils";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 const NUMERAL_ROWS = NUMERALS.map(({ symbol, value, word }) => ({
 	id: symbol,
@@ -45,7 +46,10 @@ const SUBTRACTIVE_WORD_ROWS = SUBTRACTIVE_WORDS.map(
 
 export function NumberTheory() {
 	return (
-		<GrammarSection id="numerals" title="Numerī" lang="la">
+		<GrammarSection
+			id="numerals"
+			title={<UiLabel la="Numerī" en="Numerals" gloss={null} />}
+		>
 			<Table
 				caption="The seven signs, their values, and what the Romans called them."
 				columns={NUMERAL_COLUMNS}

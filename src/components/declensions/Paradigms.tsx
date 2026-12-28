@@ -3,6 +3,8 @@ import { GrammarSection } from "#/components/GrammarSection";
 import { LatinWord } from "#/components/LatinWord";
 import { type DeclensionGroup, DECLENSION_GROUPS } from "./Declensions.utils";
 import { Paradigm } from "./Paradigm";
+import { TERMS } from "#/components/ui-language/terms";
+import { UiLabel } from "#/components/ui-language/UiLabel";
 
 // The prose is JSX rather than strings in Declensions.utils.ts for one reason:
 // almost every sentence here names a Latin form, and vault/a11y.md asks that
@@ -166,10 +168,10 @@ function Group({ id, title, stem, paradigms }: DeclensionGroup) {
 				as="h3"
 				className="mx-auto text-center uppercase tracking-wide"
 			>
-				{title}{" "}
+				<UiLabel {...title} />{" "}
 				<span className="font-normal text-ink-600 normal-case">({stem})</span>
 			</Heading>
-			<p className="mx-auto max-w-reading text-center">{BLURBS[title]}</p>
+			<p className="mx-auto max-w-reading text-center">{BLURBS[title.en]}</p>
 			{/* A lone paradigm is a column of its own width; a set of them sits in
 			    a grid. It splits late — a paradigm needs about 30rem before
 			    prīncipibus starts scrolling inside its own cell, so two columns
@@ -179,7 +181,7 @@ function Group({ id, title, stem, paradigms }: DeclensionGroup) {
 				className={
 					paradigms.length === 1
 						? "mx-auto max-w-reading"
-						: "grid items-start gap-10 lg:grid-cols-2 2xl:grid-cols-3"
+						: "grid grid-cols-1 items-start gap-10 lg:grid-cols-2 2xl:grid-cols-3"
 				}
 			>
 				{paradigms.map((paradigm, i) => (
@@ -201,11 +203,11 @@ export function Paradigms() {
 	return (
 		<GrammarSection
 			id="declensions"
-			title="The five declensions"
+			title={<UiLabel {...TERMS.fiveDeclensions} gloss={null} />}
 			spacing="loose"
 		>
 			{DECLENSION_GROUPS.map((group) => (
-				<Group key={group.title} {...group} />
+				<Group key={group.id} {...group} />
 			))}
 		</GrammarSection>
 	);

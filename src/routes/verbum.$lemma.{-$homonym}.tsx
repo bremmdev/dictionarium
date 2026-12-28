@@ -48,6 +48,9 @@ import { getIsDifficult, setDifficult } from "#/server/difficult";
 import { type EntryPage, getEntry } from "#/server/search";
 import { bandLabel } from "#/utils/entries/frequency";
 import { entryLink, homonymLabel, parseHomonym } from "#/utils/entries/links";
+import { partOfSpeechLabel, TERMS } from "#/components/ui-language/terms";
+import { AnyLabel, labelKey, UiLabel } from "#/components/ui-language/UiLabel";
+import { useUiText } from "#/components/ui-language/UiLanguage";
 
 export const Route = createFileRoute("/verbum/$lemma/{-$homonym}")({
 	// q is only carried so the back link can restore the search the user came
@@ -128,25 +131,6 @@ const ILLUSTRATIONS: Record<string, string> = {
 	verb: sundial,
 };
 
-/**
- * The part of speech in the language the page is about. It fills the eyebrow
- * slot the banner on the home page uses, and a Latin dictionary may as well
- * name its own parts of speech in Latin.
- */
-const LATIN_PART_OF_SPEECH: Record<string, string> = {
-	adjective: "adiectīvum",
-	adverb: "adverbium",
-	conjunction: "coniūnctiō",
-	interjection: "interiectiō",
-	noun: "nōmen",
-	numeral: "numerus",
-	particle: "particula",
-	preposition: "praepositiō",
-	pronoun: "prōnōmen",
-	"proper noun": "nōmen proprium",
-	verb: "verbum",
-};
-
 function BackLink() {
 	const { q } = Route.useSearch();
 
@@ -177,13 +161,9 @@ function EditLink({ entry }: { entry: EntryWithSenses }) {
 			to="/admin"
 			search={{ id: entry.id }}
 			className="focus-ring inline-flex items-center gap-2 rounded-full border border-parchment-300 bg-parchment-50 px-4 py-1.5 font-semibold text-gold-600 text-label uppercase tracking-[0.18em] hover:border-accent hover:text-accent"
-			lang="la"
 		>
 			<Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-			Ēmendā
-			<span className="sr-only" lang="en">
-				{" (edit this entry)"}
-			</span>
+			<UiLabel la="Ēmendā" en="Edit" gloss="edit this entry" />
 		</Link>
 	);
 }
@@ -199,6 +179,7 @@ function DifficultToggle({
 }) {
 	const router = useRouter();
 	const announce = useAnnounce();
+	const uiText = useUiText();
 	const [isPending, setIsPending] = useState(false);
 
 	if (entry.difficult === null) {
@@ -216,7 +197,7 @@ function DifficultToggle({
 			await router.invalidate();
 			announce(
 				difficult
-					? `Notātum. ${word} is on your hard-to-remember list.`
+					? `${uiText("Notātum.", "Marked.")} ${word} is on your hard-to-remember list.`
 					: `${word} is off your hard-to-remember list.`,
 			);
 		} catch {
@@ -239,17 +220,13 @@ function DifficultToggle({
 					? "border-accent bg-accent text-parchment-50 hover:bg-accent/90"
 					: "border-parchment-300 bg-parchment-50 text-gold-600 hover:border-accent hover:text-accent"
 			}`}
-			lang="la"
 		>
 			<Bookmark
 				className="h-3.5 w-3.5"
 				fill={entry.difficult ? "currentColor" : "none"}
 				aria-hidden="true"
 			/>
-			Difficile
-			<span className="sr-only" lang="en">
-				{" (hard to remember)"}
-			</span>
+			<UiLabel la="Difficile" en="Difficult" gloss="hard to remember" />
 		</button>
 	);
 }
@@ -262,8 +239,8 @@ function GrammarChips({ entry }: { entry: ShownEntry }) {
 	return (
 		<ul className="mt-5 flex flex-wrap justify-center gap-2 md:justify-start">
 			{grammarFacts(entry).map((fact) => (
-				<li key={fact} className={CHIP}>
-					{fact}
+				<li key={labelKey(fact)} className={CHIP}>
+					<AnyLabel label={fact} />
 				</li>
 			))}
 			<FrequencyChip entry={entry} />
@@ -355,11 +332,8 @@ function WordBanner({
 						<DifficultToggle entry={entry} />
 					</div>
 
-					<p
-						className="mt-6 font-medium text-gold-600 text-sm uppercase tracking-[0.32em] md:text-base"
-						lang="la"
-					>
-						{LATIN_PART_OF_SPEECH[entry.partOfSpeech] ?? entry.partOfSpeech}
+					<p className="mt-6 font-medium text-gold-600 text-sm uppercase tracking-[0.32em] md:text-base">
+						<AnyLabel label={partOfSpeechLabel(entry.partOfSpeech)} />
 					</p>
 
 					{/* The lemma is the page's h1 and now sits in a banner, so it takes
@@ -421,7 +395,7 @@ function PrincipalParts({ entry }: { entry: EntryPage }) {
 	return (
 		<section>
 			<Heading variant="h3" as="h2" weight="normal">
-				Principal parts
+				<UiLabel la="Partēs prīncipālēs" en="Principal parts" />
 			</Heading>
 			<div className="mt-6 space-y-4">
 				<PrincipalPartList entry={entry} />
@@ -464,7 +438,7 @@ function Meanings({ entry }: { entry: EntryWithSenses }) {
 	return (
 		<section>
 			<Heading variant="h3" as="h2" weight="normal">
-				Meanings
+				<UiLabel la="Significātiōnēs" en="Meanings" />
 			</Heading>
 
 			<div className="mt-6">
@@ -492,7 +466,7 @@ function WordDetail() {
 					{entry.notes && (
 						<section>
 							<Heading variant="h3" as="h2" weight="normal">
-								Notes
+								<UiLabel {...TERMS.notes} />
 							</Heading>
 							<p className="mt-3 border-accent border-l-2 bg-parchment-100 px-4 py-3 text-ink-700">
 								{entry.notes}

@@ -9,6 +9,8 @@
 // macron and the paradigm stops teaching the distinction it exists to teach.
 
 import type { StemClass } from "#/utils/entries/rules";
+import { TERMS, ORDINAL_LABELS } from "#/components/ui-language/terms";
+import type { UiLabelProps } from "#/components/ui-language/UiLabel";
 
 /** The six cases, in the order every Latin grammar in English prints them. */
 export const CASES = [
@@ -45,18 +47,22 @@ export type Paradigm = {
 };
 
 export const PARADIGM_COLUMNS = [
-	{ key: "grammaticalCase", label: "Case" },
-	{ key: "singular", label: "Singular" },
-	{ key: "plural", label: "Plural" },
+	{ key: "grammaticalCase", label: TERMS.case },
+	{ key: "singular", label: TERMS.singular },
+	{ key: "plural", label: TERMS.plural },
 ];
 
 export const CASE_COLUMNS = [
-	{ key: "grammaticalCase", label: "Case" },
+	{ key: "grammaticalCase", label: TERMS.case },
 	{ key: "role", label: "What it marks" },
 	{ key: "example", label: "Roughly" },
 ];
 
-export const CASE_ROLES = [
+export const CASE_ROLES: Array<{
+	grammaticalCase: Case;
+	role: string;
+	example: string;
+}> = [
 	{
 		grammaticalCase: "nominative",
 		role: "the subject of the sentence",
@@ -90,7 +96,7 @@ export const CASE_ROLES = [
 ];
 
 export const GENDER_COLUMNS = [
-	{ key: "declension", label: "Declension" },
+	{ key: "declension", label: TERMS.declension },
 	{ key: "usually", label: "Usually" },
 	{ key: "exception", label: "Watch out for" },
 ];
@@ -140,10 +146,10 @@ export const GENDER_RULES = [
 ];
 
 export const GENITIVE_COLUMNS = [
-	{ key: "declension", label: "Declension" },
+	{ key: "declension", label: TERMS.declension },
 	{ key: "example", label: "Dictionary entry" },
 	{ key: "ending", label: "Drop this" },
-	{ key: "stem", label: "Stem" },
+	{ key: "stem", label: TERMS.stem },
 ];
 
 // The nominative is the unreliable one — urbs, nōmen and manus all look like
@@ -168,12 +174,12 @@ export const GENITIVE_ENDINGS = [
 ];
 
 export const ENDING_COLUMNS = [
-	{ key: "grammaticalCase", label: "Case" },
-	{ key: "first", label: "1st" },
-	{ key: "second", label: "2nd" },
-	{ key: "third", label: "3rd" },
-	{ key: "fourth", label: "4th" },
-	{ key: "fifth", label: "5th" },
+	{ key: "grammaticalCase", label: TERMS.case },
+	{ key: "first", label: ORDINAL_LABELS["1st"] },
+	{ key: "second", label: ORDINAL_LABELS["2nd"] },
+	{ key: "third", label: ORDINAL_LABELS["3rd"] },
+	{ key: "fourth", label: ORDINAL_LABELS["4th"] },
+	{ key: "fifth", label: ORDINAL_LABELS["5th"] },
 ];
 
 const FIRST: Paradigm[] = [
@@ -440,31 +446,41 @@ export type DeclensionGroup = {
 	/** The group's anchor: /grammar/declensions#second. An entry page links here. */
 	id: string;
 	/** The heading: "First declension". Also keys the blurb in Paradigms.tsx. */
-	title: string;
+	title: UiLabelProps;
 	/** The stem the declension is named for — printed beside the heading. */
 	stem: string;
 	paradigms: Paradigm[];
 };
 
 export const DECLENSION_GROUPS: DeclensionGroup[] = [
-	{ id: "first", title: "First declension", stem: "a-stems", paradigms: FIRST },
+	{
+		id: "first",
+		title: { la: "Dēclīnātiō prīma", en: "First declension" },
+		stem: "a-stems",
+		paradigms: FIRST,
+	},
 	{
 		id: "second",
-		title: "Second declension",
+		title: { la: "Dēclīnātiō secunda", en: "Second declension" },
 		stem: "o-stems",
 		paradigms: SECOND,
 	},
 	{
 		id: "third",
-		title: "Third declension",
+		title: { la: "Dēclīnātiō tertia", en: "Third declension" },
 		stem: "consonant and i-stems",
 		paradigms: THIRD,
 	},
 	{
 		id: "fourth",
-		title: "Fourth declension",
+		title: { la: "Dēclīnātiō quārta", en: "Fourth declension" },
 		stem: "u-stems",
 		paradigms: FOURTH,
 	},
-	{ id: "fifth", title: "Fifth declension", stem: "e-stems", paradigms: FIFTH },
+	{
+		id: "fifth",
+		title: { la: "Dēclīnātiō quīnta", en: "Fifth declension" },
+		stem: "e-stems",
+		paradigms: FIFTH,
+	},
 ];
