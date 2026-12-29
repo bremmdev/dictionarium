@@ -55,7 +55,7 @@ export function Search() {
 			<search>
 				<form
 					ref={formRef}
-					className="group scroll-mt-3 flex items-center gap-3 rounded-lg border border-accent bg-[color-mix(in_oklab,var(--color-parchment-50),white_55%)] py-2.5 pr-2.5 pl-4 focus-within:ring-1 focus-within:ring-accent sm:gap-5 sm:py-3 sm:pr-3 sm:pl-6"
+					className="@container group scroll-mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-accent bg-[color-mix(in_oklab,var(--color-parchment-50),white_55%)] py-2.5 pr-2.5 pl-4 focus-within:ring-1 focus-within:ring-accent sm:gap-5 sm:py-3 sm:pr-3 sm:pl-6"
 					onSubmit={(e) => {
 						e.preventDefault();
 						runSearch(value);
@@ -103,7 +103,7 @@ export function Search() {
 					<Button
 						type="submit"
 						variant="primary"
-						className="shrink-0 uppercase max-sm:px-3 max-sm:text-base"
+						className="@max-2xs:w-full shrink-0 uppercase max-sm:px-3 max-sm:text-base"
 					>
 						<UiLabel la="Quaere" en="Search" />
 					</Button>
