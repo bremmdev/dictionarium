@@ -244,7 +244,7 @@ Adding a sense leaves the caret in the new row's meaning. Removing one hands foc
 
 ## The proverb desk
 
-A switcher at the top of `/admin` moves between **Verba** and **Proverbia**. Words is the default and is never written into the URL; `?desk=proverbs` is the other desk, set *beside* `?id` rather than instead of it. Both desks stay mounted and only the inactive one is hidden, so a half-filed word is still there after a look at the proverbs, and the other way round. The loader reads both desks' data whatever is showing (`loaderDeps` is the id only), so switching never loads.
+A switcher at the top of `/admin` moves between **Verba** and **Prōverbia**. Words is the default and is never written into the URL; `?desk=proverbs` is the other desk, set *beside* `?id` rather than instead of it. Both desks stay mounted and only the inactive one is hidden, so a half-filed word is still there after a look at the proverbs, and the other way round. The loader reads both desks' data whatever is showing (`loaderDeps` is the id only), so switching never loads.
 
 A proverb has no page to start an edit from, so the desk has its own **add / edit** switch and, in edit, a picker listing every proverb on file. The flow is the editor's choice, held in `proverbFormReducer`'s `mode`, and **a save keeps it**:
 
