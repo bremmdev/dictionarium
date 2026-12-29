@@ -95,7 +95,7 @@ function ProblemList({ problems }: { problems: Array<Problem> }) {
 		<ul className="divide-y divide-parchment-200 border-parchment-200 border-y">
 			{problems.map((p) => (
 				<li key={`${p.where}: ${p.message}`} className={ROW}>
-					<div className="min-w-0 flex-1">
+					<div className="min-w-0 grow basis-48">
 						<Where entry={p.entry} where={p.where} />
 						<p className="text-ink-700">{p.message}</p>
 					</div>
@@ -190,7 +190,7 @@ function SecondOpinions({
 				<ul className="divide-y divide-parchment-200 border-parchment-200 border-y">
 					{open.map((d) => (
 						<li key={`${d.entry.id}-${d.field}`} className={ROW}>
-							<div className="min-w-0 flex-1">
+							<div className="min-w-0 grow basis-48">
 								<Where entry={d.entry} where={d.where} />
 								<p className="text-ink-700">{d.message}</p>
 							</div>
@@ -211,7 +211,7 @@ function SecondOpinions({
 					<ul className="mt-3 divide-y divide-parchment-200 border-parchment-200 border-y">
 						{accepted.map((d) => (
 							<li key={`${d.entry.id}-${d.field}`} className={ROW}>
-								<div className="min-w-0 flex-1">
+								<div className="min-w-0 grow basis-48">
 									<Where entry={d.entry} where={d.where} />
 									<p className="text-ink-700">{d.message}</p>
 								</div>

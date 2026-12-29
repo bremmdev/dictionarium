@@ -126,32 +126,37 @@ export function PrincipalPartList({
 	const parts = labels ? split : [entry.principalParts];
 
 	return (
-		<ol
-			className={`grid sm:grid-cols-2 lg:grid-cols-4 ${
-				compact ? "grid-cols-2 gap-2" : "gap-3"
-			}`}
-		>
-			{parts.map((part, i) => (
-				<li
-					// Position, not the form: two slots can print the same word, and the
-					// list is rebuilt whole from one string, never reordered.
-					// biome-ignore lint/suspicious/noArrayIndexKey: see above
-					key={i}
-					className={`rounded-lg border border-parchment-200 ${
-						compact ? "bg-parchment-50 px-3 py-2" : "bg-parchment-100 px-4 py-3"
-					}`}
-				>
-					<p className="font-semibold text-gold-600 text-label uppercase tracking-[0.18em]">
-						<UiLabel {...PART_LABELS[labels?.[i] ?? "form"]} />
-					</p>
-					<p
-						className={`mt-1 text-ink-900 italic ${compact ? "text-lg" : "text-xl"}`}
-						lang="la"
+		// One column once the longest label, nōminātīvus, no longer fits in half.
+		<div className="@container">
+			<ol
+				className={`grid sm:grid-cols-2 lg:grid-cols-4 ${
+					compact ? "grid-cols-2 gap-2 @max-[19rem]:grid-cols-1" : "gap-3"
+				}`}
+			>
+				{parts.map((part, i) => (
+					<li
+						// Position, not the form: two slots can print the same word, and the
+						// list is rebuilt whole from one string, never reordered.
+						// biome-ignore lint/suspicious/noArrayIndexKey: see above
+						key={i}
+						className={`rounded-lg border border-parchment-200 ${
+							compact
+								? "bg-parchment-50 px-3 py-2"
+								: "bg-parchment-100 px-4 py-3"
+						}`}
 					>
-						{part}
-					</p>
-				</li>
-			))}
-		</ol>
+						<p className="font-semibold text-gold-600 text-label uppercase tracking-[0.18em]">
+							<UiLabel {...PART_LABELS[labels?.[i] ?? "form"]} />
+						</p>
+						<p
+							className={`mt-1 text-ink-900 italic ${compact ? "text-lg" : "text-xl"}`}
+							lang="la"
+						>
+							{part}
+						</p>
+					</li>
+				))}
+			</ol>
+		</div>
 	);
 }

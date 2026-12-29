@@ -107,7 +107,7 @@ function passiveFact({ lemma, passive }: Entry): UiLabelProps | null {
 }
 
 /**
- * "noun · 2nd decl. · masc." and the frequency badge, wrapping between facts only.
+ * "noun · 2nd decl. · masc." and the frequency badge, wrapping between facts, and inside one only when it is wider than the line.
  * Flex items rather than inline text, so the row gap opens only when the badge wraps.
  * Unlike the verb page's chips it names an unusual passive; the page has passive parts.
  */
@@ -118,7 +118,7 @@ export function GrammarLine({ entry }: { entry: ShownEntry }) {
 	return (
 		<span className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
 			{facts.map((fact, i) => (
-				<span key={labelKey(fact)} className="whitespace-nowrap">
+				<span key={labelKey(fact)}>
 					{fact === passive && language === "en" && passive.gloss ? (
 						<>
 							<span aria-hidden="true">{passive.en}</span>
@@ -155,7 +155,7 @@ export function EntryCard({ entry, query }: EntryCardProps) {
 		// than the whole row run together. The after:inset-0 pseudo-element then
 		// stretches its hit area over the row, keeping the big click target.
 		<div className="relative py-3 pr-12 pl-4 transition-colors focus-within:bg-parchment-100 hover:bg-parchment-100">
-			<div className="flex items-baseline gap-3">
+			<div className="flex flex-wrap items-baseline gap-x-3">
 				<Heading variant="h4" as="h3" lang="la">
 					<Link
 						{...entryLink(entry, query)}

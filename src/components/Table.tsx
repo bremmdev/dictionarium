@@ -54,7 +54,7 @@ export function Table({
 		// sits on the table rather than on that box so the caption reads as a
 		// lead-in above the frame instead of being boxed in with the headers.
 		// relative, so an sr-only span in a far column stays inside the scroll box.
-		<div className={`relative overflow-x-auto ${className ?? ""}`}>
+		<div className={`@container relative overflow-x-auto ${className ?? ""}`}>
 			{/* One size for the whole table, stepped down below md: the cells
 			    inherit it, so a paradigm on a phone fits its column instead of
 			    scrolling inside it. The header row and the caption take the same
@@ -62,7 +62,8 @@ export function Table({
 			<table className="w-full border-collapse border border-parchment-200 text-base md:text-lg">
 				{caption && (
 					<caption className="pb-3 text-left text-ink-600 text-sm italic">
-						{caption}
+						{/* As wide as the scroll box, not the table, and stays put while it scrolls. */}
+						<div className="sticky left-0 w-fit max-w-[100cqw]">{caption}</div>
 					</caption>
 				)}
 
