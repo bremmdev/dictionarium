@@ -120,11 +120,9 @@ const PRESENT_NOTES: Record<string, React.ReactNode> = {
 			The root is <LatinWord>ī-</LatinWord> before a consonant and{" "}
 			<LatinWord>e-</LatinWord> before a vowel: <LatinWord>īs</LatinWord>,{" "}
 			<LatinWord>īmus</LatinWord>, <LatinWord>ībam</LatinWord>, but{" "}
-			<LatinWord>eō</LatinWord>, <LatinWord>eunt</LatinWord>. The third singular{" "}
-			<LatinWord>it</LatinWord> is short because a long vowel shortens before a
-			final <LatinWord>t</LatinWord>, as in <LatinWord>amat</LatinWord>. The
-			future takes <LatinWord>-bō</LatinWord> like the first and second
-			conjugations, not the <LatinWord>-am</LatinWord> of the third and fourth:{" "}
+			<LatinWord>eō</LatinWord>, <LatinWord>eunt</LatinWord>. The future takes{" "}
+			<LatinWord>-bō</LatinWord> like the first and second conjugations, not the{" "}
+			<LatinWord>-am</LatinWord> of the third and fourth:{" "}
 			<LatinWord>ībō</LatinWord>, <LatinWord>ībit</LatinWord>.
 		</>
 	),
@@ -140,11 +138,7 @@ const PRESENT_NOTES: Record<string, React.ReactNode> = {
 	),
 	volō: (
 		<>
-			<LatinWord>vīs</LatinWord> is a different root, not{" "}
-			<LatinWord>vol-</LatinWord> at all. <LatinWord>vult</LatinWord> and{" "}
-			<LatinWord>vultis</LatinWord> have the older spellings{" "}
-			<LatinWord>volt</LatinWord> and <LatinWord>voltis</LatinWord>. The future
-			is third conjugation: <LatinWord>volam</LatinWord>,{" "}
+			The future is third conjugation: <LatinWord>volam</LatinWord>,{" "}
 			<LatinWord>volēs</LatinWord>.
 		</>
 	),
@@ -184,9 +178,7 @@ const PERFECT_NOTES: Record<string, React.ReactNode> = {
 			<LatinWord>s</LatinWord> the two <LatinWord>i</LatinWord>s usually merge
 			into one long <LatinWord>ī</LatinWord>: <LatinWord>īstī</LatinWord>,{" "}
 			<LatinWord>īstis</LatinWord>, and the infinitive{" "}
-			<LatinWord>īsse</LatinWord>. Some grammars give a perfect{" "}
-			<LatinWord>īvī</LatinWord> as well (<LatinWord>īvit</LatinWord>,{" "}
-			<LatinWord>īverat</LatinWord>), but it is very rare in the simple verb.
+			<LatinWord>īsse</LatinWord>.
 		</>
 	),
 	ferō: (
@@ -205,9 +197,8 @@ const SUBJUNCTIVE_PRESENT_NOTES: Record<string, React.ReactNode> = {
 			The present has an <LatinWord>ī</LatinWord>, not the{" "}
 			<LatinWord>ē</LatinWord> or <LatinWord>ā</LatinWord> of the regular verbs:{" "}
 			<LatinWord>sīs</LatinWord>, <LatinWord>sīmus</LatinWord>,{" "}
-			<LatinWord>sītis</LatinWord>, short before <LatinWord>-m</LatinWord>,{" "}
-			<LatinWord>-t</LatinWord> and <LatinWord>-nt</LatinWord>. Early Latin also
-			had <LatinWord>siem</LatinWord>, <LatinWord>siēs</LatinWord>,{" "}
+			<LatinWord>sītis</LatinWord>. Early Latin also had{" "}
+			<LatinWord>siem</LatinWord>, <LatinWord>siēs</LatinWord>,{" "}
 			<LatinWord>siet</LatinWord>, <LatinWord>sient</LatinWord> and{" "}
 			<LatinWord>fuam</LatinWord>, <LatinWord>fuās</LatinWord>,{" "}
 			<LatinWord>fuat</LatinWord>, <LatinWord>fuant</LatinWord>. The imperfect
