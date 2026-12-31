@@ -309,3 +309,115 @@ button {
 [lang="la"] {
   font-feature-settings: "locl" 0;
 }
+/* <LanguageMosaic>. Changing the UI language: see-through tiles cross the page
+   corner to corner while the new page fades in under them. Back to English runs
+   from the other corner. */
+@property --laid {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+:root {
+  --mosaic-opacity: 0.26;
+  --mosaic-tile: 640ms;
+  --mosaic-sweep: 760ms;
+
+  /* Square tiles that cover the screen, so the grid overhangs it one way. */
+  --mosaic-cols: 16;
+  --mosaic-rows: 9;
+  --mosaic-size: max(100vw / var(--mosaic-cols), 100vh / var(--mosaic-rows));
+}
+
+@media (orientation: portrait) {
+  :root {
+    --mosaic-cols: 9;
+    --mosaic-rows: 16;
+  }
+}
+
+.language-mosaic {
+  view-transition-name: language-mosaic;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  display: grid;
+  place-content: center;
+  grid-template: repeat(var(--mosaic-rows), var(--mosaic-size)) / repeat(var(--mosaic-cols), var(--mosaic-size));
+
+  @media (orientation: portrait) {
+    grid-auto-flow: column;
+  }
+
+  i {
+    margin: 2px;
+    border-radius: 4px;
+    animation: mosaic-tile var(--mosaic-tile) calc(var(--at) * var(--mosaic-sweep)) ease-in-out both;
+  }
+}
+
+[data-language-to="en"] .language-mosaic i {
+  animation-delay: calc((1 - var(--at)) * var(--mosaic-sweep));
+}
+
+[data-language-to]::view-transition {
+  pointer-events: none;
+}
+
+[data-language-to]::view-transition-old(root),
+[data-language-to]::view-transition-new(root),
+[data-language-to]::view-transition-new(language-mosaic) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The mask lies on the same grid as the tiles, so the fade stays under them. */
+[data-language-to]::view-transition-new(root) {
+  mask: linear-gradient(to bottom right, #000 calc(var(--laid) - 14%), transparent calc(var(--laid) + 14%)) no-repeat center / calc(var(--mosaic-cols) * var(--mosaic-size)) calc(var(--mosaic-rows) * var(--mosaic-size));
+  animation: mosaic-lay calc(var(--mosaic-sweep) * 1.28) calc(var(--mosaic-tile) / 2 - var(--mosaic-sweep) * 0.14) linear both;
+}
+
+[data-language-to="en"]::view-transition-new(root) {
+  mask-image: linear-gradient(to top left, #000 calc(var(--laid) - 14%), transparent calc(var(--laid) + 14%));
+}
+
+/* Keeps the transition going until the last tile has faded. */
+[data-language-to]::view-transition-group(language-mosaic) {
+  animation: mosaic-hold calc(var(--mosaic-sweep) + var(--mosaic-tile)) both;
+}
+
+@keyframes mosaic-tile {
+  0% {
+    opacity: 0;
+    scale: 0.8;
+  }
+
+  40%,
+  60% {
+    opacity: var(--mosaic-opacity);
+    scale: 1;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes mosaic-lay {
+  from {
+    --laid: -14%;
+  }
+
+  to {
+    --laid: 114%;
+  }
+}
+
+@keyframes mosaic-hold {
+  from,
+  to {
+    opacity: 1;
+  }
+}

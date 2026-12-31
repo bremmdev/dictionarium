@@ -13,3 +13,7 @@ Every section on /grammar/* is a `GrammarSection` (`src/components/GrammarSectio
 Nested blocks (a paradigm group, `GenderedParadigm`) are not direct children, so their own prose takes `mx-auto max-w-reading` explicitly.
 
 On phones every width is wider than the screen, so this only changes desktop; wide tables still scroll inside their own box there.
+
+# Banner edge
+
+Every `Banner` ends in a band of loose mosaic tiles (`src/assets/mosaic-band.svg`, repeated) in the same palette as the language switch's tiles. It lies inside the banner's bottom padding, so it never pushes the search field down. From `md` it is as wide as the banner's content and stands on a full-width hairline, so it doesn't stretch across large screens. Below `md` it runs edge to edge without the line, and shows only the lower two rows because the padding there can be 32px. Forced colours get just the line.

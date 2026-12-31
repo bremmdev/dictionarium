@@ -1,3 +1,5 @@
+import mosaicBand from "#/assets/mosaic-band.svg";
+
 type BannerIllustration = {
 	src: string;
 	/** Replaces the sizing and tilt the banner applies by default. */
@@ -26,7 +28,16 @@ export function Banner({
 	compactOnPhone = false,
 }: BannerProps) {
 	return (
-		<div className="overflow-x-clip border-parchment-200 border-b bg-linear-to-b from-parchment-50 to-parchment-100">
+		<div className="relative overflow-x-clip border-parchment-200 bg-linear-to-b from-parchment-50 to-parchment-100 md:border-b forced-colors:border-b">
+			{/* Lies in the bottom padding, so it adds no height; first, so tooltips open over it.
+			    From md it is as wide as the content, rounded down to whole 10px tiles. */}
+			<div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto max-w-page-width md:px-8">
+				<div
+					aria-hidden="true"
+					className="h-5 bg-bottom bg-repeat-x opacity-60 md:h-7.5 md:w-[round(down,100%,10px)] md:bg-left-bottom forced-colors:hidden"
+					style={{ backgroundImage: `url("${mosaicBand}")` }}
+				/>
+			</div>
 			<div
 				className={`mx-auto grid max-w-page-width grid-cols-1 items-center gap-12 px-4 sm:px-8 md:grid-cols-3 md:gap-10 md:py-16 ${compactOnPhone ? "py-8" : "py-12"}`}
 			>

@@ -54,6 +54,12 @@ In a cookie, `dictionarium-ui-language`, for a year. The root loader reads it, s
 
 The server sets it (`saveUiLanguage`), because Safari drops a cookie written by a script after seven days. The page switches at once and doesn't wait for the save; if that fails, the choice lasts until the next load.
 
+## The switch
+
+See-through mosaic tiles cross the page corner to corner while the new language fades in under them, and back to English runs from the other corner. `UiLanguageProvider` starts a view transition and mounts `<LanguageMosaic>` for as long as it runs; all movement is in `styles.css`, with opacity and speed as `--mosaic-*` at the top. With reduced motion, or without view transitions, the labels change at once.
+
+The tiles are square on every screen, so the grid overhangs it one way. The fade's mask lies on the same grid, which keeps the two in step.
+
 ## The header
 
 On phones the switcher takes the top right, and Resources moves to a second row, with the Admin menu on its left for the editor. It is one row from 32em for a visitor and 52em for the editor. Below 19em, which is mostly enlarged text, everything stacks.
@@ -66,3 +72,4 @@ Both menus are a `HeaderMenu`, which has the keyboard and focus behaviour.
 - **localStorage.** The server can't read it, so a reader who chose Latin would see English flip to Latin on every full page load.
 - **Visible English subtitles under the Latin.** Rejected earlier, and still: twice the text on every button.
 - **Following the browser's language.** Nobody's browser asks for Latin.
+- **A gladiator, columns or a scroll for the switch.** Tried on 2026-12-31 next to the mosaic, on the local branch `prototype/language-switch`. An opaque, spinning mosaic was too loud.
