@@ -92,8 +92,9 @@ const ACTIVE = { exact: true };
 
 /** The two desks as links, so the URL says which one is open. */
 function DeskSwitcher() {
+	// Forced colours drop the fill of the open desk, so it gets a border there.
 	const LINK =
-		"focus-ring rounded-full px-4 py-1.5 font-semibold text-gold-600 text-sm uppercase tracking-[0.18em] hover:text-accent aria-[current=page]:bg-accent aria-[current=page]:text-parchment-50";
+		"focus-ring rounded-full px-4 py-1.5 font-semibold text-gold-600 text-sm uppercase tracking-[0.18em] hover:text-accent aria-[current=page]:bg-accent aria-[current=page]:text-parchment-50 forced-colors:aria-[current=page]:border-2 forced-colors:aria-[current=page]:border-[Highlight] forced-colors:aria-[current=page]:px-3.5 forced-colors:aria-[current=page]:py-1";
 
 	return (
 		<nav aria-label="Desk">
