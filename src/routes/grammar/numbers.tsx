@@ -1,6 +1,4 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@bremmdev/m7kit";
 import { createFileRoute } from "@tanstack/react-router";
-import { Info } from "lucide-react";
 import numeralC from "#/assets/C.svg";
 import numeralD from "#/assets/D.svg";
 import numeralI from "#/assets/I.svg";
@@ -9,7 +7,7 @@ import numeralM from "#/assets/M.svg";
 import numeralV from "#/assets/V.svg";
 import numeralX from "#/assets/X.svg";
 import { Banner } from "#/components/Banner";
-import { Heading } from "#/components/Heading";
+import { BannerTitle } from "#/components/BannerTitle";
 import { Abacus } from "#/components/numbers/Abacus";
 import { Converter } from "#/components/numbers/Converter";
 import { Counting } from "#/components/numbers/Counting";
@@ -75,34 +73,36 @@ function NumbersBanner() {
 			illustrations={NUMERALS}
 			content={
 				<>
-					<div className="flex items-center justify-center gap-4 md:justify-start">
-						<Heading variant="h1" lang="la">
-							Numerī Rōmānī.
-						</Heading>
-						<Tooltip hoverDelay={200} touchBehavior="tap">
-							<TooltipTrigger className="my-0 rounded-full bg-parchment-50 p-2 text-gold-600 transition-colors hover:border-accent hover:bg-parchment-100 hover:text-accent">
-								<Info size={20} aria-hidden="true" />
-								<span className="sr-only">
-									What does <span lang="la">Numerī Rōmānī</span> mean?
-								</span>
-							</TooltipTrigger>
-							<TooltipContent
-								placement="bottom right"
-								className="w-72 p-3 text-left text-base shadow-md shadow-ink-900/10"
-							>
-								<p className="text-ink-700 leading-relaxed">
-									<span className="font-semibold text-ink-900">
-										&ldquo;Roman numbers.&rdquo;
-									</span>{" "}
+					<BannerTitle
+						la={{
+							title: "Numerī Rōmānī",
+							meaning: "“Roman numbers.”",
+							info: (
+								<>
 									The Romans counted with seven letters —{" "}
 									<span lang="la" className="text-accent">
 										I V X L C D M
 									</span>{" "}
 									— and had no symbol at all for zero.
-								</p>
-							</TooltipContent>
-						</Tooltip>
-					</div>
+								</>
+							),
+						}}
+						en={{
+							title: "Roman numerals",
+							tooltip: {
+								label: "About Roman numerals",
+								info: (
+									<>
+										The Romans counted with seven letters,{" "}
+										<span lang="la" className="text-accent">
+											I V X L C D M
+										</span>
+										, and had no symbol at all for zero.
+									</>
+								),
+							},
+						}}
+					/>
 					<p className="mx-auto mt-6 text-lg leading-relaxed md:mx-0 md:text-xl max-w-[80%]">
 						Learn about Roman numerals, counting and addition. Convert any
 						number to its Roman numeral and back, and read how the Romans said

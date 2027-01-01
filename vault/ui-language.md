@@ -12,6 +12,7 @@ The term is in `GLOSSARY.md` under *Interface*.
 | --- | --- | --- |
 | Buttons and links | Search | *Quaere*, with the hidden gloss "(search)" |
 | Short messages | Nothing found. | *Nihil inventum.* |
+| Banner titles and their tooltips | Latin, word by word. | *Verba sub manū.* |
 | Section titles and jump links | Cases | *Cāsūs* |
 | Tense, mood, voice and part of speech | Present | *Praesēns* |
 | Grammar terms in tables and chips: case, number, gender, person | Nominative | *Nōminātīvus* |
@@ -25,10 +26,10 @@ The term is in `GLOSSARY.md` under *Interface*.
 
 - **The dictionary's content:** lemmas, forms, examples, senses.
 - **Sentences:** explanations, captions, descriptions, feedback on an answer, and column headings that describe (*What it marks*, *Watch out for*). Page titles in the tab too. They are English in both. That is why the document stays `lang="en"` whatever is chosen.
-- **Banner titles** (*Verba sub manū*, *Grammatica*). They are the brand, and each has a tooltip that explains it.
+- **The site's name**, *Dictionarium Latinum*.
 - **The editor's forms:** field labels on the admin screens, the password field, the figures on Stats, and the menu name *Admin*.
 - **The frequency bands** (Core, Common, Uncommon, Rare), and the line that says why a form matched a search.
-- **Headings that name Latin words** (*Ipse et īdem*, *sum*). The words are the subject.
+- **Latin words that a heading names** (*sum*, *ipse*). The words are the subject. What joins them does switch: *Ipse et īdem* is *Ipse* and *īdem* in English.
 
 ## How to write a label
 
@@ -41,6 +42,8 @@ On screen, `<UiLabel>` (`src/components/ui-language/UiLabel.tsx`). It sets `lang
 ```
 
 `gloss` defaults to the English in lower case. Pass `null` only when English beside the label already explains it: a message with its sentence, a section title with its text and its glossed jump link. In English there is no Latin and no gloss.
+
+A banner's title is a `<BannerTitle>` (`src/components/BannerTitle.tsx`), which takes both titles and their tooltips. The Latin tooltip translates the title. The English one says something about the English word, and is left out where there is nothing to say. Banner titles switched from 2027-01-01; before that they were Latin in both.
 
 For a flat string, such as an announcement, `useUiText()`. Call it inside an effect event, so that switching the language doesn't announce an old message again.
 

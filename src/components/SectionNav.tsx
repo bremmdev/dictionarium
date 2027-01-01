@@ -3,9 +3,9 @@ import { AnyLabel, type Label } from "#/components/ui-language/UiLabel";
 /** A jump list for a page that is several long sections deep. */
 export type Section = {
 	id: string;
-	/** A label with a Latin side follows the UI language. */
-	label: Label;
-	/** English for a label that is itself a Latin word (sum), Latin in either language. */
+	/** A label with a Latin side follows the UI language; an element marks its own Latin. */
+	label: Label | React.ReactElement;
+	/** English for a label that names Latin words (sum), Latin in either language. */
 	gloss?: string;
 };
 
@@ -24,7 +24,7 @@ export function SectionNav({ sections }: { sections: Section[] }) {
 						<a
 							href={`#${id}`}
 							className="nav-link focus-ring"
-							lang={gloss ? "la" : undefined}
+							lang={gloss && typeof label === "string" ? "la" : undefined}
 						>
 							<AnyLabel label={label} />
 							{gloss && (

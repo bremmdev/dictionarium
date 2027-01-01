@@ -1,10 +1,8 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@bremmdev/m7kit";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Info } from "lucide-react";
 import lamp from "#/assets/lamp-sketch.svg";
 import tablet from "#/assets/tablet-sketch.svg";
 import { Banner } from "#/components/Banner";
-import { Heading } from "#/components/Heading";
+import { BannerTitle } from "#/components/BannerTitle";
 import { WordListBuilder } from "#/components/wordlist/WordListBuilder";
 import { listDifficultEntries, listEntries } from "#/server/wordlist";
 import { parseWordListSearch } from "#/utils/wordlist/rules";
@@ -46,32 +44,20 @@ function WordListBanner() {
 			illustrations={[{ src: tablet }, { src: lamp }]}
 			content={
 				<>
-					<div className="flex items-center justify-center gap-4 md:justify-start">
-						<Heading variant="h1" lang="la">
-							Index verbōrum.
-						</Heading>
-						<Tooltip hoverDelay={200} touchBehavior="tap">
-							<TooltipTrigger className="my-0 rounded-full bg-parchment-50 p-2 text-gold-600 transition-colors hover:border-accent hover:bg-parchment-100 hover:text-accent">
-								<Info size={20} aria-hidden="true" />
-								<span className="sr-only">
-									What does <span lang="la">Index verbōrum</span> mean?
-								</span>
-							</TooltipTrigger>
-							<TooltipContent
-								placement="bottom right"
-								className="w-72 p-3 text-left text-base shadow-md shadow-ink-900/10"
-							>
-								<p className="text-ink-700 leading-relaxed">
-									<span className="font-semibold text-ink-900">
-										&ldquo;A list of words.&rdquo;
-									</span>{" "}
+					<BannerTitle
+						la={{
+							title: "Index verbōrum",
+							meaning: "“A list of words.”",
+							info: (
+								<>
 									To a Roman, an <span lang="la">index</span> was anything that
 									points the way: the forefinger, an informer, or the tag hung
 									from a scroll to name what was inside.
-								</p>
-							</TooltipContent>
-						</Tooltip>
-					</div>
+								</>
+							),
+						}}
+						en={{ title: "Word lists" }}
+					/>
 					<p className="mx-auto mt-6 text-lg leading-relaxed md:mx-0 md:text-xl max-w-[80%]">
 						Build your own word list. Pick a part of speech, narrow it to a
 						declension, a conjugation or the case a preposition takes, and

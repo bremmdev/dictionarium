@@ -4,8 +4,6 @@ type GrammarSectionProps = {
 	/** The anchor; the h2 gets `${id}-heading`. */
 	id: string;
 	title: React.ReactNode;
-	/** "la" when the whole title is Latin. */
-	lang?: "la";
 	/** A centred line kept close under the title. */
 	intro?: React.ReactNode;
 	/** Loose for sections made of whole paradigms. */
@@ -21,7 +19,6 @@ type GrammarSectionProps = {
 export function GrammarSection({
 	id,
 	title,
-	lang,
 	intro,
 	spacing = "normal",
 	children,
@@ -31,7 +28,6 @@ export function GrammarSection({
 			id={`${id}-heading`}
 			variant="h2"
 			className="mx-auto text-center uppercase tracking-wide"
-			lang={lang}
 		>
 			{title}
 		</Heading>

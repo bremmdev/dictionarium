@@ -1,9 +1,8 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@bremmdev/m7kit";
 import { createFileRoute } from "@tanstack/react-router";
-import { Info } from "lucide-react";
 import scroll from "#/assets/scroll-sketch.svg";
 import templum from "#/assets/temple-sketch.svg";
 import { Banner } from "#/components/Banner";
+import { BannerTitle } from "#/components/BannerTitle";
 import { Heading } from "#/components/Heading";
 import { SEARCH_TITLE_ID, Search } from "#/components/search/Search";
 import { searchEntries } from "#/server/search";
@@ -50,32 +49,20 @@ function HomeBanner() {
 					<p className="text-gold-600 text-sm font-medium uppercase tracking-[0.32em] md:text-base">
 						A dictionary for the Latin student
 					</p>
-					<div className="mt-4 flex items-center justify-center gap-4 md:mt-6 md:justify-start">
-						<Heading variant="h1" lang="la">
-							Verba sub manū.
-						</Heading>
-						<Tooltip hoverDelay={200} touchBehavior="tap">
-							<TooltipTrigger className="my-0 rounded-full bg-parchment-50 p-2 text-gold-600 transition-colors hover:border-accent hover:bg-parchment-100 hover:text-accent">
-								<Info size={20} aria-hidden="true" />
-								<span className="sr-only">
-									What does <span lang="la">Verba sub manū</span> mean?
-								</span>
-							</TooltipTrigger>
-							<TooltipContent
-								placement="bottom right"
-								className="z-10 w-72 p-3 text-left text-base shadow-md shadow-ink-900/10"
-							>
-								<p className="text-ink-700 leading-relaxed">
-									<span className="font-semibold text-ink-900">
-										&ldquo;Words at hand&rdquo; or &ldquo;words within
-										reach.&rdquo;
-									</span>{" "}
+					<BannerTitle
+						la={{
+							title: "Verba sub manū",
+							meaning: "“Words at hand” or “words within reach.”",
+							info: (
+								<>
 									The macron on <span className="text-accent">ū</span> marks a
 									long vowel — length alone can tell two words apart.
-								</p>
-							</TooltipContent>
-						</Tooltip>
-					</div>
+								</>
+							),
+						}}
+						en={{ title: "Latin, word by word" }}
+						className="mt-4 md:mt-6"
+					/>
 					<p className="mx-auto mt-6 text-lg leading-relaxed md:mx-0 md:text-xl max-w-[80%]">
 						Look up any Latin word and read its principal parts, its part of
 						speech, and its senses in order of use. Explore meaning, usage and

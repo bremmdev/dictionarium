@@ -1,11 +1,9 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@bremmdev/m7kit";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Info } from "lucide-react";
 import acanthus from "#/assets/acanthus-sketch.svg";
 import arch from "#/assets/arch-sketch.svg";
 import { Banner } from "#/components/Banner";
+import { BannerTitle } from "#/components/BannerTitle";
 import { GRAMMAR } from "#/components/resources";
-import { Heading } from "#/components/Heading";
 import { UiLabel } from "#/components/ui-language/UiLabel";
 
 export const Route = createFileRoute("/grammar/")({
@@ -30,31 +28,30 @@ function GrammarBanner() {
 			illustrations={[{ src: acanthus }, { src: arch }]}
 			content={
 				<>
-					<div className="flex items-center justify-center gap-4 md:justify-start">
-						<Heading variant="h1" lang="la">
-							Grammatica.
-						</Heading>
-						<Tooltip hoverDelay={200} touchBehavior="tap">
-							<TooltipTrigger className="my-0 rounded-full bg-parchment-50 p-2 text-gold-600 transition-colors hover:border-accent hover:bg-parchment-100 hover:text-accent">
-								<Info size={20} aria-hidden="true" />
-								<span className="sr-only">
-									What does <span lang="la">Grammatica</span> mean?
-								</span>
-							</TooltipTrigger>
-							<TooltipContent
-								placement="bottom right"
-								className="w-72 p-3 text-left text-base shadow-md shadow-ink-900/10"
-							>
-								<p className="text-ink-700 leading-relaxed">
-									<span className="font-semibold text-ink-900">
-										&ldquo;Grammar.&rdquo;
-									</span>{" "}
+					<BannerTitle
+						la={{
+							title: "Grammatica",
+							meaning: "“Grammar.”",
+							info: (
+								<>
 									From the Greek for <em>the art of letters</em>: knowing how
 									written words are put together.
-								</p>
-							</TooltipContent>
-						</Tooltip>
-					</div>
+								</>
+							),
+						}}
+						en={{
+							title: "Grammar",
+							tooltip: {
+								label: "About the word grammar",
+								info: (
+									<>
+										From the Greek for <em>the art of letters</em>: knowing how
+										written words are put together.
+									</>
+								),
+							},
+						}}
+					/>
 					<p className="mx-auto mt-6 text-lg leading-relaxed md:mx-0 md:text-xl max-w-[80%]">
 						How Latin words change their endings, and what those endings tell
 						you. Start with the nouns or the verbs.

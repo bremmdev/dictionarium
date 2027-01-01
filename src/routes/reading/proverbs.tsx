@@ -1,11 +1,10 @@
 import { TERMS } from "#/components/ui-language/terms";
 import { UiLabel } from "#/components/ui-language/UiLabel";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@bremmdev/m7kit";
 import { createFileRoute } from "@tanstack/react-router";
-import { Info } from "lucide-react";
 import bust from "#/assets/bust-sketch.svg";
 import scroll from "#/assets/scroll-sketch.svg";
 import { Banner } from "#/components/Banner";
+import { BannerTitle } from "#/components/BannerTitle";
 import { Heading } from "#/components/Heading";
 import type { Proverb } from "#/db/schema";
 import { listProverbs } from "#/server/proverbs";
@@ -60,32 +59,32 @@ function ProverbsBanner() {
 			illustrations={[{ src: scroll }, { src: bust }]}
 			content={
 				<>
-					<div className="flex items-center justify-center gap-4 md:justify-start">
-						<Heading variant="h1" lang="la">
-							Prōverbia.
-						</Heading>
-						<Tooltip hoverDelay={200} touchBehavior="tap">
-							<TooltipTrigger className="my-0 rounded-full bg-parchment-50 p-2 text-gold-600 transition-colors hover:border-accent hover:bg-parchment-100 hover:text-accent">
-								<Info size={20} aria-hidden="true" />
-								<span className="sr-only">
-									What does <span lang="la">Prōverbia</span> mean?
-								</span>
-							</TooltipTrigger>
-							<TooltipContent
-								placement="bottom right"
-								className="w-72 p-3 text-left text-base shadow-md shadow-ink-900/10"
-							>
-								<p className="text-ink-700 leading-relaxed">
-									<span className="font-semibold text-ink-900">
-										&ldquo;Proverbs.&rdquo;
-									</span>{" "}
+					<BannerTitle
+						la={{
+							title: "Prōverbia",
+							meaning: "“Proverbs.”",
+							info: (
+								<>
 									From <span lang="la">prō</span> and{" "}
 									<span lang="la">verbum</span>: a word put forward, the saying
 									everyone already knows.
-								</p>
-							</TooltipContent>
-						</Tooltip>
-					</div>
+								</>
+							),
+						}}
+						en={{
+							title: "Proverbs",
+							tooltip: {
+								label: "About the word proverb",
+								info: (
+									<>
+										From Latin <span lang="la">prō</span> and{" "}
+										<span lang="la">verbum</span>: a word put forward, the
+										saying everyone already knows.
+									</>
+								),
+							},
+						}}
+					/>
 					<p className="mx-auto mt-6 text-lg leading-relaxed md:mx-0 md:text-xl max-w-[80%]">
 						Sayings the Romans left behind, by author: what each one says, what
 						it is used to mean, and where it is found.

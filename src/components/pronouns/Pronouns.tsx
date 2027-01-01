@@ -26,6 +26,7 @@ import {
 	PRONOMINAL_COLUMNS,
 } from "./Pronouns.utils";
 import { UiLabel } from "#/components/ui-language/UiLabel";
+import { useUiLanguage } from "#/components/ui-language/UiLanguage";
 import { TERMS } from "#/components/ui-language/terms";
 
 // Checked against Allen & Greenough §§ 113, 142–146, 295–302, and the forms
@@ -560,9 +561,21 @@ export function Demonstratives() {
 	);
 }
 
+/** The two words are the subject, so only the "and" follows the UI language. */
+export function IdentityTitle() {
+	const { language } = useUiLanguage();
+	return language === "la" ? (
+		<span lang="la">Ipse et īdem</span>
+	) : (
+		<>
+			<span lang="la">Ipse</span> and <span lang="la">īdem</span>
+		</>
+	);
+}
+
 export function IntensiveAndIdentity() {
 	return (
-		<GrammarSection id="identity" title="Ipse et īdem" lang="la">
+		<GrammarSection id="identity" title={<IdentityTitle />}>
 			<p>
 				Two words built on <LatinWord>is</LatinWord>.{" "}
 				<LatinWord>ipse</LatinWord> adds weight to a word,{" "}

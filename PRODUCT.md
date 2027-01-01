@@ -59,8 +59,8 @@ Built for learners and for the editor equally: what serves a stranger looking a 
 
 ## Brand Commitments
 
-- **Name:** Dictionarium Latinum. Tagline: *Verba sub manū.* Banner eyebrow: "A dictionary for the Latin student."
-- **English first, Latin by choice.** The site's own labels are English by default, so a novice can use it, and a switcher in the header sets them to Latin (*Quaere*, *dēlē*, *Collige*). In Latin, English glosses are appended as sr-only content with `lang="en"`. The banner titles and the dictionary's own words are Latin in both. The rules are in `vault/ui-language.md`.
+- **Name:** Dictionarium Latinum. Tagline: "Latin, word by word.", or *Verba sub manū.* in Latin. Banner eyebrow: "A dictionary for the Latin student."
+- **English first, Latin by choice.** The site's own labels are English by default, so a novice can use it, and a switcher in the header sets them to Latin (*Quaere*, *dēlē*, *Collige*). In Latin, English glosses are appended as sr-only content with `lang="en"`. The site's name and the dictionary's own words are Latin in both. The rules are in `vault/ui-language.md`.
 
 ## Evidence on Hand
 

@@ -35,6 +35,7 @@ import scroll from "#/assets/scroll-sketch.svg";
 import sundial from "#/assets/sundial-sketch.svg";
 import temple from "#/assets/temple-sketch.svg";
 import { Banner } from "#/components/Banner";
+import { BannerTitle } from "#/components/BannerTitle";
 import { frequencySource } from "#/components/FrequencyTag";
 import { Heading } from "#/components/Heading";
 import { Lemma } from "#/components/Lemma";
@@ -496,32 +497,21 @@ function NotFound() {
 					<p className="mt-6 font-medium text-gold-600 text-sm uppercase tracking-[0.32em] md:text-base">
 						Not in the dictionary
 					</p>
-					<div className="mt-3 flex items-center justify-center gap-4 md:justify-start">
-						<Heading variant="h1" lang="la">
-							Nihil inventum.
-						</Heading>
-						<Tooltip hoverDelay={200} touchBehavior="tap">
-							<TooltipTrigger className="my-0 rounded-full bg-parchment-50 p-2 text-gold-600 transition-colors hover:border-accent hover:bg-parchment-100 hover:text-accent">
-								<Info size={20} aria-hidden="true" />
-								<span className="sr-only">
-									What does <span lang="la">Nihil inventum</span> mean?
-								</span>
-							</TooltipTrigger>
-							<TooltipContent
-								placement="bottom right"
-								className="z-10 w-72 p-3 text-left text-base shadow-md shadow-ink-900/10"
-							>
-								<p className="text-ink-700 leading-relaxed">
-									<span className="font-semibold text-ink-900">
-										&ldquo;Nothing found.&rdquo;
-									</span>{" "}
+					<BannerTitle
+						la={{
+							title: "Nihil inventum",
+							meaning: "“Nothing found.”",
+							info: (
+								<>
 									<span lang="la">Inventum</span> is from{" "}
 									<span lang="la">inveniō</span>, to come upon. It gave English{" "}
 									<em>invent</em>, which first meant to find.
-								</p>
-							</TooltipContent>
-						</Tooltip>
-					</div>
+								</>
+							),
+						}}
+						en={{ title: "Nothing found" }}
+						className="mt-3"
+					/>
 					<p className="mx-auto mt-6 text-lg leading-relaxed md:mx-0 md:text-xl max-w-[80%]">
 						We couldn't find &ldquo;
 						<span lang="la" className="wrap-anywhere">
