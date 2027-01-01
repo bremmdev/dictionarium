@@ -192,8 +192,10 @@ export function EntryCard({ entry, query }: EntryCardProps) {
 					    travels with it onto the card. */}
 					<CaseTag governs={core.governs} />
 					{core.meaningEn}
+					{/* Lets the line break before the count. */}
+					{rest > 0 && " "}
 					{rest > 0 && (
-						<span className="ml-2 whitespace-nowrap text-ink-600 text-sm">
+						<span className="whitespace-nowrap text-ink-600 text-sm">
 							+{rest} more {rest === 1 ? "meaning" : "meanings"}
 						</span>
 					)}

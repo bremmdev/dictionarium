@@ -58,8 +58,10 @@ export function WordCard({ entry }: { entry: ShownEntry }) {
 					<span className="block text-ink-900 group-open:hidden">
 						<CaseTag governs={core.governs} />
 						{core.meaningEn}
+						{/* Lets the line break before the count. */}
+						{rest > 0 && " "}
 						{rest > 0 && (
-							<span className="ml-2 whitespace-nowrap text-ink-600 text-sm">
+							<span className="whitespace-nowrap text-ink-600 text-sm">
 								+{rest} more {rest === 1 ? "meaning" : "meanings"}
 							</span>
 						)}
