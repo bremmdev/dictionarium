@@ -19,8 +19,9 @@ type HeaderMenuProps = {
 	children: (item: MenuItemProps) => React.ReactNode;
 };
 
+/* Forced colours drop the fill of the current page, so it gets a bar there. The bar takes its width out of the padding. */
 export const MENU_ITEM =
-	"focus-ring flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start normal-case hover:bg-parchment-100 aria-[current=page]:bg-parchment-100";
+	"focus-ring flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start normal-case hover:bg-parchment-100 aria-[current=page]:bg-parchment-100 forced-colors:aria-[current=page]:border-s-4 forced-colors:aria-[current=page]:border-[Highlight] forced-colors:aria-[current=page]:ps-2";
 
 const itemsIn = (panel: HTMLElement | null) =>
 	Array.from(panel?.querySelectorAll<HTMLElement>("a, button") ?? []);

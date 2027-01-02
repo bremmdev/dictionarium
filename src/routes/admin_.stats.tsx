@@ -189,7 +189,8 @@ function PeriodPicker({ current }: { current: number }) {
 					aria-current={days === current ? "page" : undefined}
 					className={`focus-ring rounded-full border px-3 py-1 font-semibold text-label uppercase tracking-[0.18em] ${
 						days === current
-							? "border-accent bg-parchment-100 text-accent"
+							? // Forced colours leave only the border to tell it apart.
+								"border-accent bg-parchment-100 text-accent forced-colors:border-3 forced-colors:border-[Highlight] forced-colors:px-2.5 forced-colors:py-0.5"
 							: "border-parchment-300 bg-parchment-50 text-gold-600 hover:border-accent hover:text-accent"
 					}`}
 				>

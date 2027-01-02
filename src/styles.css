@@ -294,6 +294,8 @@ header nav {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
+    /* The focus ring opts out too, and would keep the accent. */
+    outline-color: CanvasText;
   }
 }
 
