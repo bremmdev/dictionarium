@@ -27,7 +27,7 @@ export function SenseList({ senses, compact = false }: SenseListProps) {
 					}`}
 				>
 					<span
-						className={`flex shrink-0 items-center justify-center rounded-full bg-gold-300 font-bold text-ink-900 tabular-nums ${
+						className={`flex shrink-0 items-center justify-center rounded-full bg-gold-300 font-bold text-ink-900 tabular-nums forced-colors:bg-[CanvasText] forced-colors:text-[Canvas] forced-colors:forced-color-adjust-none ${
 							compact ? "h-6 w-6 text-xs" : "h-8 w-8 text-sm"
 						}`}
 					>
